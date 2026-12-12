@@ -931,6 +931,7 @@ const COACH_TABS=[['clients','users','Clients'],['agenda','cal','Agenda'],['suiv
 const CLIENT_TABS=[['home','home','Accueil'],['agenda','cal','Agenda'],['nutri','fork','Nutrition'],['msg','msg','Messages'],['profil','user','Profil']];
 const TITLES={clients:'Clients',agenda:'Agenda',suivi:'Suivi',nutri:'Nutrition',reglages:'Réglages',msg:'Coach',profil:'Profil'};
 function render(){
+  if(S.role==='client'&&!getC(ME)){$('screen').innerHTML='<div class="card"><h3>Bienvenue sur Pulsar</h3><div class="txt">Réponds à quelques questions pour créer ta fiche : ton coach pourra alors te préparer ton programme.</div><button class="btn" data-onb="start" style="width:100%;margin-top:12px">Créer ma fiche</button></div>';$('tabs').innerHTML='';$('top').innerHTML='<span class="logo brand" aria-label="Pulsar"></span>';$('layer').innerHTML='';return}
   const sc=$('screen'),keep=sc.scrollTop,coach=S.role==='coach',tab=coach?S.tab:S.ctab;
   
   const un=coach?unreadCoach():0;
