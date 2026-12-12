@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isCoach() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role == 'coach';
+    }
+
+    // Profil : rôle de chaque compte (coach ou client)
+    match /profiles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isCoach());
+      // Un compte crée son profil en client. Seul le tout premier compte peut devenir coach.
+      allow create: if signedIn() && request.auth.uid == uid && (
+        request.resource.data.role == 'client' ||
+        (request.resource.data.role == 'coach'
+          && !exists(/databases/$(database)/documents/config/bootstrap)
+          && getAfter(/databases/$(database)/documents/config/bootstrap).data.uid == request.auth.uid)
+      );
+      // Un coach peut changer le rôle d'un autre compte (ex. ajouter un second coach)
+      allow update: if isCoach() && request.resource.data.keys().hasAll(['role', 'email']);
+    }
+
+    // Marqueur du premier compte (créé une seule fois)
+    match /config/bootstrap {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/config/bootstrap);
+    }
+
+    // Fiches athlètes : le coach voit tout, un athlète ne voit et ne modifie que la sienne
+    match /clients/{id} {
+      allow read: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isCoach() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid);
+      allow delete: if isCoach();
+    }
+  }
+}
