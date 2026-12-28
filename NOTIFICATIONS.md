@@ -54,6 +54,12 @@ Dans script.google.com, ouvre **Exécutions** et regarde les erreurs de `envoyer
 | Ton message, rappel ou bravo | l'athlète, sauf s'il a coupé les notifications |
 | Séance du jour pas encore validée vers 18 h | l'athlète, une fois par jour au plus |
 
+## Fiche des nouveaux athlètes par e-mail
+
+Quand un athlète a fini de renseigner ses informations, le script t'envoie sous 5 minutes un e-mail avec sa fiche en PDF, à l'adresse du compte Google qui a installé le script.
+
+Si tu avais installé une ancienne version : remplace le contenu de `Code.gs`, enregistre, relance `installer` et autorise l'envoi d'e-mails. Les fiches déjà remplies ne sont pas renvoyées ; pour les recevoir, lance `renvoyerToutesLesFiches`.
+
 ## Limites gratuites
 
 Google limite les scripts gratuits (environ 90 minutes d'exécution automatique et 20 000 appels réseau par jour). Pour un petit groupe, l'usage prévu reste en dessous.

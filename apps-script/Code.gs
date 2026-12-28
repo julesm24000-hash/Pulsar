@@ -2,6 +2,7 @@
  * Relais gratuit des notifications Pulsar (Google Apps Script, sans carte bancaire).
  * Chaque minute : envoie sur les téléphones les notifications en attente.
  * Vers 18 h : rappelle aux athlètes la séance du jour non validée.
+ * Toutes les 5 minutes : envoie au coach, par e-mail, la fiche PDF de chaque nouvel athlète.
  * Mise en service : voir NOTIFICATIONS.md.
  */
 const PROJECT = 'pulsar-98d08';
@@ -15,7 +16,13 @@ function installer() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('envoyer').timeBased().everyMinutes(1).create();
   ScriptApp.newTrigger('rappels').timeBased().atHour(18).everyDays(1).inTimezone(TIME_ZONE).create();
+  ScriptApp.newTrigger('fiches').timeBased().everyMinutes(5).create();
   envoyer();
+  // Première installation : les fiches déjà remplies ne sont pas renvoyées.
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('FICHES')) {
+    props.setProperty('FICHES', JSON.stringify(fichesCompletes().map((c) => c.cle)));
+  }
   Logger.log('Installation réussie.');
 }
 
@@ -122,6 +129,99 @@ function rappelPour(data, day) {
     body: 'Petit rappel' + (c.pre ? ' ' + c.pre : '') + ' : ' + noms + ' ' + verbe + " aujourd'hui. Dix minutes suffisent pour commencer. — Jules",
     ts: Date.now(), by: 'system', p: 0,
   };
+}
+
+/* ---------- fiche d'un nouvel athlète, envoyée par e-mail ---------- */
+
+/** Fiches dont l'athlète a un compte et a fini de renseigner ses informations. */
+function fichesCompletes() {
+  const out = [];
+  let page = '';
+  do {
+    const res = call(API + DB + '/clients?pageSize=100' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), 'get');
+    (res.documents || []).forEach((d) => {
+      const data = decode(d.fields);
+      if (!data.uid) return;
+      let c;
+      try { c = JSON.parse(data.json); } catch (e) { return; }
+      if (c.prov || c.arch || !c.pre) return;
+      c.cle = d.name.split('/').pop();
+      out.push(c);
+    });
+    page = res.nextPageToken || '';
+  } while (page);
+  return out;
+}
+
+function fiches() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const connu = props.getProperty('FICHES');
+    if (!connu) return; // lancer d'abord installer
+    const envoyees = JSON.parse(connu);
+    fichesCompletes().filter((c) => envoyees.indexOf(c.cle) < 0).forEach((c) => {
+      try {
+        envoyerFiche(c);
+        envoyees.push(c.cle); // noté après l'envoi : un échec sera retenté
+        props.setProperty('FICHES', JSON.stringify(envoyees));
+      } catch (e) {
+        console.error('Fiche ' + c.cle + ' non envoyée : ' + e);
+      }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** À lancer à la main pour recevoir aussi les fiches déjà remplies. */
+function renvoyerToutesLesFiches() {
+  PropertiesService.getScriptProperties().setProperty('FICHES', '[]');
+  fiches();
+}
+
+function envoyerFiche(c) {
+  const nom = (c.pre + ' ' + (c.nom || '')).trim();
+  const html = ficheHtml(c, nom);
+  const pdf = Utilities.newBlob(html, 'text/html', 'fiche.html').getAs('application/pdf')
+    .setName('Fiche ' + nom.replace(/[\\/:*?"<>|]/g, '') + '.pdf');
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(), // le compte qui a installé le script
+    subject: 'Pulsar : nouvelle fiche de ' + nom,
+    htmlBody: html,
+    attachments: [pdf],
+    name: 'Pulsar',
+  });
+}
+
+function ficheHtml(c, nom) {
+  const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  const val = (v, unite) => (v === null || v === undefined || v === '' || v === 0 ? 'Non renseigné' : v + (unite || ''));
+  const jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+  const imc = c.poids && c.taille ? (c.poids / Math.pow(c.taille / 100, 2)).toFixed(1).replace('.', ',') : '';
+  const lignes = [
+    ['Nom', nom],
+    ['Âge', val(c.age, ' ans')],
+    ['Sexe', { F: 'Femme', H: 'Homme' }[c.sx] || 'Non précisé'],
+    ['Poids', val(c.poids, ' kg')],
+    ['Taille', val(c.taille, ' cm')],
+    ['IMC', val(imc)],
+    ['Masse musculaire', val(c.mu && c.mu.length ? c.mu[c.mu.length - 1] : '', ' kg')],
+    ['Discipline', val(c.disc)],
+    ['Niveau', val(c.niv)],
+    ['Objectifs', val(c.obj)],
+    ['Poids visé', val(c.cibleP, ' kg')],
+    ['Échéance', val(c.delai)],
+    ['Jours disponibles', val((c.days || []).map((j) => jours[j - 1]).filter(Boolean).join(', '))],
+    ['Durée d\'une séance', val(c.types && c.types[0] ? c.types[0][1] : '', ' min')],
+    ['Blessure ou gêne signalée', c.bles || 'Aucune signalée'],
+  ];
+  return '<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#111">'
+    + '<h2>Fiche athlète : ' + esc(nom) + '</h2>'
+    + '<table cellpadding="6" style="border-collapse:collapse">'
+    + lignes.map((l) => '<tr><td style="border:1px solid #bbb"><b>' + esc(l[0]) + '</b></td><td style="border:1px solid #bbb">' + esc(l[1]) + '</td></tr>').join('')
+    + '</table><p>Reçue le ' + Utilities.formatDate(new Date(), TIME_ZONE, 'dd/MM/yyyy') + '. Ouvre Pulsar pour préparer sa programmation.</p></body></html>';
 }
 
 /* ---------- accès Firebase ---------- */
