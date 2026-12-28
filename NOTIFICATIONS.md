@@ -1,70 +1,50 @@
-# Mettre en service les notifications
+# Notifications sur téléphone, sans frais
 
-Ce guide se suit une seule fois, sur un ordinateur Windows. Il faut environ 30 minutes.
+Un petit script Google (Apps Script) envoie les notifications. Il ne demande ni carte bancaire ni plan Blaze. Une notification arrive en une minute environ.
 
-## 1. Passer le projet Firebase au plan Blaze
+## 1. Publier les règles et l'index
 
-L'envoi de notifications utilise les Cloud Functions, réservées au plan Blaze (paiement à l'usage, carte bancaire demandée). Un quota gratuit est inclus et, avec quelques dizaines d'athlètes, l'usage devrait rester dedans ou coûter très peu.
-
-1. Ouvre https://console.firebase.google.com et choisis le projet `pulsar-98d08`.
-2. En bas à gauche, clique sur **Passer à la formule supérieure**, puis **Blaze**.
-3. Quand Firebase te le propose, crée une **alerte budget**, par exemple à 5 €. Attention : l'alerte t'envoie un e-mail, elle ne bloque pas les dépenses.
-
-## 2. Vérifier la région de la base
-
-1. Dans la console, ouvre **Firestore Database** et repère l'emplacement affiché (il figure aussi dans les paramètres du projet).
-2. Si tu lis `eur3` ou `europe-west1`, il n'y a rien à changer.
-3. Sinon, ouvre `functions/index.js` avec le Bloc-notes et modifie la ligne `const REGION = 'europe-west1';` :
-   - `nam5` : écris `us-central1` ;
-   - autre emplacement, par exemple `europe-west9` : écris ce nom tel quel.
-
-## 3. Installer les outils
-
-1. Installe Node.js (version LTS) depuis https://nodejs.org.
-2. Ouvre l'**Invite de commandes** depuis le menu Démarrer et tape :
+Depuis le dossier de Pulsar :
 
 ```
-npm i -g firebase-tools
-firebase login
+firebase deploy --only firestore --project pulsar-98d08
 ```
 
-Le navigateur s'ouvre : connecte-toi avec le compte Google du projet Firebase.
+L'index met quelques minutes à se construire.
 
-## 4. Envoyer les fonctions et les règles
+## 2. Créer la clé du projet
 
-Remplace le chemin par celui du dossier Pulsar sur ton ordinateur :
+1. Ouvre https://console.firebase.google.com/project/pulsar-98d08/settings/serviceaccounts/adminsdk
+2. Clique sur **Générer une nouvelle clé privée**. Un fichier `.json` est téléchargé.
 
-```
-cd C:\chemin\vers\pulsar
-cd functions
-npm install
-cd ..
-firebase deploy --only functions,firestore:rules
-```
+**Cette clé donne accès à toutes les données.** Ne l'envoie à personne, ne la mets jamais sur GitHub et ne la colle pas dans une conversation.
 
-Si on te demande d'activer des services Google ou de choisir une durée de conservation des images, accepte les réponses proposées. Au tout premier envoi, une erreur de permission (« Eventarc ») est fréquente : attends cinq minutes et relance la dernière commande.
+## 3. Créer le script
 
-Les règles remplacent celles de la console. Publie ensuite la nouvelle version du site comme d'habitude.
+1. Ouvre https://script.google.com, puis **Nouveau projet**. Nomme-le `Pulsar notifications`.
+2. Remplace tout le contenu de `Code.gs` par celui de `apps-script/Code.gs`, puis enregistre.
+3. Ouvre **Paramètres du projet** (roue dentée), section **Propriétés du script**, puis **Ajouter une propriété** :
+   - propriété : `SERVICE_ACCOUNT` ;
+   - valeur : tout le contenu du fichier `.json` (ouvre-le avec le Bloc-notes, Ctrl+A, Ctrl+C).
+4. Supprime ensuite le fichier `.json` et vide la corbeille.
+5. Ne partage jamais ce projet de script.
+
+## 4. Démarrer
+
+1. Dans l'éditeur, choisis la fonction `installer`, puis **Exécuter**.
+2. Autorise l'accès avec ton compte Google. Si Google affiche « application non validée », c'est ton propre script : **Paramètres avancés**, puis **Accéder à Pulsar notifications**.
+3. Le journal doit afficher « Installation réussie ».
 
 ## 5. Activer sur le téléphone
 
-Chacun le fait sur son propre téléphone, toi comme tes athlètes.
+- **Android** : ouvre Pulsar dans Chrome ou Edge, menu, **Installer l'application**.
+- **iPhone (iOS 16.4 ou plus)** : dans Safari, **Partager**, puis **Sur l'écran d'accueil**.
 
-- **Android** : ouvre Pulsar dans Chrome ou Edge, puis menu, **Installer l'application**. Ouvre l'app depuis son icône.
-- **iPhone (iOS 16.4 ou plus récent)** : ouvre Pulsar dans Safari, touche **Partager**, puis **Sur l'écran d'accueil**. Ouvre l'app depuis son icône : dans Safari, les notifications ne marchent pas.
+Ouvre l'app depuis son icône, puis dans **Réglages** (coach) ou **Profil** (athlète), touche **Activer**, puis **Envoyer une notification test**.
 
-Dans l'app, va dans **Réglages** (coach) ou **Profil** (athlète), carte **Notifications sur ce téléphone**, touche **Activer** et accepte la demande.
+## Si rien n'arrive
 
-## 6. Tester
-
-1. Touche **Envoyer une notification test**, puis verrouille le téléphone. Elle doit arriver en quelques secondes.
-2. Demande à un athlète de t'écrire un message pendant que ton app est fermée.
-
-Si rien n'arrive :
-
-- vérifie que les notifications de Pulsar sont autorisées dans les réglages du téléphone et que le mode Ne pas déranger est coupé ;
-- dans la console Firebase, ouvre **Functions**, puis les journaux de `onInboxItem` ;
-- envoie un signalement depuis l'app et copie-le à ton assistant de développement.
+Dans script.google.com, ouvre **Exécutions** et regarde les erreurs de `envoyer`. Une erreur parlant d'« index » signifie qu'il est encore en construction.
 
 ## Ce qui déclenche une notification
 
@@ -72,8 +52,8 @@ Si rien n'arrive :
 | --- | --- |
 | Séance validée, message d'un athlète, signalement | toi |
 | Ton message, rappel ou bravo | l'athlète, sauf s'il a coupé les notifications |
-| Séance du jour pas encore validée à 18 h (heure de Paris) | l'athlète, une fois par jour au plus |
+| Séance du jour pas encore validée vers 18 h | l'athlète, une fois par jour au plus |
 
-## Ce qui n'a pas encore été testé
+## Limites gratuites
 
-Les règles, les fonctions et l'app ont été testées avec les simulateurs de Firebase. Il reste à vérifier en conditions réelles : le déploiement sur ton projet, l'arrivée des notifications sur un vrai Android et un vrai iPhone, et le déclenchement automatique du rappel de 18 h.
+Google limite les scripts gratuits (environ 90 minutes d'exécution automatique et 20 000 appels réseau par jour). Pour un petit groupe, l'usage prévu reste en dessous.
