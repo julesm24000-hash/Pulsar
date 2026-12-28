@@ -30,13 +30,69 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/config/bootstrap);
     }
 
-    // Fiches athlètes : le coach voit tout, un athlète ne voit et ne modifie que la sienne
+    // Fiches athlètes : le coach voit tout, un athlète ne voit et ne modifie que la sienne.
     match /clients/{id} {
+      // Un athlète réclame une fiche libre préparée par le coach : il doit présenter le code d'une
+      // invitation existante pour cette fiche, et ne peut toucher à rien d'autre.
+      function claims() {
+        return signedIn()
+          && resource.data.uid == ''
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'invite', 'upd'])
+          && request.resource.data.invite is string
+          && exists(/databases/$(database)/documents/invites/$(request.resource.data.invite))
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.cid == resource.data.id;
+      }
       allow read: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if isCoach() || (signedIn() && request.resource.data.uid == request.auth.uid);
-      allow update: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid);
+      allow update: if isCoach()
+        || (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.id == resource.data.id)
+        || claims();
       allow delete: if isCoach();
+    }
+
+    // Codes d'invitation : lisibles un par un seulement (il faut connaître le code), jamais en liste
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if isCoach() && request.resource.data.by == request.auth.uid;
+      allow delete: if signedIn();
+    }
+
+    // Jetons de notification des appareils (les Cloud Functions passent par l'accès administrateur)
+    match /tokens/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Préférences du compte
+    match /prefs/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Boîte de réception : « coach », ou l'identifiant de l'athlète destinataire
+    match /inbox/{toKey}/items/{id} {
+      function owner() { return signedIn() && (toKey == request.auth.uid || (toKey == 'coach' && isCoach())); }
+      allow create: if signedIn()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.kind in ['seance', 'msg', 'rappel', 'bravo', 'bug', 'test']
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.body is string && request.resource.data.body.size() <= 500
+        && request.resource.data.ts is number
+        && (toKey == 'coach' || toKey == request.auth.uid || isCoach());
+      allow read, update, delete: if owner();
+    }
+
+    // Signalements : tout compte peut en créer, le coach les traite, l'auteur relit les siens
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.cat in ['bug', 'affichage', 'idee']
+        && request.resource.data.status == 'new'
+        && request.resource.data.text is string && request.resource.data.text.size() <= 6000
+        && request.resource.data.ctx is string && request.resource.data.ctx.size() <= 25000;
+      allow read: if isCoach() || (signedIn() && resource.data.by == request.auth.uid);
+      allow update, delete: if isCoach();
     }
   }
 }
