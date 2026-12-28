@@ -18,12 +18,12 @@ PX.markInboxRead = () => {
   changes.emit(PX.inbox);
 };
 
-/** Dépose une notification. Le déclencheur Cloud Functions l'enverra aussi sur le téléphone. */
+/** Dépose une notification. Le relais Apps Script (apps-script/) l’envoie ensuite sur le téléphone. */
 export function post(to, item, id) {
   const col = collection(db, 'inbox', to, 'items');
   const data = {
     kind: item.kind, cid: item.cid ?? null, title: cut(item.title, 120), body: cut(item.body, 300),
-    ts: Date.now(), by: ctx.user.uid,
+    ts: Date.now(), by: ctx.user.uid, p: 0, // p=0 : pas encore envoyé sur les téléphones
   };
   return setDoc(id ? doc(col, id) : doc(col), data);
 }

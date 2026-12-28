@@ -7,7 +7,7 @@ Application de suivi d'entraînement (coach et athlètes), installable sur tél�
 - `sync.js` : résultat compilé de `src/`, chargé par `index.html`. Ne pas le modifier à la main
 - `sw.js`, `manifest.webmanifest`, `icons/` : installation, mode hors ligne, affichage des notifications
 - `firestore.rules`, `firestore.indexes.json` : règles de sécurité et index de la base
-- `functions/` : fonctions serveur (envoi des notifications, rappel de 18 h)
+- `apps-script/` : relais gratuit des notifications sur téléphone et rappel de 18 h
 - `NOTIFICATIONS.md` : mise en service des notifications, pas à pas
 
 ## Compiler
@@ -23,7 +23,7 @@ La commande produit `sync.js` et inscrit dans `sw.js` une empreinte de la versio
 
 ## Mettre en ligne
 
-1. Publie les règles et les fonctions : `firebase deploy --only functions,firestore:rules` (voir `NOTIFICATIONS.md`).
+1. Publie les règles et l'index : `firebase deploy --only firestore` (voir `NOTIFICATIONS.md`).
 2. Publie les fichiers du dépôt sur l'hébergement habituel du site.
 
 Tant que les nouvelles règles ne sont pas publiées, l'app fonctionne comme avant, mais sans notifications, signalements, invitations ni préférences enregistrées.
