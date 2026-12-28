@@ -13,6 +13,7 @@ const TIME_ZONE = 'Europe/Paris';
 
 /** À lancer une seule fois : crée les déclencheurs et vérifie l'accès à la base. */
 function installer() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); // redemande les autorisations manquantes (e-mail)
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('envoyer').timeBased().everyMinutes(1).create();
   ScriptApp.newTrigger('rappels').timeBased().atHour(18).everyDays(1).inTimezone(TIME_ZONE).create();
