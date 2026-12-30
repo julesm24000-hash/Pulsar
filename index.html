@@ -485,12 +485,7 @@ input,textarea,select{border:0;border-radius:14px;background:#ffffff17;box-shado
 .forme .note,.forme .kick,.forme .txt{color:#fff}
 .pks{position:relative;margin:2px 0 10px}.pks svg{display:block;width:100%}.pks svg text{font-family:var(--txt)}.pks>div{position:absolute;inset:0;left:28.97%;display:grid;grid-template-columns:repeat(8,1fr)}.pks button{border-radius:9px}
 .fz{font:650 17px var(--txt);background:#1f0b5c;padding:5px 11px;border-radius:9px}
-/* curseurs gradués */
-.sld input{--n:30px}.sld input::-webkit-slider-runnable-track{height:22px;border-radius:0;background:linear-gradient(90deg,#b094ff var(--p),#5a517d var(--p));-webkit-mask:none;clip-path:none}
-.sld .tk{position:relative}.sld input::-webkit-slider-runnable-track{background:repeating-linear-gradient(90deg,transparent 0 2px,#1d1738 2px 7px),linear-gradient(90deg,#b094ff var(--p),#5a517d var(--p))}
-.sld input::-moz-range-track{height:22px;border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 2px,#1d1738 2px 7px),linear-gradient(90deg,#b094ff var(--p),#5a517d var(--p))}
-.sld input::-webkit-slider-thumb{width:16px;height:42px;margin-top:-10px;border:5px solid #7440f5;border-radius:8px;box-shadow:0 0 16px #a47bff}.sld input::-moz-range-thumb{width:6px;height:32px;border:5px solid #7440f5;border-radius:8px}
-.sld.un input::-webkit-slider-thumb{background:#c3bce0;border-color:#5a517d}
+/* curseurs à crans numérotés */
 .sld{padding:12px 14px 14px;border-radius:22px;background:linear-gradient(#251e44,#1d1738);box-shadow:var(--mash)}
 .sld b{font:900 30px/1 var(--display)}.sld b small{font:500 14px/1.3 var(--txt)}.sld.un b{font:500 14px/1.3 var(--txt)}
 .mac{display:flex;gap:8px;margin-bottom:14px}.mac>div{flex:1;text-align:center;font:500 13.5px/1.35 var(--txt)}.mac>div>div{position:relative}.mac svg{width:100%;display:block}.mac b{position:absolute;inset:0;display:grid;place-items:center;font:900 30px var(--display)}
@@ -500,7 +495,18 @@ input,textarea,select{border:0;border-radius:14px;background:#ffffff17;box-shado
 #splash,#onb{background:#0b0818 var(--neb) center bottom/cover no-repeat}#splash .wm{font:900 56px/1 var(--display)}#splash .tg{font-family:var(--txt)}
 #onb .stp b,#onb .imc .v{font-weight:900}
 @media(max-width:350px){#tabs button{font-size:11.5px}.dial{height:196px}.hero h1.m{font-size:44px!important}}
-.card>input[type=range],.card input[data-sc]{-webkit-appearance:none;appearance:none;height:44px;background:none;box-shadow:none}.card input[data-sc]::-webkit-slider-runnable-track{height:22px;background:repeating-linear-gradient(90deg,#8d7fc0 0 2px,transparent 2px 7px)}.card input[data-sc]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:42px;margin-top:-10px;background:#fff;border:5px solid #7440f5;border-radius:8px;box-shadow:0 0 16px #a47bff}.card input[data-sc]::-moz-range-track{height:22px;background:repeating-linear-gradient(90deg,#8d7fc0 0 2px,transparent 2px 7px)}.card input[data-sc]::-moz-range-thumb{width:6px;height:32px;background:#fff;border:5px solid #7440f5;border-radius:8px}
+.ntw{position:relative;height:76px;margin:6px 0 4px;isolation:isolate}
+.ntw:before{content:"";position:absolute;left:12px;right:12px;top:21px;height:4px;border-radius:2px;background:#5a517d;z-index:-1}
+.nts{position:absolute;inset:0;display:flex;justify-content:space-between;pointer-events:none;z-index:-1}
+.nts i{position:relative;width:24px;padding-top:49px;text-align:center;font:600 16px/24px var(--txt);color:var(--mute)}
+.nts i:before{content:"";position:absolute;left:10px;top:9px;width:4px;height:28px;border-radius:2px;background:#776c9f}.nts i.on:before{background:#b094ff}
+.nts i.on{color:#fff}.nts i.cu{font:900 27px/24px var(--display)}
+.ntw input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:76px;margin:0;padding:0;border-radius:12px;background:none!important;box-shadow:none;cursor:pointer;touch-action:pan-y}
+.ntw input::-webkit-slider-runnable-track{height:76px!important;background:none!important}.ntw input::-moz-range-track{height:76px;background:none!important}
+.ntw input::-webkit-slider-thumb{-webkit-appearance:none!important;box-sizing:border-box;width:24px!important;height:44px!important;margin:1px 0 0!important;border:6px solid #7440f5!important;border-radius:10px!important;background:#fff!important;box-shadow:0 0 18px #a47bff!important}
+.ntw input::-moz-range-thumb{box-sizing:border-box;width:24px;height:44px;transform:translateY(-15px);border:6px solid #7440f5;border-radius:10px;background:#fff}
+.sld.un .ntw input::-webkit-slider-thumb{opacity:0}.sld.un .ntw input::-moz-range-thumb{opacity:0}
+.sld .note{margin-top:0}
 .sets{gap:8px}.setl{display:grid;grid-template-columns:62px 1fr 1fr 46px;gap:8px}.sets.nk .setl{grid-template-columns:62px 1fr 46px}.setl span{width:auto;color:var(--ink);font-weight:600;font-size:15px}.setl .ibtn{width:46px}.setl.hd{margin:6px 0 -4px}.setl.hd i{text-align:center;font-size:13.5px;color:var(--mute)}.setl input{width:100%;font-weight:650}
 .evc{position:relative}.evc>div{position:absolute;top:0;bottom:0;display:grid}.evt{flex:none;font:650 14px var(--txt);padding:4px 10px;border-radius:9px;background:#ffffff1c;color:var(--ink)}.evt.up{background:#5fe0b42e;color:#8af0cc}.evt.dn{background:#ff9fb42b;color:#ffc0cd}.zone{font:650 15px var(--txt)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -1635,21 +1641,23 @@ function sesSheet(){
 const BORG=['Rien du tout','Très faible','Faible','Modéré','Assez fort','Fort','Fort+','Très fort','Très fort+','Presque maximal','Maximal'];
 const FORME=['','Très mauvaise','Mauvaise','Faible','Moyenne -','Moyenne','Correcte','Bonne','Très bonne','Excellente','Au top'];
 const SC={vrpe:BORG,vfat:BORG,vform:FORME,vpain:['Aucune','Très légère','Légère','Légère','Modérée','Modérée','Forte','Forte','Très forte','Très forte','Maximale']};
-function scale(id,label,help,val,min,opt){return `<div class="card" style="padding:12px 14px"><label class="f" for="${id}" style="margin-bottom:2px">${label}</label><div class="note" style="margin-bottom:6px">${help}</div><div class="row between"><span style="font-family:var(--display);font-size:30px;line-height:1" id="${id}n">${opt?'–':val}</span><b id="${id}v" style="font-family:var(--txt);font-size:14px">${opt?'Non renseignée':SC[id][val]}</b></div><input id="${id}" type="range" min="${min}" max="10" value="${val}" data-sc="1" aria-valuetext="${opt?'Non renseignée':val+' sur 10, '+SC[id][val]}"><div class="row between note"><span>${min}</span><span>10</span></div></div>`}
+function scale(id,label,help,val,min,opt){return `<div class="card" style="padding:12px 14px"><label class="f" for="${id}" style="margin-bottom:2px">${label}</label><div class="note" style="margin-bottom:6px">${help}</div><div class="row between"><span style="font-family:var(--display);font-size:30px;line-height:1" id="${id}n">${opt?'–':val}</span><b id="${id}v" style="font-family:var(--txt);font-size:14px">${opt?'Non renseignée':SC[id][val]}</b></div><div class="ntw"><input id="${id}" type="range" min="${min}" max="10" value="${val}" data-sc="1" aria-valuetext="${opt?'Non renseignée':val+' sur 10, '+SC[id][val]}">${nts(+min,10,opt?null:val)}</div></div>`}
 /* choix de 1 à n sans valeur présélectionnée */
 const pick=(k,label,l,v,cls)=>`<div role="radiogroup" aria-labelledby="pk_${k}"><div class="h3" id="pk_${k}" style="margin-bottom:6px">${label}</div><div class="opts ${cls||''}">${l.map(x=>`<button role="radio" aria-checked="${v===x[0]}" data-act="vp" data-k="${k}" data-v="${esc(x[0])}" ${x[2]?`aria-label="${esc(x[2])}"`:''}>${x[1]}</button>`).join('')}</div>`;
 /* curseur de 1 à 10 : vide tant que l'athlète n'y a pas touché, pour ne pas enregistrer une réponse par défaut */
-const slT=(k,v)=>v?v+'<small>'+(({rpe:BORG,forme:FORME})[k]?' · '+({rpe:BORG,forme:FORME})[k][v]:'/10')+'</small>':'<small>Glisse pour répondre</small>';
-const slide=(k,label,lo,hi)=>{const v=S.vd[k];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="s_${k}">${label}</label><b id="s_${k}T">${slT(k,v)}</b></div><input id="s_${k}" type="range" min="1" max="10" step="1" value="${v||5}" data-sl="${k}" style="--p:${v?(v-1)/9*100:0}%" aria-valuetext="${v?v+' sur 10':'Non renseigné'}"><div class="row between note"><span>${lo}</span><span>${hi}</span></div></div>`};
-function hqSet(t){const k=t.dataset.hq,v=+t.value;S.hb[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/6*100+'%');$('hq_'+k+'T').innerHTML=v+'<small> sur 7</small>';t.setAttribute('aria-valuetext',v+' sur 7');$('hberr').textContent=''}
-function slSet(t){const k=t.dataset.sl,v=+t.value;S.vd[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/9*100+'%');$('s_'+k+'T').innerHTML=slT(k,v);t.setAttribute('aria-valuetext',v+' sur 10');$('verr').textContent=''}
+const slT=(k,v)=>v?v+'<small>'+(({rpe:BORG,forme:FORME})[k]?' · '+({rpe:BORG,forme:FORME})[k][v]:'/10')+'</small>':'<small>Touche un chiffre ou glisse</small>';
+const slide=(k,label,lo,hi)=>{const v=S.vd[k];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="s_${k}">${label}</label><b id="s_${k}T">${slT(k,v)}</b></div><div class="ntw"><input id="s_${k}" type="range" min="1" max="10" step="1" value="${v||5}" data-sl="${k}" style="--p:${v?(v-1)/9*100:0}%" aria-valuetext="${v?v+' sur 10':'Non renseigné'}">${nts(1,10,v)}</div><div class="row between note"><span>${lo}</span><span>${hi}</span></div></div>`};
+const nts=(lo,hi,v)=>`<div class="nts" aria-hidden="true">${Array.from({length:hi-lo+1},(_,i)=>{const n=i+lo;return `<i class="${v==null||v===''?'':n===+v?'on cu':n<+v?'on':''}">${n}</i>`}).join('')}</div>`;
+function ntSet(t){const w=t.closest('.ntw');if(w)w.querySelectorAll('.nts i').forEach(e=>{const n=+e.textContent;e.className=n===+t.value?'on cu':n<+t.value?'on':''})}
+function hqSet(t){ntSet(t);const k=t.dataset.hq,v=+t.value;S.hb[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/6*100+'%');$('hq_'+k+'T').innerHTML=v+'<small> sur 7</small>';t.setAttribute('aria-valuetext',v+' sur 7');$('hberr').textContent=''}
+function slSet(t){ntSet(t);const k=t.dataset.sl,v=+t.value;S.vd[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/9*100+'%');$('s_'+k+'T').innerHTML=slT(k,v);t.setAttribute('aria-valuetext',v+' sur 10');$('verr').textContent=''}
 const ZONES=['Genou','Cheville ou pied','Hanche','Cuisse','Mollet','Dos','Épaule','Coude ou poignet','Autre'];
 function valSheet(){
   const s=sesOf(S.sheet),V=S.vd;
   return sheet(`${shead('Ma séance',esc(s.t)+' · '+longDate(isLib(s)&&S.sheet.d>TODAY?TODAY:S.sheet.d))}
   ${slide('rpe','Difficulté','Très facile','Effort maximal')}
   ${slide('forme','Ma forme du jour','Très mauvaise','Au top')}
-  ${slide('note','Ma note de la séance','1','10')}
+  ${slide('note','Ma note de la séance','Décevante','Excellente')}
   ${pick('mal','Une douleur pendant la séance ?',[[0,'Non'],[1,'Oui']],V.mal,'g2')}</div>
   <div id="vmal" class="card" ${V.mal===1?'':'hidden'}>${pick('painz','Où ?',ZONES.map(z=>[z,z]),V.painz,'wr')}</div><div style="height:12px"></div>${slide('pain','Intensité','À peine sentie','Insupportable')}</div>
   <div class="grid2"><div><label class="f" for="vdur">Durée réelle (min)</label><input id="vdur" type="number" inputmode="numeric" min="1" max="600" value="${s.dur}"></div></div>
@@ -2276,7 +2284,7 @@ const hebdos=c=>Object.keys(c.hebdo||{}).sort().map(k=>({k,...c.hebdo[k]}));
 /* dernier questionnaire, s'il date de moins de 8 jours */
 const hebdoNow=c=>{const h=hebdos(c).pop();return h&&h.d>=dayAdd(TODAY,-7)?h:null};
 function hebSheet(){const H=S.hb;return sheet(`${shead('Ma semaine')}<div class="txt">Attention au sens : pour le sommeil, 7 est la meilleure réponse. Pour le reste, 7 est la plus mauvaise.</div>
- ${HQ.map(q=>{const v=H[q[0]];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="hq_${q[0]}">${q[1]}</label><b id="hq_${q[0]}T">${v?v+'<small> sur 7</small>':'<small>Glisse pour répondre</small>'}</b></div><input id="hq_${q[0]}" type="range" min="1" max="7" step="1" value="${v||4}" data-hq="${q[0]}" style="--p:${v?(v-1)/6*100:0}%" aria-valuetext="${v?v+' sur 7':'Non renseigné'}"><div class="row between note"><span>${cap(q[2])}</span><span>${cap(q[3])}</span></div></div>`}).join('')}
+ ${HQ.map(q=>{const v=H[q[0]];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="hq_${q[0]}">${q[1]}</label><b id="hq_${q[0]}T">${v?v+'<small> sur 7</small>':'<small>Touche un chiffre ou glisse</small>'}</b></div><div class="ntw"><input id="hq_${q[0]}" type="range" min="1" max="7" step="1" value="${v||4}" data-hq="${q[0]}" style="--p:${v?(v-1)/6*100:0}%" aria-valuetext="${v?v+' sur 7':'Non renseigné'}">${nts(1,7,v)}</div><div class="row between note"><span>${cap(q[2])}</span><span>${cap(q[3])}</span></div></div>`}).join('')}
  ${scale('vpain','Douleur','0 = aucune douleur, 10 = douleur maximale.',H.pain||0,0)}
  <div><label class="f" for="hbt">Un commentaire (facultatif)</label><textarea id="hbt" rows="2" placeholder="Localisation d'une douleur, semaine chargée…">${esc(H.txt||'')}</textarea></div>
  <div id="hberr" role="alert" class="note" style="color:var(--rose)"></div>${wide('green','hebsave','check','Envoyer à mon coach')}`)}
@@ -2654,7 +2662,7 @@ function motSet(l,msg){const o=S.sheet,c=o.c&&getC(+o.c),k=o.k;
 function undoVal(u){const c=getC(u.c),s=c&&sesOf({...u.sh,...(u.to?{d:u.to}:{}),t:u.s.t});if(!s)return;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,u.s);
  if(u.to){const l=c.ses[u.to];l.splice(l.indexOf(s),1);if(!l.length)delete c.ses[u.to];(c.ses[u.d]=c.ses[u.d]||[]).push(s)}
  const m=S.msgs[u.c],i=m.findIndex(x=>x.ts===u.ts&&x.f==='coach');if(i>-1)m.splice(i,1);clearTimeout(undoVal.t);$('push').classList.remove('on');toast('Validation annulée.');render()}
-function scLabel(t){const id=t.id;$(id+'n').textContent=t.value;$(id+'v').textContent=SC[id][+t.value];t.setAttribute('aria-valuetext',t.value+' sur 10, '+SC[id][+t.value])}
+function scLabel(t){ntSet(t);const id=t.id;$(id+'n').textContent=t.value;$(id+'v').textContent=SC[id][+t.value];t.setAttribute('aria-valuetext',t.value+' sur 10, '+SC[id][+t.value])}
 $('phone').addEventListener('click',ev=>{
   const t=ev.target.closest('[data-act]');if(!t)return;
   if(t.classList.contains('scrim')&&ev.target!==t)return;
