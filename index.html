@@ -1765,37 +1765,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>(function(){
 var STEPS={
 client:[
- {sel:'#screen button[data-act=ses]',up:'.card',mode:'tap',opt:true,t:'Ta séance du jour',x:"Elle est tout en haut de ton accueil. Touche le bouton pour ouvrir le détail de la séance."},
- {sel:'.sheet',mode:'next',pre:true,live:true,opt:true,t:'Le détail de la séance',x:"Tu y vois la durée et les exercices. Touche un exercice pour une courte démonstration, les étapes et les points de sécurité.",after:'close'},
- {sel:'#screen button[data-act=validate]',mode:'tap',opt:true,t:'Valider ta séance',x:"Quand tu as terminé, tu touches Valider. Essaie maintenant : le retour de séance s'ouvre."},
- {sel:'.sheet',mode:'next',opt:true,live:true,t:'Le retour de séance',x:"Trois réponses rapides : difficulté, forme du jour et note sur 10. Le reste est facultatif. Ton coach s'en sert pour adapter la suite. Ici, rien n'est enregistré.",after:'close'},
- {sel:'#screen .grid2',mode:'next',t:'Ton avancement',x:"Ces cases montrent les séances faites ce mois-ci et le temps passé à t'entraîner."},
- {sel:'[data-act=chart][data-v=heures]',mode:'tap',t:'Tes graphiques',x:"Touche Heures pour passer du nombre de séances aux heures d'entraînement."},
- {sel:'#tabs [data-v=agenda]',mode:'tap',t:"L'agenda",x:"Touche Agenda pour voir toutes tes séances."},
- {sel:'#screen .cd[data-act=day]',nth:'today',mode:'tap',t:'Choisis un jour',x:"Un point : prévue, une coche : faite, un point d'exclamation : non faite. Touche une date pour voir ce qui est prévu."},
- {sel:'#tabs [data-v=nutri]',mode:'tap',t:'La nutrition',x:"Touche Nutrition pour suivre tes repas et ton eau."},
- {sel:'[data-act=water]',mode:'tap',t:"Ton eau",x:"Touche + 250 ml à chaque verre bu : la jauge se remplit vers ton objectif du jour."},
- {sel:'[data-act=mealform]',mode:'tap',t:'Tes repas',x:"Touche Saisir pour ajouter un repas."},
- {sel:'.sheet',mode:'next',pre:true,live:true,t:'Ajouter un repas',x:"Choisis la catégorie, le nom et les valeurs : tes calories et tes protéines du jour se mettent à jour. Ici, rien n'est enregistré.",after:'close'},
- {sel:'#tabs [data-v=msg]',mode:'tap',t:'Les messages',x:"Touche Messages pour parler à ton coach."},
- {sel:'.composer',mode:'next',live:true,t:'Écris à ton coach',x:"Pose une question ou prévins d'un souci ici. Tu y retrouves aussi ses encouragements et ses rappels."},
- {sel:'#tabs [data-v=profil]',mode:'tap',t:'Ton profil',x:"Touche Profil pour voir tes mesures."},
- {sel:'[data-act=pf][data-v=poids]',mode:'tap',t:'Tes mesures',x:"Chaque case ouvre son détail. Touche Poids pour essayer."},
- {sel:'.sheet',mode:'next',live:true,t:'Ajouter une mesure',x:"Tu vois ton objectif et ta courbe, et tu peux entrer ta mesure du jour. Le bilan énergétique est plus bas.",after:'close'},
- {sel:'[data-act=tnotif]',up:'.card',mode:'next',t:'Les notifications',x:"Ici tu choisis de recevoir les rappels. Si tu les coupes, ton coach ne peut plus t'envoyer de rappel ni de bravo."},
- {sel:null,mode:'next',t:"C'est à toi",x:"Tu connais l'essentiel. Tu peux relancer cette visite depuis Profil, avec Revoir le tutoriel."}
+ {sel:'#screen button[data-act=ses]',up:'.card',mode:'next',t:'Ta séance du jour',x:"Sur ton accueil, ouvre-la pour voir les exercices et les consignes de sécurité. Une fois faite, valide-la en trois réponses : ton coach adapte la suite."},
+ {sel:'#tabs [data-v=agenda]',mode:'next',t:"L'agenda",x:"Toutes tes séances, jour par jour : prévues, faites ou manquées."},
+ {sel:'#tabs [data-v=nutri]',mode:'next',t:'La nutrition',x:"Note tes repas et ton eau pour suivre ton objectif du jour."},
+ {sel:'#tabs [data-v=msg]',mode:'next',t:'Ton coach',x:"Écris-lui ici. Ses messages, rappels et bravos arrivent au même endroit."},
+ {sel:'#tabs [data-v=profil]',mode:'next',t:'Ton profil',x:"Tes mesures, et surtout : active les notifications pour recevoir les rappels. Tu peux aussi y signaler un problème ou revoir ce tutoriel."}
 ],
 coach:[
- {sel:'#screen .item',mode:'tap',t:'Tes clients',x:"Chaque carte résume un client : sport, avancement du mois, poids et séance du jour. Touche-en une pour ouvrir sa fiche."},
- {sel:'.page .grid2',mode:'next',t:'La fiche client',x:"Mesures, graphiques, récaps mensuels et retour détaillé de chaque séance (difficulté, fatigue, forme, note, commentaire)."},
- {sel:'.page [data-act=back]',mode:'tap',t:'Revenir',x:"Touche la flèche pour revenir à la liste."},
- {sel:'#tabs [data-v=suivi]',mode:'tap',t:'Le suivi',x:"Touche Suivi pour voir qui n'a pas fait sa séance."},
- {sel:'[data-act=remind]',mode:'next',opt:true,t:'Rappel et Bravo',x:"Rappel envoie un message de relance variable, signé de ton prénom. Bravo félicite pour une séance faite. Relancer tout le monde envoie à tous d'un coup."},
- {sel:'#tabs [data-v=agenda]',mode:'tap',t:"L'agenda",x:"Touche Agenda pour voir les séances de tous tes clients."},
- {sel:'[data-act=addses]',mode:'next',opt:true,t:'Ajouter une séance',x:"Le bouton Séance ajoute une séance au calendrier d'un client, sur le jour sélectionné."},
- {sel:'#tabs [data-v=reglages]',mode:'tap',t:'Les réglages',x:"Touche Réglages pour gérer la messagerie."},
- {sel:'[data-act=tallmsg]',up:'.card',mode:'next',opt:true,t:'Couper la messagerie',x:"Tu peux couper les messages d'un client, ou de tous d'un coup. Un client qui a coupé ses notifications est signalé : tu ne peux plus le relancer."},
- {sel:null,mode:'next',t:'Voilà',x:"Tu connais l'essentiel. Relance cette visite quand tu veux depuis Réglages."}
+ {sel:'#screen .item',mode:'next',t:'Tes athlètes',x:"Touche une carte pour ouvrir la fiche : mesures, charge et retours de séance. « Nouvel athlète » crée une fiche avec un code à partager."},
+ {sel:'#tabs [data-v=suivi]',mode:'next',t:'Le suivi',x:"Les séances non faites et les alertes. Rappel ou Bravo en un geste."},
+ {sel:'#tabs [data-v=agenda]',mode:'next',t:"L'agenda",x:"Les séances de tout le monde, et le bouton « Séance » pour en ajouter."},
+ {sel:'#tabs [data-v=reglages]',mode:'next',t:'Les réglages',x:"Active tes notifications, retrouve les signalements et l'export. Tu peux y revoir ce tutoriel."}
 ]};
 var T={on:false,deck:'client',i:0,el:null},L;
 function $(i){return document.getElementById(i)}
