@@ -1,4 +1,3 @@
-===== apps-script/Code.gs =====
 /**
  * Relais gratuit des notifications Pulsar (Google Apps Script, sans carte bancaire).
  * Chaque minute : envoie sur les téléphones les notifications en attente.
