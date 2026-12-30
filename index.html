@@ -487,7 +487,7 @@ input,textarea,select{border:0;border-radius:14px;background:#ffffff17;box-shado
 .fz{font:650 17px var(--txt);background:#1f0b5c;padding:5px 11px;border-radius:9px}
 /* curseurs à crans numérotés */
 .sld{padding:12px 14px 14px;border-radius:22px;background:linear-gradient(#251e44,#1d1738);box-shadow:var(--mash)}
-.sld b{font:900 30px/1 var(--display)}.sld b small{font:500 14px/1.3 var(--txt)}.sld.un b{font:500 14px/1.3 var(--txt)}
+.sld b{font:700 18px/1.2 var(--txt);text-align:right}.sld b small{font:500 14px/1.3 var(--txt)}.sld.un b{font:500 14px/1.3 var(--txt)}
 .mac{display:flex;gap:8px;margin-bottom:14px}.mac>div{flex:1;text-align:center;font:500 13.5px/1.35 var(--txt)}.mac>div>div{position:relative}.mac svg{width:100%;display:block}.mac b{position:absolute;inset:0;display:grid;place-items:center;font:900 30px var(--display)}
 #rest{background:var(--vio);border:0;box-shadow:var(--viosh)}#rest b{font:900 34px/1 var(--display)}#rest button{background:#210a6e}
 #toast div,#push button{border:0;background:#33286a}#push b{font-size:14px}
@@ -495,20 +495,31 @@ input,textarea,select{border:0;border-radius:14px;background:#ffffff17;box-shado
 #splash,#onb{background:#0b0818 var(--neb) center bottom/cover no-repeat}#splash .wm{font:900 56px/1 var(--display)}#splash .tg{font-family:var(--txt)}
 #onb .stp b,#onb .imc .v{font-weight:900}
 @media(max-width:350px){#tabs button{font-size:11.5px}.dial{height:196px}.hero h1.m{font-size:44px!important}}
-.ntw{position:relative;height:76px;margin:6px 0 4px;isolation:isolate}
-.ntw:before{content:"";position:absolute;left:12px;right:12px;top:21px;height:4px;border-radius:2px;background:#5a517d;z-index:-1}
-.nts{position:absolute;inset:0;display:flex;justify-content:space-between;pointer-events:none;z-index:-1}
-.nts i{position:relative;width:24px;padding-top:49px;text-align:center;font:600 16px/24px var(--txt);color:var(--mute)}
-.nts i:before{content:"";position:absolute;left:10px;top:9px;width:4px;height:28px;border-radius:2px;background:#776c9f}.nts i.on:before{background:#b094ff}
-.nts i.on{color:#fff}.nts i.cu{font:900 27px/24px var(--display)}
-.ntw input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:76px;margin:0;padding:0;border-radius:12px;background:none!important;box-shadow:none;cursor:pointer;touch-action:pan-y}
-.ntw input::-webkit-slider-runnable-track{height:76px!important;background:none!important}.ntw input::-moz-range-track{height:76px;background:none!important}
-.ntw input::-webkit-slider-thumb{-webkit-appearance:none!important;box-sizing:border-box;width:24px!important;height:44px!important;margin:1px 0 0!important;border:6px solid #7440f5!important;border-radius:10px!important;background:#fff!important;box-shadow:0 0 18px #a47bff!important}
-.ntw input::-moz-range-thumb{box-sizing:border-box;width:24px;height:44px;transform:translateY(-15px);border:6px solid #7440f5;border-radius:10px;background:#fff}
-.sld.un .ntw input::-webkit-slider-thumb{opacity:0}.sld.un .ntw input::-moz-range-thumb{opacity:0}
+.ntw{position:relative;height:104px;margin:10px 0 8px;isolation:isolate;border-radius:12px}
+.nts{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:end;pointer-events:none;z-index:-1}
+.nts i{margin:0 2.5px;border-radius:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-sizing:border-box;font:900 25px/1 var(--display);color:#d5cdf0;background:#ffffff17}
+.nts i.on{color:#fff;background:linear-gradient(#7f4df5,#5426c9)}
+.nts i.cu{color:#2a0f7a;background:linear-gradient(#fff,#d9caff);box-shadow:0 0 20px #a47bffcc}
+@media(max-width:350px){.nts i{margin:0 1.5px;font-size:22px;border-radius:8px}}
+.ntw input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:104px;margin:0;padding:0;background:none!important;box-shadow:none;cursor:pointer;touch-action:pan-y;opacity:0}
+.ntw:has(input:focus-visible){outline:2.5px solid #fff;outline-offset:4px}
+.ntw input::-webkit-slider-runnable-track{height:104px!important;background:none!important}.ntw input::-moz-range-track{height:104px}
+.ntw input::-webkit-slider-thumb{-webkit-appearance:none!important;box-sizing:border-box;width:28px!important;height:104px!important;margin:0!important;border:0!important}
+.ntw input::-moz-range-thumb{width:28px;height:104px;border:0;border-radius:0}
 .sld .note{margin-top:0}
 .sets{gap:8px}.setl{display:grid;grid-template-columns:62px 1fr 1fr 46px;gap:8px}.sets.nk .setl{grid-template-columns:62px 1fr 46px}.setl span{width:auto;color:var(--ink);font-weight:600;font-size:15px}.setl .ibtn{width:46px}.setl.hd{margin:6px 0 -4px}.setl.hd i{text-align:center;font-size:13.5px;color:var(--mute)}.setl input{width:100%;font-weight:650}
 .evc{position:relative}.evc>div{position:absolute;top:0;bottom:0;display:grid}.evt{flex:none;font:650 14px var(--txt);padding:4px 10px;border-radius:9px;background:#ffffff1c;color:var(--ink)}.evt.up{background:#5fe0b42e;color:#8af0cc}.evt.dn{background:#ff9fb42b;color:#ffc0cd}.zone{font:650 15px var(--txt)}
+
+/* séance en direct */
+.hbt{flex-wrap:wrap}.hbt .go{flex:1 0 100%}
+.sh-live{gap:14px}.lvs{display:flex;align-items:center;justify-content:space-between;gap:12px}.lvs>b{font:900 34px/1 var(--display)}.lvs>div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lvs i{width:12px;height:26px;border-radius:4px;background:#ffffff26}.lvs i.on{background:#a07bff}.lvs i.cu{background:none;box-shadow:inset 0 0 0 2.5px #fff}
+.lvi{max-width:230px;margin:0 auto;width:100%}.lvg{text-align:center;font:900 44px/1 var(--display)}
+.lvq{display:flex;flex-wrap:wrap;gap:12px}.lvf{flex:1 1 150px}.lvf label{display:block;margin-bottom:6px;font:600 15px var(--txt);text-align:center}.lvf>div{display:flex;gap:4px;border-radius:18px;background:#ffffff12;padding:5px}.lvf input{flex:1;min-width:0;width:100%;height:56px;padding:0 2px;background:none;box-shadow:none;text-align:center;font:900 34px/1 var(--display)}.lvf button{flex:none;width:44px;border-radius:13px;font:600 26px/1 var(--txt);background:var(--gris);box-shadow:var(--grish)}
+#lvd{position:relative;width:min(290px,82%);margin:6px auto}#lvd svg{display:block;width:100%}#lvd path{stroke:#b094ff;stroke-width:4.4;stroke-linecap:round}#lvd path.off{stroke:#ffffff24}#lvd b{position:absolute;inset:0;display:grid;place-items:center;font:900 92px/1 var(--display);font-variant-numeric:tabular-nums}
+.lvn{display:block;font:800 26px/1.1 var(--display);margin:4px 0}.lvel{text-align:center;color:var(--mute);font:500 15px var(--txt)}.lvel b{color:var(--ink);font-variant-numeric:tabular-nums}.lvbig{text-align:center;padding:20px 0}.lvbig span{color:var(--mute)}.lvbig b{display:block;font:900 100px/1 var(--display)}
+.sh-live .lnk{align-self:center;min-height:44px}
+#lvb{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:5;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 16px;border-radius:18px;background:var(--vio);box-shadow:var(--viosh),0 10px 22px -8px #000;color:#fff;font:600 15px var(--txt);text-align:left}#lvb.low{bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:15}#lvb span{flex:1}#lvb b{font:900 28px/1 var(--display);font-variant-numeric:tabular-nums}#lvb i{font-style:normal;background:#210a6e;border-radius:12px;padding:12px 14px}
+#phone:has(#lvb) #screen{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}#phone:has(#lvb) .sheet{padding-bottom:96px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -562,7 +573,7 @@ const IC={
 };
 const FI={home:['M9.300 21v-6h5.400v6h3.100c.9 0 1.700-.8 1.700-1.700V9.400L13.200 3.300a1.900 1.900 0 00-2.400 0L4.500 9.400v9.900c0 .9.800 1.700 1.700 1.700z','M1.600 12.600L10.700 3.300a1.900 1.900 0 012.600 0l9.100 9.300-1.700 1.500L12 5.500l-8.700 8.600z'],cal:['M3 10.400h18v8a2.600 2.600 0 01-2.600 2.600H5.600A2.600 2.600 0 013 18.400z','M7 2.500h2.300v2h5.400v-2H17v2h1.400A2.600 2.600 0 0121 7.100v1.700H3V7.100a2.600 2.600 0 012.600-2.600H7z'],fork:['M19.800 2.500v19h-2.800V14.700h-2.200c0-6.400 1.500-10.600 5-12.200z','M4.500 2.500h1.800v5.700h1.400V2.500h1.900v5.700H11V2.500h1.800V9c0 1.900-1 3.300-2.700 3.800v8.700H7.200v-8.700C5.500 12.300 4.500 10.900 4.500 9z'],msg:['M12 3.200c5.500 0 9.700 3.400 9.700 8s-4.200 8.100-9.700 8.100c-1.100 0-2.100-.1-3-.4L3.300 21.500l1.300-4.800c-1.500-1.400-2.300-3.300-2.300-5.500 0-4.600 4.200-8 9.700-8z',''],user:['M3.500 21.200c0-4.800 3.400-7.400 8.500-7.400s8.500 2.600 8.500 7.400z','M12 12a4.800 4.800 0 100-9.600A4.800 4.800 0 0012 12z'],users:['M16.300 11.300a4 4 0 000-8c-.6 0-1.100.1-1.600.3a6.300 6.300 0 010 7.400c.5.200 1 .3 1.600.3zM17.500 20.600h5.200c0-4-1.900-6.300-5.200-6.900 1.700 1.700 2.200 4 0 6.900z','M8.800 11.400a4.400 4.400 0 100-8.800 4.400 4.400 0 000 8.800zM1.300 20.600c0-4.500 2.900-7 7.500-7s7.500 2.500 7.500 7z'],bell:['M9.300 19.800h5.400a2.700 2.700 0 01-5.400 0z','M12 2.300a6.700 6.700 0 016.700 6.700v5.700l2 3.300H3.300l2-3.300V9A6.700 6.700 0 0112 2.300z']};
 const FS=(d,w)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const FA=n=>n==='pulse'?FS('M2.5 12.500h4L9.500 4l5 16 3-7.500h4',3.2):n==='cog'?FS('M3.500 7.500h9M19.500 7.500h1M3.500 16.500h1M11.500 16.500h9',3)+'<circle cx="16" cy="7.500" r="3.700" fill="currentColor"/><circle cx="8" cy="16.500" r="3.700" fill="currentColor"/>':FI[n]?FI[n].filter(Boolean).map(d=>'<path d="'+d+'" fill="currentColor"/>').join('')+(n==='msg'?'<path d="M7.500 9.500h9M7.500 13h5.500" stroke="#1f0b5c" stroke-width="1.700" stroke-linecap="round" opacity=".8"/>':''):'';
+const FA=n=>n==='play'?'<path d="M7.500 5v14l11.500-7z" fill="currentColor" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/>':n==='pulse'?FS('M2.5 12.500h4L9.500 4l5 16 3-7.500h4',3.2):n==='cog'?FS('M3.500 7.500h9M19.500 7.500h1M3.500 16.500h1M11.500 16.500h9',3)+'<circle cx="16" cy="7.500" r="3.700" fill="currentColor"/><circle cx="8" cy="16.500" r="3.700" fill="currentColor"/>':FI[n]?FI[n].filter(Boolean).map(d=>'<path d="'+d+'" fill="currentColor"/>').join('')+(n==='msg'?'<path d="M7.500 9.500h9M7.500 13h5.500" stroke="#1f0b5c" stroke-width="1.700" stroke-linecap="round" opacity=".8"/>':''):'';
 const ico=(n,s)=>FA(n)?'<svg viewBox="0 0 24 24" aria-hidden="true" '+(s?'style="width:'+s+'px;height:'+s+'px"':'')+'>'+FA(n)+'</svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" '+(s?'style="width:'+s+'px;height:'+s+'px"':'')+'><path d="'+IC[n]+'"/></svg>';
 
 /* ---------- athlètes ---------- */
@@ -714,7 +725,7 @@ function evoChart(W,V,k,lo,hi,o){const n=W.length,L=26,R=8,T=16,H=o.h||124,B=22,
  return `<div class="evc"><svg class="svg" viewBox="0 0 330 ${H}" role="img" aria-label="${o.lab}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8d62ff" stop-opacity=".6"/><stop offset="1" stop-color="#8d62ff" stop-opacity="0"/></linearGradient></defs>${g}</svg><div style="left:${L/3.3}%;right:${R/3.3}%;grid-template-columns:repeat(${n},1fr)" aria-hidden="true">${W.map(d=>`<button tabindex="-1" data-act="evk" data-v="${d}"></button>`).join('')}</div></div>`}
 function evoSheet(){const c=getC(+S.sheet.c),co=S.role==='coach',keys=Object.keys(c.hebdo||{}).sort();if(!keys.length)return '';
  let age=8;for(let i=0;i<53;i++)if((c.hebdo||{})[weekKey(dayAdd(TODAY,-7*i))])age=Math.max(age,i+1);
- const RG=[[8,'2 mois'],[26,'6 mois'],[52,'1 an']].filter((r,i,A)=>!i||age>A[i-1][0]),N=RG.some(r=>r[0]===S.sheet.n)?S.sheet.n:8,all=evoWk(60),HH=all.map(d=>(c.hebdo||{})[weekKey(d)]),W=all.slice(-N);
+ const RG=[[8,'2 mois'],[26,'6 mois'],[52,'1 an']].filter((r,i,A)=>!i||age>A[i-1][0]),N=RG.some(r=>r[0]===S.sheet.n)?S.sheet.n:RG[Math.min(1,RG.length-1)][0],all=evoWk(60),HH=all.map(d=>(c.hebdo||{})[weekKey(d)]),W=all.slice(-N);
  let ka=all.indexOf(S.sheet.w);if(ka<60-N){ka=59;while(ka>60-N&&!HH[ka])ka--}const k=ka-60+N,h=HH[ka],d=all[ka];
  const ser=f=>HH.map(x=>x?f(x):null),TV=ser(hooper);TV.big=1;const tq=evoCmp(TV,ka,false),z=h?hoopZone(tq.v):null;
  const Q=HQ.map(q=>{const V=ser(x=>x[q[0]]);return{q,V,r:evoCmp(V,ka,q[0]==='sl')}}),nm=l=>l.map(x=>x.q[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' et $1'),up=Q.filter(x=>x.r&&x.r.s>0),dn=Q.filter(x=>x.r&&x.r.s<0);
@@ -1631,6 +1642,7 @@ function sesSheet(){
   return sheet(`${shead(esc(s.t),cap(whenOf(d,s))+(mine?'':' · '+esc(c.pre+' '+c.nom)))}
   <div class="row">${pill(st,s)}<span class="txt">${durOf(s)} min${s.done&&s.durp&&s.durp!==s.dur?' (prévu : '+s.dur+')':''}${s.ty?' · '+esc(s.ty):''}</span></div>
   ${s.done?`${s.pain?`<div class="warn"><b>Douleur ${s.pain}/10${s.painz?' · '+esc(s.painz):''}</b></div>`:''}<div class="grid2"><div class="stat"><span>Difficulté</span><b>${s.rpe==null?'–':s.rpe+'/10 · '+(BORG[s.rpe]||'')}</b></div><div class="stat"><span>Forme du jour</span><b>${s.forme==null?'–':s.forme+'/10 · '+(FORME[s.forme]||'')}</b></div><div class="stat"><span>Note</span><b>${s.note==null?'–':s.note+'/10'}</b></div><div class="stat"><span>Fatigue après</span><b>${s.fat==null?'–':s.fat+'/10 · '+(BORG[s.fat]||'')}</b></div></div>${s.bilan?`<div class="card"><h3>${mine?'Mon commentaire':'Commentaire'}</h3><div class="txt">${esc(s.bilan)}</div></div>`:''}`:''}
+  ${run?`<button class="btn" data-act="lvgo" ${arg}>${ico('play')}${lvIs(c,d,s)?'Reprendre':'Commencer'} ma séance</button>`:''}
   ${s.det?`<div class="card"><h3>Consignes</h3><div class="txt" style="white-space:pre-line">${esc(s.det)}</div></div>`:''}
   ${exBlock(s,c,run)}
   ${run?`<button class="btn green" data-act="validate" ${arg}>${ico('check')}Valider ma séance</button>`:''}
@@ -1641,15 +1653,16 @@ function sesSheet(){
 const BORG=['Rien du tout','Très faible','Faible','Modéré','Assez fort','Fort','Fort+','Très fort','Très fort+','Presque maximal','Maximal'];
 const FORME=['','Très mauvaise','Mauvaise','Faible','Moyenne -','Moyenne','Correcte','Bonne','Très bonne','Excellente','Au top'];
 const SC={vrpe:BORG,vfat:BORG,vform:FORME,vpain:['Aucune','Très légère','Légère','Légère','Modérée','Modérée','Forte','Forte','Très forte','Très forte','Maximale']};
-function scale(id,label,help,val,min,opt){return `<div class="card" style="padding:12px 14px"><label class="f" for="${id}" style="margin-bottom:2px">${label}</label><div class="note" style="margin-bottom:6px">${help}</div><div class="row between"><span style="font-family:var(--display);font-size:30px;line-height:1" id="${id}n">${opt?'–':val}</span><b id="${id}v" style="font-family:var(--txt);font-size:14px">${opt?'Non renseignée':SC[id][val]}</b></div><div class="ntw"><input id="${id}" type="range" min="${min}" max="10" value="${val}" data-sc="1" aria-valuetext="${opt?'Non renseignée':val+' sur 10, '+SC[id][val]}">${nts(+min,10,opt?null:val)}</div></div>`}
+function scale(id,label,help,val,min,opt){return `<div class="sld ${opt?'un':''}"><div class="row between"><label class="h3" for="${id}">${label}</label><b id="${id}v">${opt?'<small>Touche ta note</small>':SC[id][val]}</b></div><div class="ntw"><input id="${id}" type="range" min="${min}" max="10" value="${val}" data-sc="1" aria-valuetext="${opt?'Non renseignée':val+' sur 10, '+SC[id][val]}">${nts(+min,10,opt?null:val)}</div><div class="note">${help}</div></div>`}
 /* choix de 1 à n sans valeur présélectionnée */
 const pick=(k,label,l,v,cls)=>`<div role="radiogroup" aria-labelledby="pk_${k}"><div class="h3" id="pk_${k}" style="margin-bottom:6px">${label}</div><div class="opts ${cls||''}">${l.map(x=>`<button role="radio" aria-checked="${v===x[0]}" data-act="vp" data-k="${k}" data-v="${esc(x[0])}" ${x[2]?`aria-label="${esc(x[2])}"`:''}>${x[1]}</button>`).join('')}</div>`;
 /* curseur de 1 à 10 : vide tant que l'athlète n'y a pas touché, pour ne pas enregistrer une réponse par défaut */
-const slT=(k,v)=>v?v+'<small>'+(({rpe:BORG,forme:FORME})[k]?' · '+({rpe:BORG,forme:FORME})[k][v]:'/10')+'</small>':'<small>Touche un chiffre ou glisse</small>';
+const slT=(k,v)=>v?(({rpe:BORG,forme:FORME,pain:SC.vpain})[k]||{})[v]||v+' sur 10':'<small>Touche ta note</small>';
 const slide=(k,label,lo,hi)=>{const v=S.vd[k];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="s_${k}">${label}</label><b id="s_${k}T">${slT(k,v)}</b></div><div class="ntw"><input id="s_${k}" type="range" min="1" max="10" step="1" value="${v||5}" data-sl="${k}" style="--p:${v?(v-1)/9*100:0}%" aria-valuetext="${v?v+' sur 10':'Non renseigné'}">${nts(1,10,v)}</div><div class="row between note"><span>${lo}</span><span>${hi}</span></div></div>`};
-const nts=(lo,hi,v)=>`<div class="nts" aria-hidden="true">${Array.from({length:hi-lo+1},(_,i)=>{const n=i+lo;return `<i class="${v==null||v===''?'':n===+v?'on cu':n<+v?'on':''}">${n}</i>`}).join('')}</div>`;
+const nts=(lo,hi,v)=>`<div class="nts" style="--n:${hi-lo+1}" aria-hidden="true">${Array.from({length:hi-lo+1},(_,i)=>{const n=i+lo;return `<i style="height:${Math.round(42+58*i/(hi-lo))}%" class="${v==null||v===''?'':n===+v?'on cu':n<+v?'on':''}">${n}</i>`}).join('')}</div>`;
+const HW={sl:['Très mauvais','Mauvais','Plutôt mauvais','Moyen','Plutôt bon','Bon','Excellent'],st:['Très bas','Bas','Plutôt bas','Moyen','Plutôt élevé','Élevé','Très élevé'],fa:['Aucune','Très légère','Légère','Modérée','Assez forte','Forte','Extrême'],so:['Aucune','Très légères','Légères','Modérées','Assez fortes','Fortes','Très fortes']};
 function ntSet(t){const w=t.closest('.ntw');if(w)w.querySelectorAll('.nts i').forEach(e=>{const n=+e.textContent;e.className=n===+t.value?'on cu':n<+t.value?'on':''})}
-function hqSet(t){ntSet(t);const k=t.dataset.hq,v=+t.value;S.hb[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/6*100+'%');$('hq_'+k+'T').innerHTML=v+'<small> sur 7</small>';t.setAttribute('aria-valuetext',v+' sur 7');$('hberr').textContent=''}
+function hqSet(t){ntSet(t);const k=t.dataset.hq,v=+t.value;S.hb[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/6*100+'%');$('hq_'+k+'T').textContent=HW[k][v-1];t.setAttribute('aria-valuetext',v+' sur 7, '+HW[k][v-1]);$('hberr').textContent=''}
 function slSet(t){ntSet(t);const k=t.dataset.sl,v=+t.value;S.vd[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/9*100+'%');$('s_'+k+'T').innerHTML=slT(k,v);t.setAttribute('aria-valuetext',v+' sur 10');$('verr').textContent=''}
 const ZONES=['Genou','Cheville ou pied','Hanche','Cuisse','Mollet','Dos','Épaule','Coude ou poignet','Autre'];
 function valSheet(){
@@ -1660,7 +1673,7 @@ function valSheet(){
   ${slide('note','Ma note de la séance','Décevante','Excellente')}
   ${pick('mal','Une douleur pendant la séance ?',[[0,'Non'],[1,'Oui']],V.mal,'g2')}</div>
   <div id="vmal" class="card" ${V.mal===1?'':'hidden'}>${pick('painz','Où ?',ZONES.map(z=>[z,z]),V.painz,'wr')}</div><div style="height:12px"></div>${slide('pain','Intensité','À peine sentie','Insupportable')}</div>
-  <div class="grid2"><div><label class="f" for="vdur">Durée réelle (min)</label><input id="vdur" type="number" inputmode="numeric" min="1" max="600" value="${s.dur}"></div></div>
+  <div class="grid2"><div><label class="f" for="vdur">Durée réelle (min)</label><input id="vdur" type="number" inputmode="numeric" min="1" max="600" value="${V.dur||s.dur}"></div></div>
   <div><label class="f" for="vbil">Commentaire (facultatif)</label><textarea id="vbil" rows="3" placeholder="Sensations, ce qui a coincé, charges à revoir…"></textarea></div>
   <div id="verr" role="alert" class="note" style="color:var(--rose)"></div>
   <button class="btn green" data-act="valsave">${ico('check')}Valider la séance</button>`);
@@ -1865,7 +1878,7 @@ function vHome(){
   const c=getC(ME),all=allSes(c),wk=weekOf(c,TODAY),nx=all.find(o=>o.d>=TODAY&&!o.s.done&&dated(o.s)),dn=all.filter(o=>o.d===TODAY&&o.s.done),td=nx&&nx.d===TODAY,ms=msi(c,NM-1),D=o=>sesArg(c,o.d,o.i);
   const free=!nx&&wk.length?wk[0]:null,cur=nx||free,ttl=cur?cur.s.t:dn.length?'C\'est fait':'Rien de prévu',when=nx?(td?'aujourd\'hui':longDate(nx.d))+', '+durOf(nx.s)+' min':free?'cette semaine, le jour de ton choix':dn.length?'bravo pour aujourd\'hui':'ton coach prépare la suite';
   const main=hero('home',`<div class="dial"><div>${ticks(70,ms.plan?Math.round(ms.done/ms.plan*70):0,5,1.8,'#fff','#ffffff55')}<i style="background:url('${LOGO.replace(/'/g,'%27')}') center/contain no-repeat"></i></div><p aria-label="${ms.done} séances faites sur ${ms.plan} en ${MOIS[_T.getMonth()].toLowerCase()}"><b>${ms.done}/${ms.plan}</b>séances<br>en ${MOIS[_T.getMonth()].toLowerCase()}</p></div><div class="sub" style="margin:0">${esc(c.pre)}, ${esc(when)}</div>${h1(ttl)}
-   <div class="hbt">${cur?`<button class="btn w" data-act="ses" ${D(cur)}>Ouvrir</button>${td||free?`<button class="btn d" data-act="validate" ${D(cur)}>${ico('check')}C'est fait</button>`:''}`:`<button class="btn w" data-act="goc" data-tab="msg">${ico('msg')}Écrire à mon coach</button>`}</div>`);
+   <div class="hbt">${cur?`${td||free?`<button class="btn w go" data-act="lvgo" ${D(cur)}>${ico('play')}${lvIs(c,cur.d,cur.s)?'Reprendre':'Commencer'}</button>`:''}<button class="btn ${td||free?'d':'w'}" data-act="ses" ${D(cur)}>${td||free?'Voir le détail':'Ouvrir'}</button>${td||free?`<button class="btn d" data-act="validate" ${D(cur)}>${ico('check')}C'est fait</button>`:''}`:`<button class="btn w" data-act="goc" data-tab="msg">${ico('msg')}Écrire à mon coach</button>`}</div>`);
   return `${main}
   ${c.prov?`<div class="card" style="border-color:var(--violet)"><h3>Complète ta fiche</h3><div class="txt">Ton coach a préparé ta fiche. Il manque ton poids, ta taille et ta date de naissance pour calculer tes besoins.</div><button class="btn" style="width:100%;margin-top:12px" data-act="compl">${ico('user')}Compléter ma fiche</button></div>`:''}${weekCard([ME],false,false,TODAY)}${formeCard(c)}
   <div class="stat row between"><span>Heures de sport en ${MOIS[_T.getMonth()].toLowerCase()}</span><b style="font:900 32px/1 var(--display);margin:0">${ms.h.toFixed(1).replace('.',',')}</b></div>
@@ -1885,7 +1898,60 @@ const EMPTY='<div class="card"><h3>Aucun athlète pour l\'instant</h3><div class
 const COACH_TABS=[['clients','users','Athlètes'],['agenda','cal','Agenda'],['suivi','pulse','Suivi'],['nutri','fork','Nutrition'],['reglages','cog','Réglages']];
 const CLIENT_TABS=[['home','home','Accueil'],['agenda','cal','Agenda'],['nutri','fork','Nutrition'],['msg','msg','Messages'],['profil','user','Profil']];
 const TITLES={clients:'Athlètes',agenda:'Agenda',suivi:'Suivi',nutri:'Nutrition',reglages:'Réglages',msg:'Coach',profil:'Profil'};
-const SHEETS={evo:()=>evoSheet(),arc:()=>arcSheet(),add:()=>addSheet(),rec:()=>recSheet(),ses:()=>sesSheet(),val:()=>valSheet(),meal:()=>mealSheet(),thr:()=>threadsSheet(),pf:()=>pfSheet(),help:()=>helpSheet(),inf:()=>infSheet(),bank:()=>bankSheet(),exedit:()=>exEditSheet(),imp:()=>impSheet(),
+/* ---------- séance en direct : la position et les minuteurs sont gardés sur l'appareil ---------- */
+let LV=null,lvAC=null,lvWL=null,lvB=0;
+const lvSave=()=>LS.set('px_live',LV),mmss=l=>Math.floor(l/60)+':'+pad(l%60),lvLeft=t=>Math.ceil((t.end-Date.now())/1000);
+function lvS(){if(!LV||S.role!=='client'||LV.sh.c!==ME)return null;let s=sesOf(LV.sh);if(!s&&LV.sh.sid&&(s=sesOf({...LV.sh,sid:''})))LV.sh.sid=s.id||'';return s}
+const lvIs=(c,d,s)=>!!s&&lvS()===s;
+const lvEx=s=>s.ex&&s.ex.length?s.ex:(SESEX[s.t]||[]).map(k=>({k}));
+const lvOk=(s,x,i,j)=>s.ex&&s.ex.length?!!((x.fait||[])[j]||{}).ok:!!LV.dn[i];
+const lvN=x=>SUITE[x.k]?1:setN(x);
+const lvMin=()=>Math.max(1,Math.min(600,Math.round(((LV.fin||Date.now())-LV.t0)/6e4)));
+const lvSec=r=>{const m=/(\d+(?:[.,]\d+)?)\s*(s|sec|min|mn)\b/i.exec(String(r??''));return m?Math.round(parseFloat(m[1].replace(',','.'))*(/^m/i.test(m[2])?60:1)):0};
+/* prochaine série à faire : la suite de l'exercice en cours d'abord, puis les suivants, puis ce qui a été sauté */
+function lvNext(s){const l=lvEx(s),n=l.length,at=i=>{for(let j=0;j<lvN(l[i]);j++)if(!lvOk(s,l[i],i,j))return j;return -1};
+ for(let a=0;a<n;a++){const i=(LV.x+a)%n,j=at(i);if(j>=0)return{x:i,j}}return null}
+function lvGoto(s,p){if(p){LV.x=p.x;LV.j=p.j;LV.fin=0}else LV.fin=LV.fin||Date.now();LV.w=null}
+function lvSound(f,d){try{if(!lvAC||lvAC.state!=='running')return;const o=lvAC.createOscillator(),g=lvAC.createGain(),t=lvAC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(lvAC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function lvArm(){try{lvAC=lvAC||new (window.AudioContext||window.webkitAudioContext)();lvAC.resume()}catch(e){}lvAwake()}
+async function lvAwake(){try{if(LV&&!document.hidden&&navigator.wakeLock&&(!lvWL||lvWL.released))lvWL=await navigator.wakeLock.request('screen')}catch(e){}}
+function lvEnd(){LV=null;lvSave();try{lvWL&&lvWL.release()}catch(e){}lvWL=null;lvBar()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LV){lvAwake();try{lvAC&&lvAC.resume()}catch(e){}}});
+function lvBar(){const s=lvS(),show=s&&!s.done&&(!S.sheet||S.sheet.type==='ses');let e=$('lvb');if(!show){if(e)e.remove();return}
+ if(!e){e=document.createElement('button');e.id='lvb';e.dataset.act='lvgo';$('phone').appendChild(e)}
+ e.classList.toggle('low',!!S.sheet);const t=LV.r||LV.w,h=`<span>${LV.r?'Récupération':LV.w?'Série en cours':'Séance en cours'}</span><b>${mmss(Math.max(0,t?lvLeft(t):Math.floor(((LV.fin||Date.now())-LV.t0)/1000)))}</b><i>Reprendre</i>`;if(e.innerHTML!==h)e.innerHTML=h}
+function lvTick(){if(!LV)return;const s=lvS();if(!s){lvBar();return}
+ if(s.done||Date.now()-LV.t0>432e5){lvEnd();return}
+ const k=LV.r?'r':LV.w?'w':'';if(k){const l=lvLeft(LV[k]);if(l>0&&l<=3&&l!==lvB){lvB=l;lvSound(660,.12)}
+  if(l<=0){const late=l<-20,w=k==='w';LV[k]=null;lvB=0;if(w)LV.wd=1;lvSave();if(!late){lvSound(990,.7);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}}
+   if(S.sheet&&S.sheet.type==='live')lvDraw();else if(!late)toast(w?'Temps écoulé.':'Récupération terminée, série suivante.')}
+  else if($('lvt')){$('lvt').textContent=mmss(l);const n=Math.round(l/LV[k].tot*60);document.querySelectorAll('#lvd svg [data-g]').forEach(g=>{const on=+g.dataset.g<n;if(g.classList.contains('off')===on)g.classList.toggle('off',!on)})}}
+ if($('lvel'))$('lvel').textContent=mmss(Math.floor(((LV.fin||Date.now())-LV.t0)/1000));lvBar()}
+setInterval(lvTick,250);
+function lvDraw(){const o=inAct;inAct=true;try{render()}finally{inAct=o}const e=document.querySelector('.sh-live');if(e)e.scrollTop=0}
+const lvDial=t=>{const l=Math.max(0,lvLeft(t)),n=Math.round(l/t.tot*60);return `<div id="lvd"><svg viewBox="0 0 200 200" aria-hidden="true">${Array.from({length:60},(_,i)=>`<path data-g="${i}" class="${i<n?'':'off'}" d="M100 ${i%5?6:2}V${i%5?17:21}" transform="rotate(${i*6} 100 100)"/>`).join('')}</svg><b id="lvt" role="timer">${mmss(l)}</b></div>`};
+const lvWhat=x=>[x.r?rFull(x.r):'',x.kg?(/[a-z%]/i.test(String(x.kg))?String(x.kg):'à '+fk(x.kg)+' kg'):''].filter(Boolean).join(' ');
+const lvPm=(id,lab,v,st)=>`<div class="lvf"><label for="${id}">${lab}</label><div>${st?`<button data-act="lvpm" data-v="${id}" data-n="${-st}" aria-label="Moins">−</button>`:''}<input id="${id}" ${st?'inputmode="decimal"':''} value="${esc(v)}">${st?`<button data-act="lvpm" data-v="${id}" data-n="${st}" aria-label="Plus">+</button>`:''}</div></div>`;
+function liveSheet(){const s=lvS();if(!s)return '';const l=lvEx(s),n=l.length,el=`<div class="lvel">Séance commencée depuis <b id="lvel">${mmss(Math.floor(((LV.fin||Date.now())-LV.t0)/1000))}</b></div>`,stop='<button class="lnk" data-act="lvstop">Arrêter sans valider</button>',
+  tot=l.reduce((a,x)=>a+lvN(x),0),dn=l.reduce((a,x,i)=>a+Array.from({length:lvN(x)},(_,j)=>+lvOk(s,x,i,j)).reduce((p,q)=>p+q,0),0);
+ if(!n)return sheet(`${shead(esc(s.t),'Séance en cours')}<div class="lvbig"><span>Temps écoulé</span><b id="lvel">${mmss(Math.floor((Date.now()-LV.t0)/1000))}</b></div>${s.det?`<div class="card"><h3>Consignes</h3><div class="txt" style="white-space:pre-line">${esc(s.det)}</div></div>`:''}<button class="btn" data-act="lvfin">${ico('check')}J'ai terminé</button>${stop}`,'full');
+ if(LV.fin&&!LV.r)return sheet(`${shead(dn===tot?'Bien joué !':'Séance terminée',esc(s.t))}<div class="grid2"><div class="stat"><span>Durée</span><b>${lvMin()} min</b></div><div class="stat"><span>Séries faites</span><b>${dn} sur ${tot}</b></div></div><button class="btn green" data-act="lvfin">${ico('check')}Valider ma séance</button>${dn<tot?'<button class="btn ghost" data-act="lvback">Reprendre les séries restantes</button>':''}${stop}`,'full');
+ LV.x=Math.min(LV.x,n-1);const x=l[LV.x],N=lvN(x);LV.j=Math.min(LV.j,N-1);const e=exOf(x.k,getC(ME),x),su=!!SUITE[x.k],pos=`Exercice ${LV.x+1} sur ${n}`;
+ if(LV.r){const f=LV.fin;return sheet(`${shead('Récupération',pos)}${lvDial(LV.r)}<div class="grid2"><button class="btn ghost" data-act="lvadd" data-v="-15">− 15 s</button><button class="btn ghost" data-act="lvadd" data-v="15">+ 15 s</button></div><button class="btn" data-act="lvskip">Passer la récupération</button>
+  <div class="card"><div class="note">Ensuite</div><b class="lvn">${esc(e.n)}</b><div class="txt">${su?'':`Série ${LV.j+1} sur ${N}${lvWhat(x)?' : '+esc(lvWhat(x)):''}`}</div></div>${el}`,'full')}
+ const nk=e.nokg&&!x.kg,F=x.fait||[],f=F[LV.j]||{},pv=F.slice(0,LV.j).filter(q=>q&&q.ok&&q.kg).pop(),k0=/^\d/.test(String(x.kg||''))?fk(parseFloat(String(x.kg).replace(',','.'))):'',own=s.ex&&s.ex.length,kd=rKind(String(x.r??'')),sec=!su&&kd==='Durée'?lvSec(x.r):0,rv=String(f.r??x.r??'');
+ return sheet(`${shead(esc(e.n),pos)}
+ ${su?illUI(x.k,e):`<div class="lvs"><b>Série ${LV.j+1} sur ${N}</b><div aria-hidden="true">${Array.from({length:N},(_,j)=>`<i class="${lvOk(s,x,LV.x,j)?'on':j===LV.j?'cu':''}"></i>`).join('')}</div></div>
+ ${LV.w?lvDial(LV.w)+'<button class="btn ghost" data-act="lvwx">Arrêter le chrono</button>':`${ILL[x.k]?`<div class="ilf main lvi">${drawIll(ILL[x.k])}</div>`:e.pose?`<div class="demo6">${drawIll(oldIll(e.pose))}</div>`:''}
+ ${own&&x.r?`<div class="lvq">${lvPm('lvr',kd,rv,/^\d+$/.test(rv.trim())?1:0)}${nk?'':lvPm('lvk','Charge (kg)',f.kg||(pv?pv.kg:k0),2.5)}</div>`:x.r?`<div class="lvg">${esc(rFull(x.r))}</div>`:''}
+ ${x.kg&&/[a-z%]/i.test(String(x.kg))?`<div class="note">Charge prévue : ${esc(String(x.kg))}</div>`:''}
+ ${sec&&!LV.wd?`<button class="btn" data-act="lvw" data-v="${sec}">Lancer le chrono (${mmss(sec)})</button>`:''}`}`}
+ ${LV.w?'':`<button class="btn ${sec&&!LV.wd?'ghost':'green'}" data-act="lvok">${ico('check')}${su?'C\'est fait':'Série terminée'}</button>${+x.rec>0?`<div class="note" style="text-align:center">La récupération de ${mmss(+x.rec)} se lance toute seule.</div>`:''}`}
+ ${own&&!LV.w?barUI(x,getC(ME)):''}
+ ${(e.steps||[]).length?`<details class="card cons"><summary>Lire les consignes</summary><ol class="txt" style="padding-left:20px;margin-top:8px">${e.steps.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>${(e.nots||[]).length?`<div class="warn" style="margin-top:10px"><h4>À éviter</h4><ul class="txt" style="padding-left:18px">${e.nots.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:''}</details>`:''}
+ <div class="grid2"><button class="btn ghost" data-act="lvmv" data-v="-1" ${LV.x?'':'disabled'}>Précédent</button><button class="btn ghost" data-act="lvmv" data-v="1" ${LV.x<n-1?'':'disabled'}>Suivant</button></div>
+ <button class="lnk" data-act="lvdone">Terminer la séance maintenant</button>${el}${stop}`,'full')}
+const SHEETS={live:()=>liveSheet(),evo:()=>evoSheet(),arc:()=>arcSheet(),add:()=>addSheet(),rec:()=>recSheet(),ses:()=>sesSheet(),val:()=>valSheet(),meal:()=>mealSheet(),thr:()=>threadsSheet(),pf:()=>pfSheet(),help:()=>helpSheet(),inf:()=>infSheet(),bank:()=>bankSheet(),exedit:()=>exEditSheet(),imp:()=>impSheet(),
  conf:()=>confSheet(),report:()=>reportSheet(),reps:()=>repsSheet(),notif:()=>notifSheet(),install:()=>installSheet(),nath:()=>nathSheet(),invite:()=>inviteSheet(),compl:()=>complSheet(),heb:()=>hebSheet(),tpl:()=>tplSheet(),rp:()=>rpSheet(),nut:()=>nutSheet(),mots:()=>motSheet(),env:()=>envSheet()};
 const agSub=c=>{const m=monthStats(c,S.cal.y,S.cal.m);return `<div class="sub">${m.plan?m.done+' '+(m.done>1?'séances faites':'séance faite')+' sur '+m.plan:'Aucune séance ce mois-ci'}</div>`};
 function nutHead(c){nutRoll(c);const n=nutDay(),d=S.nd&&S.nd<n?S.nd:n,l=d===n?c.nut.log:(c.nut.hist[d]||{log:[]}).log;return hero('drop',`${h1(totL(l).kcal.toLocaleString('fr-FR'))}<div class="sub">kcal sur ${tgt(c,d).kcal.toLocaleString('fr-FR')} ${d===n?'aujourd\'hui':'le '+dShort(d)}</div>`)}
@@ -1906,7 +1972,7 @@ function render(){
   const sc=$('screen'),coach=S.role==='coach',pend=isPending(),tab=coach?S.tab:S.ctab;
   if(S.detail&&!getC(S.detail))S.detail=null;
   // la séance ou la fiche affichée a pu être supprimée depuis un autre appareil
-  if(S.sheet&&(/^(ses|val)$/.test(S.sheet.type)?!sesOf(S.sheet):/^(inf|invite|nut|rec|evo)$/.test(S.sheet.type)&&!getC(S.sheet.c))){S.sheet=null;toast('Cette séance vient d\'être modifiée ou retirée.')}
+  if(S.sheet&&(/^(ses|val|live)$/.test(S.sheet.type)?!sesOf(S.sheet)||S.sheet.type==='live'&&!lvS():/^(inf|invite|nut|rec|evo)$/.test(S.sheet.type)&&!getC(S.sheet.c))){S.sheet=null;toast('Cette séance vient d\'être modifiée ou retirée.')}
   motsSync();archRun();if(!S.sheet||S.sheet.type!=='ses')restStop();
   const det=coach&&S.detail,scr=S.role+(pend?'?':tab),key=scr+(S.sheet?S.sheet.type+(S.sheet.k||'')+(S.msgFrom||''):'')+(det?'d'+S.detail:''),same=S._lk===key,
    keep=S._scr===scr?sc.scrollTop:0,snap=!inAct&&same?formSnap():null,foc=focKey(),oldSh=document.querySelector('#layer .sheet'),oldTop=oldSh?oldSh.scrollTop:0,oldPg=document.querySelector('#layer .page .screen'),pgTop=oldPg&&S._pg===S.detail?oldPg.scrollTop:0;
@@ -1930,7 +1996,7 @@ function render(){
   sc.scrollTop=keep;
   if(snap)formBack(snap);
   const ch=document.getElementById('chat');if(ch&&ch.parentElement)ch.parentElement.scrollTop=ch.parentElement.scrollHeight;
-  const depth=(det?1:0)+(S.sheet?1:0);layerFocus(depth,same,foc);syncHist(depth);
+  const depth=(det?1:0)+(S.sheet?1:0);layerFocus(depth,same,foc);syncHist(depth);lvBar();
 }
 /* message éphémère ; o={label,fn,ms} ajoute un bouton d'action */
 function toast(t,o){const e=$('toast');e.innerHTML='<div><span>'+esc(t)+'</span>'+(o?'<button>'+esc(o.label)+'</button>':'')+'</div>';if(o)e.querySelector('button').onclick=()=>{e.innerHTML='';o.fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>e.innerHTML='',o&&o.ms||Math.max(2600,t.length*65))}
@@ -2094,6 +2160,7 @@ Object.assign(IC,{
  share:'M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2',dl:'M12 4v12M7 11l5 5 5-5M4 20h16',out:'M14 4h5v16h-5M9 8l-4 4 4 4M5 12h9',phone:'M7 2h10v20H7zM11 18h2',
  box:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',pulse:'M3 12h4l3-7 4 14 3-7h4',mark:'M6 3h12v18l-6-4-6 4z'});
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+LV=LS.get('px_live',null);if(LV&&!(LV.sh&&LV.t0&&LV.dn))LV=null;
 /* appelle une fonction de window.PX (sync.js) ; promesse refusée si elle manque ou si rien ne répond */
 function pxCall(name,...a){
  if(!window.PX||typeof PX[name]!=='function')return Promise.reject(new Error('Connexion au serveur indisponible.'));
@@ -2283,8 +2350,8 @@ const hoopZone=v=>v>=HOOPER_ALERT?['Fatigue élevée','var(--rose)']:v>=13?['Fat
 const hebdos=c=>Object.keys(c.hebdo||{}).sort().map(k=>({k,...c.hebdo[k]}));
 /* dernier questionnaire, s'il date de moins de 8 jours */
 const hebdoNow=c=>{const h=hebdos(c).pop();return h&&h.d>=dayAdd(TODAY,-7)?h:null};
-function hebSheet(){const H=S.hb;return sheet(`${shead('Ma semaine')}<div class="txt">Attention au sens : pour le sommeil, 7 est la meilleure réponse. Pour le reste, 7 est la plus mauvaise.</div>
- ${HQ.map(q=>{const v=H[q[0]];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="hq_${q[0]}">${q[1]}</label><b id="hq_${q[0]}T">${v?v+'<small> sur 7</small>':'<small>Touche un chiffre ou glisse</small>'}</b></div><div class="ntw"><input id="hq_${q[0]}" type="range" min="1" max="7" step="1" value="${v||4}" data-hq="${q[0]}" style="--p:${v?(v-1)/6*100:0}%" aria-valuetext="${v?v+' sur 7':'Non renseigné'}">${nts(1,7,v)}</div><div class="row between note"><span>${cap(q[2])}</span><span>${cap(q[3])}</span></div></div>`}).join('')}
+function hebSheet(){const H=S.hb;return sheet(`${shead('Ma semaine')}
+ ${HQ.map(q=>{const v=H[q[0]];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="hq_${q[0]}">${q[1]}</label><b id="hq_${q[0]}T">${v?HW[q[0]][v-1]:'<small>Touche ta note</small>'}</b></div><div class="ntw"><input id="hq_${q[0]}" type="range" min="1" max="7" step="1" value="${v||4}" data-hq="${q[0]}" style="--p:${v?(v-1)/6*100:0}%" aria-valuetext="${v?v+' sur 7, '+HW[q[0]][v-1]:'Non renseigné'}">${nts(1,7,v)}</div><div class="row between note"><span>${cap(q[2])}</span><span>${cap(q[3])}</span></div></div>`}).join('')}
  ${scale('vpain','Douleur','0 = aucune douleur, 10 = douleur maximale.',H.pain||0,0)}
  <div><label class="f" for="hbt">Un commentaire (facultatif)</label><textarea id="hbt" rows="2" placeholder="Localisation d'une douleur, semaine chargée…">${esc(H.txt||'')}</textarea></div>
  <div id="hberr" role="alert" class="note" style="color:var(--rose)"></div>${wide('green','hebsave','check','Envoyer à mon coach')}`)}
@@ -2480,17 +2547,17 @@ const A={
  remind(e){envOpen(e,'rappel')},
  remindall(){const l=toRemind();l.forEach(o=>notify(o.c.id,'rappel',signed(remMsg(o.c,o.d,o.s)),refOf('r',o.d,o.s)));toast(pl(l.length,'rappel')+' envoyé'+(l.length>1?'s':''));render()},
  bravo(e){envOpen(e,'bravo')},
- validate(e){S.vd={};open({type:'val',...ref(e)})},
+ validate(e){S.vd=lvS()&&lvS()===sesOf(ref(e))?{dur:lvMin()}:{};open({type:'val',...ref(e)})},
  vp(e){const V=S.vd,v=e.k==='painz'?e.v:+e.v;V[e.k]=v;document.querySelectorAll(`#layer [data-act=vp][data-k=${e.k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===e.v));if(e.k==='mal')$('vmal').hidden=v!==1;$('verr').textContent=''},
  setok(e){const s=sesOf(S.sheet),x=s&&s.ex&&s.ex[+e.x];if(!x)return;const j=+e.j,row=document.querySelector(`.setl[data-x="${e.x}"][data-j="${j}"]`),b=row.querySelector('button'),on=b.getAttribute('aria-checked')!=='true',F=x.fait=x.fait||[];
   while(F.length<=j)F.push(null);F[j]={r:row.querySelector('[data-set=r]').value.trim(),kg:(row.querySelector('[data-set=kg]')||{value:''}).value.trim(),...(on?{ok:1}:{})};b.setAttribute('aria-checked',on);row.classList.toggle('on',on);
-  if(on&&+x.rec>0&&s.ex.some(y=>(y.fait||[]).filter(f=>f&&f.ok).length<setN(y)))restGo(+x.rec);else if(!on)restStop()},
+  if(on&&+x.rec>0&&s.ex.some(y=>(y.fait||[]).filter(f=>f&&f.ok).length<setN(y)))lvS()===s?(LV.r={end:Date.now()+x.rec*1000,tot:+x.rec},lvGoto(s,lvNext(s)),lvSave(),lvBar()):restGo(+x.rec);else if(!on)restStop()},
  valsave(){const sh=S.sheet,c=getC(sh.c),s=sesOf(sh),V=S.vd,miss=[];if(!s)return;if(!V.rpe)miss.push('la difficulté');if(!V.forme)miss.push('ta forme');if(!V.note)miss.push('ta note');if(V.mal==null)miss.push('douleur ou non');if(V.mal===1&&!V.pain)miss.push('l\'intensité de la douleur');
   if(miss.length){$('verr').textContent='Il manque : '+miss.join(', ')+'.';return}
   if(!s.id)s.id=newId();const u={c:c.id,d:sh.d,sh:{...sh,sid:s.id},s:JSON.parse(JSON.stringify(s)),ts:Date.now()},dur=parseInt($('vdur').value);
   Object.assign(s,{done:true,rpe:V.rpe,forme:V.forme,note:V.note,bilan:$('vbil').value.trim(),feel:V.forme>=9?'Au top':V.forme>=6?'Bien':V.forme>=4?'Moyen':'Difficile'});
   if(dur>0&&dur<=600&&dur!==s.dur)s.durp=dur;if(V.mal===1){s.pain=V.pain;if(V.painz)s.painz=V.painz}
-  S.sheet=null;restStop();toast('Séance validée.',{label:'Annuler',ms:8000,fn:()=>undoVal(u)});
+  if(lvS()===s)lvEnd();S.sheet=null;restStop();toast('Séance validée.',{label:'Annuler',ms:8000,fn:()=>undoVal(u)});
   const dd=s.lib&&sh.d>TODAY?TODAY:sh.d;if(dd!==sh.d){const l=c.ses[sh.d];l.splice(l.indexOf(s),1);if(!l.length)delete c.ses[sh.d];(c.ses[dd]=c.ses[dd]||[]).push(s);u.to=dd;S.day=dd}
   const M=finMsg(c,dd,s),bad=/^(pain|low)$/.test(M.k),txt=signed(M.t);
   S.msgs[c.id].push({f:'coach',t:txt,h:hnow(),ts:u.ts,r:0,k:bad?'retour':'bravo'});if(S.nOn[c.id])undoVal.t=setTimeout(()=>push('Message de '+COACH,txt),1200);
@@ -2566,7 +2633,21 @@ Object.assign(A,{
   if(!(p>=30&&p<=250&&t>=120&&t<=230&&b)){toast('Vérifie le poids, la taille et la date de naissance.');return}
   if(!$('co_a').checked){toast('Coche la case sur l\'âge ou l\'accord d\'un parent.');return}
   c.nai=b;c.age=0;ageSync(c);if(!(c.age>=8&&c.age<100)){c.age=0;toast('Vérifie la date de naissance.');return}c.muE=true;c.sx=$('co_s').value;c.poids=p;c.taille=t;delete c.prov;setBody(c,+(p*.42).toFixed(1));S.sheet=null;toast('Ta fiche est complète.');render()},
- evo(e){open({type:'evo',c:+e.c,n:8,w:S.hk&&S.hk.c===+e.c?pkW()[S.hk.k]:''})},
+ lvgo(e){let s=lvS();if(e.d){const c=getC(+e.c),t=c&&sesOf(ref(e));if(!t||t.done)return;if(s!==t){LV={sh:ref(e),x:0,j:0,t0:Date.now(),dn:{},r:null,w:null,wd:0,fin:0};s=t;if(lvEx(s).length)lvGoto(s,lvNext(s))}}
+  if(!s)return;lvArm();lvSave();S.sheet={type:'live',...LV.sh};lvDraw()},
+ lvok(){const s=lvS();if(!s)return;lvArm();const l=lvEx(s),x=l[LV.x];if(s.ex&&s.ex.length){const F=x.fait=x.fait||[];while(F.length<=LV.j)F.push(null);F[LV.j]={r:($('lvr')||{value:x.r||''}).value.trim(),kg:($('lvk')||{value:''}).value.trim(),ok:1}}else LV.dn[LV.x]=1;
+  const nx=lvNext(s);LV.wd=0;lvGoto(s,nx);LV.r=nx&&+x.rec>0?{end:Date.now()+x.rec*1000,tot:+x.rec}:null;lvB=0;lvSave();lvDraw()},
+ lvadd(e){if(!LV||!LV.r)return;LV.r.end+=+e.v*1000;LV.r.tot=Math.max(LV.r.tot,lvLeft(LV.r));lvSave();lvTick()},
+ lvskip(){if(LV){LV.r=null;lvSave();lvDraw()}},
+ lvw(e){if(!LV)return;lvArm();LV.w={end:Date.now()+ +e.v*1000,tot:+e.v};lvB=0;lvSave();lvDraw()},
+ lvwx(){if(LV){LV.w=null;LV.wd=1;lvSave();lvDraw()}},
+ lvpm(e){const i=$(e.v),v=parseFloat(String(i.value).replace(',','.'))||0;i.value=fk(Math.max(0,Math.round((v+ +e.n)*100)/100))},
+ lvmv(e){const s=lvS();if(!s)return;const l=lvEx(s);LV.x=Math.max(0,Math.min(l.length-1,LV.x+ +e.v));LV.j=0;while(LV.j<lvN(l[LV.x])-1&&lvOk(s,l[LV.x],LV.x,LV.j))LV.j++;LV.w=null;LV.wd=0;lvSave();lvDraw()},
+ lvdone(){if(LV){LV.fin=Date.now();LV.w=LV.r=null;lvSave();lvDraw()}},
+ lvback(){const s=lvS();if(s){LV.t0+=Date.now()-LV.fin;lvGoto(s,lvNext(s));lvSave();lvDraw()}},
+ lvfin(){if(!LV)return;S.vd={dur:lvMin()};open({type:'val',...LV.sh})},
+ lvstop(){const k=LV;lvEnd();S.sheet=null;render();toast('Séance arrêtée. Tes séries faites sont gardées.',{label:'Reprendre',ms:8000,fn:()=>{LV=k;A.lvgo({})}})},
+ evo(e){open({type:'evo',c:+e.c,n:0,w:S.hk&&S.hk.c===+e.c?pkW()[S.hk.k]:''})},
  evn(e){S.sheet.n=+e.v;render()},
  evk(e){if(e.v){S.sheet.w=e.v;render()}},
  hwk(e){S.hk={c:+e.c,k:+e.v};render()},
@@ -2662,7 +2743,7 @@ function motSet(l,msg){const o=S.sheet,c=o.c&&getC(+o.c),k=o.k;
 function undoVal(u){const c=getC(u.c),s=c&&sesOf({...u.sh,...(u.to?{d:u.to}:{}),t:u.s.t});if(!s)return;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,u.s);
  if(u.to){const l=c.ses[u.to];l.splice(l.indexOf(s),1);if(!l.length)delete c.ses[u.to];(c.ses[u.d]=c.ses[u.d]||[]).push(s)}
  const m=S.msgs[u.c],i=m.findIndex(x=>x.ts===u.ts&&x.f==='coach');if(i>-1)m.splice(i,1);clearTimeout(undoVal.t);$('push').classList.remove('on');toast('Validation annulée.');render()}
-function scLabel(t){ntSet(t);const id=t.id;$(id+'n').textContent=t.value;$(id+'v').textContent=SC[id][+t.value];t.setAttribute('aria-valuetext',t.value+' sur 10, '+SC[id][+t.value])}
+function scLabel(t){ntSet(t);const id=t.id;t.closest('.sld').classList.remove('un');$(id+'v').textContent=SC[id][+t.value];t.setAttribute('aria-valuetext',t.value+' sur 10, '+SC[id][+t.value])}
 $('phone').addEventListener('click',ev=>{
   const t=ev.target.closest('[data-act]');if(!t)return;
   if(t.classList.contains('scrim')&&ev.target!==t)return;
