@@ -747,22 +747,34 @@ PDFY.forEach((x,i)=>{const[n,g,f,mat,tp,fam,mus,steps,alt,lift,d]=x;
  EX['q'+i]={n,g,f,mat,steps,nots:SAFE[fam]||SAFE.iso,mus,alt,pose:TPL[tp]||TPL.sway,sch:1,lift:lift||undefined,d};if(f.indexOf('Force')>-1&&!lift){}});
 Object.keys(PDFYE).forEach(k=>{if(EX[k]){EX[k].mus=PDFYE[k][0];EX[k].alt=PDFYE[k][1]}});
 /* ---------- illustrations : un personnage articulé, ses accessoires et le mouvement ----------
-   Une pose donne les points d'appui ; genoux et coudes sont calculés, donc les membres gardent leur longueur.
-   h hanche, s épaules, H/H2 mains, F/F2 chevilles, T/T2 orteils, E/E2 coude imposé, kb/kb2 et eb/eb2 sens de pliure, hd tête. */
-const IL={arm:[25,25],leg:[38,38]};
-function ik(a,b,l1,l2,sg){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy)),m=l1+l2-.2;if(d>=m)return[a[0]+dx*l1/(l1+l2),a[1]+dy*l1/(l1+l2)];
- const x=(d*d+l1*l1-l2*l2)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x))*sg;return[a[0]+dx/d*x-dy/d*y,a[1]+dy/d*x+dx/d*y]}
+   Une pose donne des points : h hanche, s épaules, H/H2 mains, F/F2 chevilles, T/T2 orteils, hd tête, E/E2 coudes (facultatifs).
+   De profil, le personnage regarde toujours à droite (ou vers le sol / le plafond, tête en rotation) : le coude ne plie donc que dans un sens, le genou dans l'autre.
+   Entre deux poses, une main posée reste fixe ; une main libre suit un arc, car on fait tourner le bras et l'avant-bras. fs : bras vus en raccourci. */
+const IL={arm:[26,25],leg:[38,38]},ALL=51;
+function ik(a,b,l1,l2,sg){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy)),m=l1+l2;if(d>=m)return[a[0]+dx*l1/m,a[1]+dy*l1/m];
+ /* presque tendu : on réduit la pliure au lieu de la faire sauter */
+ const x=(d*d+l1*l1-l2*l2)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x))*sg*Math.min(1,(m-d)/(m*.12));return[a[0]+dx/d*x-dy/d*y,a[1]+dy/d*x+dx/d*y]}
 const reach=(a,b,l)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);return d<=l?b:[a[0]+dx*l/d,a[1]+dy*l/d]};
-function joints(P,fr){const w=fr?14:0,v=fr?8:0,al=IL.arm[0]+IL.arm[1],ll=IL.leg[0]+IL.leg[1],o={},ux=P.s[0]-P.h[0],uy=P.s[1]-P.h[1],ul=Math.hypot(ux,uy)||1;
- o.s1=[P.s[0]+w,P.s[1]];o.s2=[P.s[0]-w,P.s[1]];o.h1=[P.h[0]+v,P.h[1]];o.h2=[P.h[0]-v,P.h[1]];
- o.H1=P.raw?P.H:reach(o.s1,P.H,al);o.H2=P.raw?P.H:reach(o.s2,P.H2||P.H,al);o.F1=P.raw?P.F:reach(o.h1,P.F,ll);o.F2=P.raw?P.F:reach(o.h2,P.F2||P.F,ll);
- const eb=P.eb||1,kb=P.kb||-1;o.E1=P.E||ik(o.s1,o.H1,...IL.arm,eb);o.E2=P.E2||(P.H2?0:P.E)||ik(o.s2,o.H2,...IL.arm,P.eb2||(fr?-eb:eb));
- o.K1=P.K||ik(o.h1,o.F1,...IL.leg,kb);o.K2=P.K||ik(o.h2,o.F2,...IL.leg,P.kb2||(fr?-kb:kb));
- const t=fr?[5,6]:[12,5];o.T1=P.T||[o.F1[0]+t[0],o.F1[1]+t[1]];o.T2=P.T2||(P.F2||fr?[o.F2[0]+(fr?-5:12),o.F2[1]+t[1]]:o.T1);
- o.h=P.h;o.s=P.s;o.hd=P.hd||[P.s[0]+ux/ul*20,P.s[1]+uy/ul*20];return o}
-const mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+((b?b[i]:v)-v)*t):a;
-function tween(A,B,t){const o={};new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{const a=A[k]===undefined?(k==='H2'?A.H:k==='F2'?A.F:undefined):A[k],b=B[k]===undefined?(k==='H2'?B.H:k==='F2'?B.F:a):B[k];
- o[k]=Array.isArray(a)?mix(a,b,t):a===undefined?b:a});return o}
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),pol=(a,t,l)=>[a[0]+Math.cos(t)*l,a[1]+Math.sin(t)*l];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const turn=(a,b,t)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*t};
+/* coude et main d'une pose, membres à leur vraie longueur */
+function armAt(P,s,H,E,sg){if(P.raw||P.fs||P.flo)return[E||ik(s,H,...IL.arm,sg),H];
+ if(E){const e=pol(s,ang(s,E),IL.arm[0]);return[e,pol(e,ang(e,H),IL.arm[1])]}const h=reach(s,H,ALL);return[ik(s,h,...IL.arm,sg),h]}
+function body(P,fr){const w=fr?14:0,v=fr?8:0;return{s1:[P.s[0]+w,P.s[1]],s2:[P.s[0]-w,P.s[1]],h1:[P.h[0]+v,P.h[1]],h2:[P.h[0]-v,P.h[1]]}}
+/* sens du coude : de profil toujours le même ; de face, vers l'extérieur sauf eb:-1 (coudes vers le bas) */
+const elS=(P,k,fr)=>fr?(k===1?-1:1)*(P.eb||1):(P.sup?-1:1);
+function joints(A,B,t,fr){const l=(x,y)=>x&&y?mix(x,y,t):x||y,q={},ll=76;
+ q.h=l(A.h,B.h);const la=Math.hypot(A.s[0]-A.h[0],A.s[1]-A.h[1]),lb=Math.hypot(B.s[0]-B.h[0],B.s[1]-B.h[1]);q.s=pol(q.h,turn(ang(A.h,A.s),ang(B.h,B.s),t),la+(lb-la)*t);
+ const o=body(q,fr),ba=body(A,fr),bb=body(B,fr);o.h=q.h;o.s=q.s;o.hd=A.hd||B.hd?l(A.hd||pol(A.s,ang(A.h,A.s),20),B.hd||pol(B.s,ang(B.h,B.s),20)):pol(q.s,ang(q.h,q.s),20);
+ [1,2].forEach(k=>{const n=k===1?'':'2',Ha=A['H'+n]||A.H,Hb=B['H'+n]||B.H,ea=A['E'+n]||(A['H'+n]?0:A.E),eb=B['E'+n]||(B['H'+n]?0:B.E),sg=elS(A,k,fr);
+  const[Ea,HA]=armAt(A,ba['s'+k],Ha,ea,sg),[Eb,HB]=armAt(B,bb['s'+k],Hb,eb,sg);
+  if(A.raw||A.fs||A.flo){o['E'+k]=mix(Ea,Eb,t);o['H'+k]=mix(HA,HB,t)}
+  else if(Math.hypot(Ha[0]-Hb[0],Ha[1]-Hb[1])<1&&!ea&&!eb){o['H'+k]=reach(o['s'+k],Ha,ALL);o['E'+k]=ik(o['s'+k],o['H'+k],...IL.arm,sg)}
+  else{const E=o['E'+k]=pol(o['s'+k],turn(ang(ba['s'+k],Ea),ang(bb['s'+k],Eb),t),IL.arm[0]);o['H'+k]=pol(E,turn(ang(Ea,HA),ang(Eb,HB),t),IL.arm[1])}
+  const Fa=A['F'+n]||A.F,Fb=B['F'+n]||B.F,kb=A.kb||-1,F=mix(Fa,Fb,t);o['F'+k]=A.raw?F:reach(o['h'+k],F,ll);
+  o['K'+k]=A.K?mix(A.K,B.K,t):ik(o['h'+k],o['F'+k],...IL.leg,fr?(k===1?kb:-kb):kb);
+  const d=fr?[k===1?5:-5,6]:[12,5],T=(P,f)=>P['T'+n]||(n&&!P.F2&&P.T)||[f[0]+d[0],f[1]+d[1]];o['T'+k]=mix(T(A,Fa),T(B,Fb),t)});return o}
 const PROP={
  sol:y=>'<line x1="6" x2="194" y1="'+y+'" y2="'+y+'" stroke="#6d72b0" stroke-width="3" stroke-linecap="round"/>',
  tapis:()=>'<rect x="8" y="166" width="184" height="6" rx="3" fill="#35d6a0" opacity=".55"/>',
@@ -772,14 +784,13 @@ const PROP={
  chaise:(x,d)=>`<g stroke="#c08a5a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} 78V167M${x} 126H${x+d*42}V167"/></g>`};
 let iln=0;
 /* anim : va-et-vient entre les deux poses ; sinon image fixe de la pose n */
-function drawIll(I,n,cls){const fr=I.v==='f',raw=I.raw,N=12,ps=I.p,fix=n!=null,seq=fix?[ps[n]]:Array.from({length:N+1},(_,i)=>{const t=i/N;return tween(ps[0],ps[1],t<.5?2*t*t:1-2*(1-t)*(1-t))});
- const J=seq.map(p=>joints(p,fr)),go=!fix&&!reduced(),J0=J[0],f=v=>Math.round(v*10)/10,pt=a=>a.map(q=>f(q[0])+','+f(q[1])).join(' ');
+function drawIll(I,n,cls){const fr=I.v==='f',raw=I.raw,N=12,ps=I.p,fix=n!=null,J=(fix?[n]:Array.from({length:N+1},(_,i)=>{const t=i/N;return t<.5?2*t*t:1-2*(1-t)*(1-t)})).map(t=>joints(ps[0],ps[1],t,fr)),go=!fix&&!reduced(),J0=J[0],f=v=>Math.round(v*10)/10,pt=a=>a.map(q=>f(q[0])+','+f(q[1])).join(' ');
  const cyc=J.concat(J.slice().reverse()),kt=cyc.map((_,i)=>f2(i<=N?.1+.3*i/N:.6+.3*(i-N-1)/N)),KT='0;'+kt.join(';')+';1',dur=(I.t||4)+'s';
  const an=(at,g)=>{if(!go)return '';const v=cyc.map(g);return `<animate attributeName="${at}" dur="${dur}" repeatCount="indefinite" keyTimes="${KT}" values="${v[0]};${v.join(';')};${v[v.length-1]}"/>`};
  const pl=(g,c,w)=>`<polyline points="${pt(g(J0))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${an('points',j=>pt(g(j)))}</polyline>`;
  const ci=(g,r,c)=>`<circle cx="${f(g(J0)[0])}" cy="${f(g(J0)[1])}" r="${r}" fill="${c}">${an('cx',j=>f(g(j)[0]))}${an('cy',j=>f(g(j)[1]))}</circle>`;
  const skin='#f0b48c',skinB='#b98263',leg='#4c8dff',legB='#2f5bb0',top='#9b6dff',topB='#6a45bd',shoe='#eef0ff';
- const armOf=(k,b)=>pl(j=>[j['s'+k],j['E'+k]],b?topB:top,10)+pl(j=>[j['E'+k],j['H'+k]],b?skinB:skin,8)+ci(j=>j['H'+k],5,b?skinB:skin);
+ const armOf=(k,b)=>(b?'':pl(j=>[j['s'+k],j['E'+k],j['H'+k]],'#2b2659',13))+pl(j=>[j['E'+k],j['H'+k]],b?skinB:skin,8)+pl(j=>[j['s'+k],j['E'+k]],b?topB:'#b794ff',10)+ci(j=>j['H'+k],5.5,b?skinB:skin);
  const legOf=(k,b)=>{b=b&&!fr;return pl(j=>[j['h'+k],j['K'+k],j['F'+k]],b?legB:leg,12)+pl(j=>[j['F'+k],j['T'+k]],b?'#9aa0cf':shoe,8)};
  const torso=fr?pl(j=>[j.s2,j.s1],top,14)+pl(j=>[j.h2,j.h1],leg,14)+`<polygon points="${pt([J0.s2,J0.s1,J0.h1,J0.h2])}" fill="${top}" stroke="${top}" stroke-width="8" stroke-linejoin="round">${an('points',j=>pt([j.s2,j.s1,j.h1,j.h2]))}</polygon>`:pl(j=>[j.s,j.h],top,19);
  const neck=pl(j=>[j.s,j.hd],skin,8),head=ci(j=>j.hd,12,skin)+`<g>${ci(j=>[j.hd[0]+(fr?0:-(I.fd||1)*2.5),j.hd[1]-3.5],11,'#3a2a4d')}${ci(j=>[j.hd[0]+(fr?0:(I.fd||1)*2.5),j.hd[1]+2],9.5,skin)}</g>`;
@@ -791,87 +802,87 @@ function drawIll(I,n,cls){const fr=I.v==='f',raw=I.raw,N=12,ps=I.p,fix=n!=null,s
 const f2=v=>Math.round(v*1000)/1000;
 /* anciennes poses (une par famille de mouvement) dessinées avec le même personnage */
 const oldIll=P=>({raw:1,p:P.map(q=>({raw:1,h:q.h,s:q.s,hd:q.hd,H:q.hand,F:q.a,K:q.k,E:elb(q)}))});
-const elb=q=>{const d=Math.hypot(q.hand[0]-q.s[0],q.hand[1]-q.s[1]),l=Math.max(24,d/2+.5);return ik(q.s,q.hand,l,l,1)};
+const elb=q=>{const sup=Math.abs(q.s[1]-q.h[1])<30&&q.hd[0]>q.h[0]&&q.k[1]<q.h[1]-10&&q.a[0]<q.h[0]&&q.h[1]>120,d=Math.hypot(q.hand[0]-q.s[0],q.hand[1]-q.s[1]),l=q.s[1]>160&&q.hand[1]>160?d/2+.5:Math.max(24,d/2+.5);return ik(q.s,q.hand,l,l,sup?-1:1)};
 const SIT={h:[78,116],s:[80,66]},DEB={h:[92,88],s:[94,38],F:[90,162]};
 const ILL={
  m_chaise:{pr:[['chaise',52,1]],back:1,c:['Debout devant la chaise','Fesses vers la chaise, puis remonte'],ar:{l:[[150,60,150,112]]},
-  p:[{h:[104,88],s:[106,38],H:[146,56],F:[104,162],eb:-1},{h:[78,114],s:[104,70],H:[150,82],F:[104,162],eb:-1}]},
+  p:[{h:[104,87],s:[106,37],H:[156,44],F:[104,162]},{h:[78,114],s:[104,71],H:[154,66],F:[104,162]}]},
  m_squat:{c:['Debout, bras devant toi','Fesses en arrière, descends, puis remonte'],ar:{l:[[176,50,176,106]]},
-  p:[{h:[98,87],s:[100,37],H:[146,46],F:[98,162],eb:-1},{h:[70,122],s:[100,82],H:[149,80],F:[98,162],eb:-1}]},
+  p:[{h:[98,87],s:[100,37],H:[150,44],F:[98,162]},{h:[70,122],s:[100,82],H:[150,76],F:[98,162]}]},
  m_squatel:{el:[['H1',[104,167]]],c:['Pieds sur l\'élastique, mains aux épaules','Descends, puis remonte contre l\'élastique'],ar:{l:[[164,50,164,106]]},
-  p:[{h:[98,87],s:[100,37],H:[117,40],E:[111,59],F:[98,162]},{h:[70,122],s:[98,81],H:[116,80],E:[113,101],F:[98,162]}]},
+  p:[{h:[98,87],s:[100,37],H:[116,38],F:[98,162]},{h:[70,122],s:[98,81],H:[114,80],F:[98,162]}]},
  m_row:{pr:[['chaise',52,1]],back:1,el:[['H1','F1']],c:['Bras tendus, dos droit','Coudes tirés vers l\'arrière'],ar:{l:[[120,60,84,60]]},
-  p:[{h:[74,116],s:[76,66],H:[122,92],F:[144,152],T:[150,140],eb:1},{h:[74,116],s:[74,66],H:[92,98],F:[144,152],T:[150,140],eb:1}]},
+  p:[{h:[74,116],s:[76,66],H:[122,92],F:[144,152],T:[150,140]},{h:[74,116],s:[74,66],H:[92,98],F:[144,152],T:[150,140]}]},
  m_mur:{pr:[['mur',150]],c:['Mains au mur, corps droit','Plie les coudes, puis repousse'],ar:{l:[[70,14,104,22]]},
-  p:[{h:[80,87.5],s:[93,39],H:[147,50],F:[66,162],eb:1},{h:[95,92],s:[114,46],H:[147,54],F:[66,162],eb:1}]},
+  p:[{h:[80,87.5],s:[93,39],H:[147,50],F:[66,162]},{h:[95,92],s:[114,46],H:[147,54],F:[66,162]}]},
  pont:{pr:[['tapis']],fd:1,c:['Allongé, genoux pliés','Lève les fesses, puis redescends'],ar:{l:[[96,112,96,88]]},
-  p:[{h:[98,157],s:[48,157],hd:[26,154],H:[92,163],F:[134,162],eb:1,kb:-1},{h:[96,128],s:[50,155],hd:[26,155],H:[94,163],F:[134,162],eb:1,kb:-1}]},
+  p:[{h:[98,157],s:[48,157],hd:[26,154],H:[100,163],F:[134,162],kb:-1},{h:[96,128],s:[50,155],hd:[26,155],H:[100,163],F:[134,162],kb:-1}]},
  m_plank:{pr:[['tapis']],fd:1,t:5,c:['Avant-bras et genoux au sol','Ventre serré, dos plat, ne bouge plus'],ar:{l:[[86,120,86,134]],n:9},
-  p:[{h:[82,154],s:[131,144],hd:[151,140],E:[138,161],H:[160,163],F:[12,150],T:[6,142],kb:-1},{h:[85,149],s:[134,137],hd:[154,132],E:[136,161],H:[158,163],F:[12,148],T:[6,140],kb:-1}]},
+  p:[{h:[82,154],flo:1,s:[131,144],hd:[151,140],E:[138,161],H:[160,163],F:[12,150],T:[6,142],kb:-1},{h:[85,149],flo:1,s:[134,137],hd:[154,132],E:[136,161],H:[158,163],F:[12,148],T:[6,140],kb:-1}]},
  m_fente:{pr:[['chaise',140,1]],c:['Debout, mains sur le dossier','Un pied recule, genou vers le sol'],ar:{l:[[62,66,62,104]]},
-  p:[{h:[104,88],s:[106,38],H:[139,76],F:[104,162],F2:[102,162],eb:1},{h:[92,112],s:[98,63],H:[139,76],F:[110,162],F2:[40,154],T2:[46,165],eb:1,kb2:-1}]},
+  p:[{h:[104,88],s:[106,38],H:[139,76],F:[104,162],F2:[102,162]},{h:[92,112],s:[98,63],H:[139,76],F:[110,162],F2:[40,154],T2:[46,165],kb2:-1}]},
  m_split:{pr:[['chaise',138,1]],c:['Un pied devant, un pied derrière','Descends tout droit, puis remonte'],ar:{l:[[60,64,60,100]]},
-  p:[{h:[90,92],s:[92,42],H:[137,76],F:[116,162],F2:[62,156],T2:[70,166],eb:1},{h:[88,116],s:[92,66],H:[137,76],F:[116,162],F2:[44,154],T2:[50,165],eb:1}]},
+  p:[{h:[90,92],s:[92,42],H:[137,76],F:[116,162],F2:[62,156],T2:[70,166]},{h:[88,116],s:[92,66],H:[137,76],F:[116,162],F2:[44,154],T2:[50,165]}]},
  m_ouvre:{v:'f',el:[['H1','H2']],c:['Élastique devant la poitrine','Écarte les bras, serre le dos'],ar:{l:[[134,30,164,30],[66,30,36,30]]},
-  p:[{h:[100,86],s:[100,40],H:[110,58],H2:[90,58],F:[112,162],F2:[88,162],kb:-1,eb:-1},{h:[100,86],s:[100,40],H:[163,46],H2:[37,46],F:[112,162],F2:[88,162],kb:-1,eb:1}]},
+  p:[{h:[100,86],s:[100,40],fs:1,E:[123,60],H:[108,62],E2:[77,60],H2:[92,62],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],fs:1,E:[140,43],H:[165,45],E2:[60,43],H2:[35,45],F:[112,162],F2:[88,162]}]},
  m_tverti:{v:'f',el:[['H1','H2']],c:['Bras en haut, élastique tendu','Tire vers le bas en écartant'],ar:{l:[[176,0,176,36],[24,0,24,36]]},
-  p:[{h:[100,86],s:[100,40],H:[122,-8],H2:[78,-8],F:[112,162],F2:[88,162],eb:1},{h:[100,86],s:[100,40],H:[154,34],H2:[46,34],F:[112,162],F2:[88,162],eb:1}]},
+  p:[{h:[100,86],s:[100,40],H:[124,-9],H2:[76,-9],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],E:[134,57],H:[152,38],E2:[66,57],H2:[48,38],F:[112,162],F2:[88,162]}]},
  m_lat:{v:'f',el:[['H1',[100,167]],['H2',[100,167]]],c:['Pieds sur l\'élastique','Monte les bras sur les côtés'],ar:{l:[[166,100,170,66],[34,100,30,66]]},
-  p:[{h:[100,86],s:[100,40],H:[126,88],H2:[74,88],F:[112,162],F2:[88,162],eb:-1},{h:[100,86],s:[100,40],H:[162,46],H2:[38,46],F:[112,162],F2:[88,162],eb:-1}]},
+  p:[{h:[100,86],s:[100,40],H:[126,88],H2:[74,88],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],H:[165,42],H2:[35,42],F:[112,162],F2:[88,162]}]},
  m_curl:{el:[['H1',[96,167]]],c:['Pieds sur l\'élastique, bras tendus','Plie les coudes, mains aux épaules'],ar:{l:[[142,98,134,56,10]]},
-  p:[{...DEB,H:[104,87],eb:1},{...DEB,H:[112,46],E:[95,63],eb:1}]},
+  p:[{...DEB,E:[96,64],H:[100,90]},{...DEB,E:[96,64],H:[108,42]}]},
  m_press:{v:'s',pr:[['chaise',52,1]],back:1,el:[['H1',[76,124]]],c:['Assis sur l\'élastique, mains aux épaules','Pousse vers le plafond'],ar:{l:[[124,56,124,20]]},
-  p:[{h:[78,116],s:[80,68],H:[98,62],F:[112,162],E:[90,88]},{h:[78,116],s:[80,68],H:[88,19],F:[112,162],E:[88,44]}]},
- m_tri:{v:'f',el:[['H2','H1']],c:['Une main fixe sur la poitrine','L\'autre main pousse vers le bas'],ar:{l:[[150,62,150,96]]},
-  p:[{h:[100,86],s:[100,40],H:[118,50],E:[124,64],E2:[76,60],H2:[96,48],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],H:[128,90],E:[124,64],E2:[76,60],H2:[96,48],F:[112,162],F2:[88,162]}]},
+  p:[{h:[78,116],s:[80,66],E:[92,89],H:[99,64],F:[112,162]},{h:[78,116],s:[80,66],E:[84,40],H:[86,14],F:[112,162]}]},
+ m_tri:{el:[['H2','H1']],c:['Une main fixe sur la poitrine','L\'autre main pousse vers le bas'],ar:{l:[[142,56,142,94]]},
+  p:[{...DEB,E:[104,62],H:[124,48],E2:[108,59],H2:[122,40]},{...DEB,E:[104,62],H:[116,86],E2:[108,59],H2:[122,40]}]},
  m_mollet:{pr:[['chaise',138,1]],c:['Debout, mains sur le dossier','Monte sur la pointe des pieds'],ar:{l:[[62,160,62,130]]},
-  p:[{h:[102,88],s:[104,38],H:[137,76],F:[100,162],T:[113,167],eb:1},{h:[106,76],s:[108,26],H:[137,76],F:[103,151],T:[113,166],eb:1}]},
+  p:[{h:[102,88],s:[104,38],H:[137,76],F:[100,162],T:[113,167]},{h:[106,76],s:[114,28],H:[137,76],F:[103,151],T:[113,166]}]},
  m_side:{pr:[['tapis']],fd:1,t:5,c:['Sur le côté, coude sous l\'épaule','Genou au sol, lève les hanches et tiens'],ar:{l:[[104,116,104,94]]},
-  p:[{h:[102,158],s:[55,140],hd:[38,128],E:[56,161],H:[78,163],E2:[76,142],H2:[98,150],F:[158,150],T:[166,148],kb:1},{h:[102,145],s:[55,131],hd:[36,125],E:[56,161],H:[78,163],E2:[74,130],H2:[96,132],F:[158,146],T:[166,144],kb:1}]},
+  p:[{h:[102,158],flo:1,s:[55,140],hd:[38,128],E:[56,161],H:[78,163],E2:[76,142],H2:[98,150],F:[158,150],T:[166,148],kb:1},{h:[102,145],flo:1,s:[55,131],hd:[36,125],E:[56,161],H:[78,163],E2:[74,130],H2:[96,132],F:[158,146],T:[166,144],kb:1}]},
  birddog:{pr:[['tapis']],fd:1,c:['À quatre pattes','Tends un bras et la jambe opposée'],ar:{l:[]},
-  p:[{h:[76,125],s:[126,117],hd:[147,112],H:[127,164],H2:[127,164],F:[42,161],T:[34,165],F2:[42,161],T2:[34,165],kb:-1,eb:1},{h:[76,125],s:[126,117],hd:[147,112],H:[127,164],H2:[176,106],F:[1,118],T:[-3,128],F2:[42,161],T2:[34,165],kb:-1,eb:1}]},
+  p:[{h:[76,125],s:[126,117],hd:[147,112],H:[127,164],H2:[127,164],F:[42,161],T:[34,165],F2:[42,161],T2:[34,165],kb:-1},{h:[76,125],s:[126,117],hd:[147,112],H:[127,164],H2:[176,106],F:[1,118],T:[-3,128],F2:[42,161],T2:[34,165],kb:-1}]},
  m_talon:{pr:[['tapis']],fd:1,c:['Sur le dos, jambes levées','Pose un talon, puis change'],ar:{l:[[170,118,166,148]]},
-  p:[{h:[96,157],s:[46,157],hd:[24,154],H:[90,163],F:[134,118],T:[138,106],F2:[134,118],T2:[138,106],kb:-1},{h:[96,157],s:[46,157],hd:[24,154],H:[90,163],F:[146,160],T:[152,148],F2:[134,118],T2:[138,106],kb:-1}]}
+  p:[{h:[96,157],s:[46,157],hd:[24,154],H:[98,163],F:[134,118],T:[138,106],F2:[134,118],T2:[138,106],kb:-1},{h:[96,157],s:[46,157],hd:[24,154],H:[98,163],F:[146,160],T:[152,148],F2:[134,118],T2:[138,106],kb:-1}]}
 };
 /* suites de mouvements : une petite animation par étape */
 const SUITE={
  m_echauf:[
-  {c:['Marche sur place','2 min'],t:1.6,p:[{h:[98,86],s:[100,36],H:[122,72],H2:[80,80],F:[98,160],F2:[94,138],eb:-1,eb2:-1,kb:-1},{h:[98,86],s:[100,36],H:[80,80],H2:[122,72],F:[98,138],F2:[94,160],eb:-1,eb2:-1,kb:-1}]},
-  {v:'f',c:['Monte et descends les bras','1 min'],p:[{h:[100,86],s:[100,40],H:[132,98],H2:[68,98],F:[112,162],F2:[88,162],eb:-1},{h:[100,86],s:[100,40],H:[126,-6],H2:[74,-6],F:[112,162],F2:[88,162],eb:-1}]},
-  {c:['Petites flexions, mains devant','1 min'],p:[{h:[98,88],s:[100,38],H:[140,56],F:[98,162],eb:-1},{h:[84,102],s:[102,56],H:[146,70],F:[98,162],eb:-1}]},
-  {pr:[['chaise',138,1]],c:['Talons, puis pointes','1 min'],t:3,p:[{h:[100,88],s:[102,38],H:[137,76],F:[100,162],T:[111,157],eb:1},{h:[106,77],s:[108,27],H:[137,76],F:[103,152],T:[113,166],eb:1}]}],
+  {c:['Marche sur place','2 min'],t:1.6,p:[{h:[98,86],s:[100,36],H:[126,64],H2:[88,82],F:[98,160],F2:[94,138],kb:-1},{h:[98,86],s:[100,36],H:[88,82],H2:[126,64],F:[98,138],F2:[94,160],kb:-1}]},
+  {v:'f',c:['Monte et descends les bras','1 min'],p:[{h:[100,86],s:[100,40],H:[132,98],H2:[68,98],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],H:[126,-6],H2:[74,-6],F:[112,162],F2:[88,162]}]},
+  {c:['Petites flexions, mains devant','1 min'],p:[{h:[98,88],s:[100,38],H:[148,46],F:[98,162]},{h:[84,102],s:[102,56],H:[151,62],F:[98,162]}]},
+  {pr:[['chaise',138,1]],c:['Talons, puis pointes','1 min'],t:3,p:[{h:[100,88],s:[102,38],H:[137,76],F:[100,162],T:[111,157]},{h:[106,77],s:[114,29],H:[137,76],F:[103,152],T:[113,166]}]}],
  m_retour:[
-  {pr:[['mur',166]],c:['Mollet : pousse le mur, talon au sol','30 s par jambe'],t:6,p:[{h:[96,94],s:[114,48],H:[163,50],F:[116,162],F2:[56,162],eb:1},{h:[106,98],s:[126,52],H:[163,50],F:[116,162],F2:[56,162],eb:1}]},
-  {v:'f',c:['Bras ouverts, étire la poitrine','30 s'],t:6,p:[{h:[100,86],s:[100,40],H:[146,74],H2:[54,74],F:[112,162],F2:[88,162],eb:-1},{h:[100,86],s:[100,40],H:[162,40],H2:[38,40],F:[112,162],F2:[88,162],eb:-1}]},
-  {pr:[['chaise',52,1]],back:1,c:['Assis, respire lentement','1 min 30'],t:7,p:[{h:[76,116],s:[76,68],H:[106,112],F:[112,162],eb:-1},{h:[76,116],s:[79,64],H:[106,112],F:[112,162],eb:-1}]}]
+  {pr:[['mur',166]],c:['Mollet : pousse le mur, talon au sol','30 s par jambe'],t:6,p:[{h:[96,94],s:[114,48],H:[163,50],F:[116,162],F2:[56,162]},{h:[106,98],s:[126,52],H:[163,50],F:[116,162],F2:[56,162]}]},
+  {v:'f',c:['Bras ouverts, étire la poitrine','30 s'],t:6,p:[{h:[100,86],s:[100,40],H:[150,74],H2:[50,74],F:[112,162],F2:[88,162]},{h:[100,86],s:[100,40],H:[164,38],H2:[36,38],F:[112,162],F2:[88,162]}]},
+  {pr:[['chaise',52,1]],back:1,c:['Assis, respire lentement','1 min 30'],t:7,p:[{h:[76,116],s:[76,68],H:[106,112],F:[112,162]},{h:[76,116],s:[79,64],H:[106,112],F:[112,162]}]}]
 };
 Object.assign(ILL,{
  fentes:{c:['Debout, un grand pas devant','Genou arrière vers le sol, puis avance'],ar:{l:[[60,66,60,104]]},
-  p:[{h:[92,88],s:[93,38],H:[94,87],F:[106,162],F2:[80,162],eb:1},{h:[88,116],s:[90,66],H:[92,114],F:[116,162],F2:[44,154],T2:[50,165],eb:1}]},
+  p:[{h:[92,88],s:[93,38],H:[94,87],F:[106,162],F2:[80,162]},{h:[88,116],s:[90,66],H:[92,114],F:[116,162],F2:[44,154],T2:[50,165]}]},
  bulgare:{pr:[['banc',14,42]],c:['Pied arrière posé sur le banc','Descends tout droit, puis remonte'],ar:{l:[[70,50,70,88]]},
-  p:[{h:[96,92],s:[99,42],H:[100,90],F:[116,162],F2:[42,120],T2:[34,126],eb:1},{h:[86,116],s:[96,67],H:[96,115],F:[116,162],F2:[42,120],T2:[34,126],eb:1}]},
+  p:[{h:[96,92],s:[99,42],H:[100,90],F:[116,162],F2:[42,120],T2:[34,126]},{h:[86,116],s:[96,67],H:[96,115],F:[116,162],F2:[42,120],T2:[34,126]}]},
  stepup:{pr:[['banc',108,60,142]],c:['Un pied entier sur la marche','Pousse sur cette jambe pour monter'],ar:{l:[[70,96,70,56]]},
-  p:[{h:[98,92],s:[106,43],H:[108,90],F:[126,137],F2:[84,162],eb:1},{h:[124,65],s:[126,15],H:[128,63],F:[126,137],F2:[112,134],eb:1}]},
+  p:[{h:[98,92],s:[106,43],H:[108,90],F:[126,137],F2:[84,162]},{h:[124,65],s:[126,15],H:[128,63],F:[126,137],F2:[112,134]}]},
  planchelat:{pr:[['tapis']],t:5,c:['Sur le côté, coude sous l\'épaule','Corps droit comme une planche, tiens'],ar:{l:[[100,112,100,90]]},
-  p:[{h:[100,157],s:[52,142],hd:[35,130],E:[53,161],H:[75,163],E2:[74,144],H2:[96,150],F:[172,161],T:[180,154],kb:-1},{h:[100,142],s:[51,130],hd:[33,125],E:[53,161],H:[75,163],E2:[72,130],H2:[94,130],F:[173,161],T:[181,154],kb:-1}]},
+  p:[{h:[100,157],flo:1,s:[52,142],hd:[35,130],E:[53,161],H:[75,163],E2:[74,144],H2:[96,150],F:[172,161],T:[180,154],kb:-1},{h:[100,142],flo:1,s:[51,130],hd:[33,125],E:[53,161],H:[75,163],E2:[72,130],H2:[94,130],F:[173,161],T:[181,154],kb:-1}]},
  deadbug:{pr:[['tapis']],c:['Sur le dos, bras et jambes levés','Allonge un bras et la jambe opposée'],ar:{l:[]},
   p:[{h:[100,157],s:[50,157],hd:[28,154],H:[50,108],H2:[50,108],F:[138,118],T:[142,106],F2:[138,118],T2:[142,106],kb:-1},{h:[100,157],s:[50,157],hd:[28,154],H:[50,108],H2:[2,146],F:[174,146],T:[178,134],F2:[138,118],T2:[142,106],kb:-1}]},
  facepull:{pr:[['mur',182]],el:[['H1',[182,30]]],c:['Bras tendus, élastique à hauteur des yeux','Tire vers le visage, coudes ouverts'],ar:{l:[[146,12,116,12]]},
-  p:[{h:[72,88],s:[70,38],H:[119,30],F:[74,162],E:[95,34]},{h:[72,88],s:[70,38],H:[96,20],F:[74,162],E:[74,34]}]},
+  p:[{h:[72,88],s:[70,38],fs:1,E:[95,34],H:[120,30],F:[74,162]},{h:[72,88],s:[70,38],fs:1,E:[80,54],H:[96,24],F:[74,162]}]},
  tirage:{pr:[['banc',56,40]],back:1,el:[['H1',[104,-14]]],c:['Assis, bras tendus en haut','Tire vers le haut de la poitrine'],ar:{l:[[134,6,134,46]]},
-  p:[{h:[78,112],s:[80,62],H:[100,17],F:[116,162],eb:-1},{h:[78,112],s:[74,63],H:[94,58],F:[116,162],E:[78,87]}]},
+  p:[{h:[78,112],s:[80,62],H:[100,17],F:[116,162]},{h:[78,112],s:[74,63],H:[94,58],F:[116,162],E:[78,87]}]},
  boxjump:{pr:[['banc',112,64]],c:['Fléchis, bras en arrière','Saute et pose les deux pieds'],ar:{l:[[74,60,104,22,-14]]},
-  p:[{h:[58,114],s:[84,72],H:[46,96],F:[72,162],eb:1},{h:[122,74],s:[142,30],H:[178,44],F:[138,121],eb:-1}]},
+  p:[{h:[58,114],s:[84,72],H:[46,96],F:[72,162]},{h:[122,74],s:[142,30],H:[178,44],F:[138,121]}]},
  slam:{bl:['H1',11],c:['Ballon au-dessus de la tête','Lance-le au sol devant toi'],ar:{l:[[150,40,150,100]]},
-  p:[{h:[92,86],s:[92,36],H:[100,-10],F:[92,162],eb:-1},{h:[74,108],s:[112,76],H:[130,122],F:[92,162],eb:-1}]},
+  p:[{h:[92,86],s:[92,36],H:[100,-10],F:[92,162]},{h:[74,108],s:[112,76],H:[130,122],F:[92,162]}]},
  arrache:{bl:['H1',7],c:['Dos plat, barre au sol','Barre au-dessus de la tête, bras tendus'],ar:{l:[[150,110,150,30]]},
-  p:[{h:[70,118],s:[102,80],H:[108,128],F:[94,162],eb:1},{h:[92,86],s:[93,36],H:[95,-12],F:[92,162],eb:1}]},
+  p:[{h:[70,118],s:[102,80],H:[108,128],F:[94,162]},{h:[92,86],s:[93,36],H:[95,-12],F:[92,162]}]},
  presse:{pr:[['banc',62,34]],back:1,c:['Dos calé, genoux pliés','Pousse la plateforme avec les pieds'],ar:{l:[[128,52,158,34]]},
-  p:[{h:[82,116],s:[48,80],H:[80,112],F:[116,92],T:[110,78],kb:-1,eb:-1},{h:[82,116],s:[48,80],H:[80,112],F:[146,76],T:[140,62],kb:-1,eb:-1}]},
+  p:[{h:[82,116],s:[48,80],H:[80,112],F:[116,92],T:[110,78],kb:-1},{h:[82,116],s:[48,80],H:[80,112],F:[146,76],T:[140,62],kb:-1}]},
  thoracique:{pr:[['tapis']],c:['À quatre pattes, main derrière la tête','Ouvre le coude vers le plafond'],ar:{l:[[166,120,150,78,14]]},
-  p:[{h:[76,125],s:[126,117],hd:[147,112],E2:[126,140],H2:[127,164],E:[142,137],H:[146,116],F:[42,161],T:[34,165],kb:-1},{h:[76,125],s:[126,117],hd:[146,106],E2:[126,140],H2:[127,164],E:[124,92],H:[142,100],F:[42,161],T:[34,165],kb:-1}]},
+  p:[{h:[76,125],fs:1,s:[126,117],hd:[147,112],E2:[127,141],H2:[127,164],E:[142,137],H:[146,116],F:[42,161],T:[34,165],kb:-1},{h:[76,125],fs:1,s:[126,117],hd:[146,106],E2:[127,141],H2:[127,164],E:[124,92],H:[142,100],F:[42,161],T:[34,165],kb:-1}]},
  fract200:{c:['Cours à l\'allure prévue','Puis récupère en marchant'],t:.9,ar:{l:[]},
-  p:[{h:[92,84],s:[102,35],H:[128,50],H2:[74,62],F:[118,140],F2:[48,132],eb:-1,eb2:1},{h:[92,84],s:[102,35],H:[74,62],H2:[128,50],F:[48,132],F2:[118,140],eb:1,eb2:-1}]}
+  p:[{h:[92,84],s:[102,35],H:[128,50],H2:[74,62],F:[118,140],F2:[48,132]},{h:[92,84],s:[102,35],H:[74,62],H2:[128,50],F:[48,132],F2:[118,140]}]}
 });
 ILL.epaule={...ILL.arrache,c:['Dos plat, barre au sol','Barre aux épaules, puis au-dessus de la tête']};
 /* mêmes gestes que des poses déjà dessinées */
