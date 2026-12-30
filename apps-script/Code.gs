@@ -116,15 +116,21 @@ function rappels() {
   } while (page);
 }
 
-/** Phrase du rappel : celle écrite pour l'athlète, sinon celle du coach, sinon celle d'origine. */
-function phraseRappel(c, noms, plusieurs) {
-  const lire = (m) => (m && Array.isArray(m.rem) ? m.rem : []).filter((t) => typeof t === 'string' && t.trim());
-  const base = ['{prénom}, ' + noms + (plusieurs ? ' sont prévues' : ' est prévue') + " aujourd'hui. Dix minutes suffisent pour commencer."];
-  const choix = [lire(c.mp), lire(c.mg), base].filter((l) => l.length)[0];
+/** Phrase du rappel : celle écrite pour l'athlète, sinon celle du coach, sinon celle d'origine. cle : rem (jour) ou sem (semaine). */
+function phraseRappel(c, cle, noms, base) {
+  const lire = (m) => (m && Array.isArray(m[cle]) ? m[cle] : []).filter((t) => typeof t === 'string' && t.trim());
+  const choix = [lire(c.mp), lire(c.mg), [base]].filter((l) => l.length)[0];
   const t = choix[Math.floor(Math.random() * choix.length)]
     .replace(/\{\s*pr[ée]nom\s*\}/gi, () => c.pre || '').replace(/\{\s*s[ée]ance\s*\}/gi, () => noms)
     .replace(/\{[^}]*\}/g, '').replace(/^[\s,]+/, '').replace(/ {2,}/g, ' ').trim();
-  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 460) + ' — Jules';
+  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 460);
+}
+
+/** Dimanche de la semaine : les séances en placement libre y sont rangées tant qu'elles ne sont pas faites. */
+function dimanche(day) {
+  const d = new Date(day + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + (7 - d.getUTCDay()) % 7);
+  return d.toISOString().slice(0, 10);
 }
 
 function rappelPour(data, day) {
@@ -132,12 +138,17 @@ function rappelPour(data, day) {
   let c;
   try { c = JSON.parse(data.json); } catch (e) { return null; }
   if (c._nOn === false || c.arch) return null;
-  const todo = ((c.ses && c.ses[day]) || []).filter((s) => s && !s.done && !s.hid);
-  if (!todo.length) return null;
-  const noms = todo.map((s) => '« ' + (s.t || 'ta séance') + ' »').join(' et ');
+  // Les séances facultatives ne sont jamais rappelées.
+  const reste = (d) => ((c.ses && c.ses[d]) || []).filter((s) => s && !s.done && !s.hid && !s.fac);
+  const jour = reste(day).filter((s) => !s.lib), semaine = reste(dimanche(day)).filter((s) => s.lib);
+  if (!jour.length && !semaine.length) return null;
+  const noms = (l) => l.map((s) => '« ' + (s.t || 'ta séance') + ' »').join(' et ');
+  const textes = [];
+  if (jour.length) textes.push(phraseRappel(c, 'rem', noms(jour), '{prénom}, {séance} ' + (jour.length > 1 ? 'sont prévues' : 'est prévue') + " aujourd'hui. Dix minutes suffisent pour commencer."));
+  if (semaine.length) textes.push(phraseRappel(c, 'sem', noms(semaine), jour.length ? 'Et cette semaine, il te reste {séance}, le jour de ton choix.' : '{prénom}, il te reste {séance} à faire cette semaine, le jour de ton choix.'));
   return {
     kind: 'rappel', cid: c.id === undefined ? null : c.id, title: 'Rappel de ton coach',
-    body: phraseRappel(c, noms, todo.length > 1),
+    body: textes.join(' ') + ' — Jules',
     ts: Date.now(), by: 'system', p: 0,
   };
 }

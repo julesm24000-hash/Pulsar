@@ -69,3 +69,24 @@ test('les valeurs piégées sont écartées', () => {
   assert.deepEqual(c.days, []);
   assert.deepEqual(fixMsgs([{ f: x, t: 'a' }, { f: 'coach', t: 'ok' }]).length, 1);
 });
+
+/* ---------- rappel de 18 h (apps-script/Code.gs) ---------- */
+const vm = await import('node:vm'), fs = await import('node:fs');
+const gs = vm.createContext({ console });
+vm.runInContext(fs.readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8'), gs);
+const rappel = (ses, day, plus = {}) => gs.rappelPour({ uid: 'u', json: JSON.stringify({ id: 1, pre: 'Alex', ses, ...plus }) }, day);
+
+test('rappel : une séance libre est rappelée chaque soir de sa semaine, dimanche compris, jusqu\'à sa validation', () => {
+  const ses = { '2027-01-10': [{ t: 'Footing', lib: true, done: false }] };
+  for (let d = 4; d <= 10; d++) assert.match(rappel(ses, '2027-01-' + String(d).padStart(2, '0')).body, /Footing.*cette semaine/);
+  assert.equal(rappel(ses, '2027-01-03'), null);
+  assert.equal(rappel(ses, '2027-01-11'), null);
+  assert.equal(rappel({ '2027-01-06': [{ t: 'Footing', lib: true, done: true }] }, '2027-01-07'), null);
+});
+
+test('rappel : jamais pour une séance facultative ou masquée, un seul message si jour et semaine se cumulent', () => {
+  assert.equal(rappel({ '2027-01-10': [{ t: 'Full body', lib: true, fac: true, done: false }, { t: 'X', lib: true, hid: true, done: false }] }, '2027-01-06'), null);
+  const r = rappel({ '2027-01-05': [{ t: 'Haut', done: false }], '2027-01-10': [{ t: 'Footing', lib: true, done: false }] }, '2027-01-05');
+  assert.match(r.body, /Haut.*aujourd'hui.*Footing.*— Jules$/);
+  assert.match(rappel({ '2027-01-10': [{ t: 'Footing', lib: true, done: false }] }, '2027-01-05', { mg: { sem: ['Allez {prénom}, place {séance}.'] } }).body, /^Allez Alex, place « Footing »\. — Jules$/);
+});

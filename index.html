@@ -367,7 +367,7 @@ details.card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .cons>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:500 14px var(--txt);color:#a9c4ff;text-decoration:underline;text-underline-offset:3px;list-style:none}.cons>summary::-webkit-details-marker{display:none}
 .itw{display:flex;flex-direction:column}.itw>.item{border-bottom-left-radius:0;border-bottom-right-radius:0;width:100%}
 .ita{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:rgba(255,255,255,.03)}.ita button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px var(--txt)}.ita button+button{border-left:1px solid var(--line)}.ita svg{width:18px;height:18px;color:#b69aff}.ita .del,.ita .del svg{color:var(--rose)}
-.mvb{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-family:var(--txt)}.mvb small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.mving .cd:not(.out){box-shadow:inset 0 0 0 1px var(--violet)}
+.wkc .item.fac{border-style:dashed}.mvb{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-family:var(--txt)}.mvb small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.mving .cd:not(.out){box-shadow:inset 0 0 0 1px var(--violet)}
 .rpl{display:flex;flex-direction:column;gap:6px}.rpl button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(190,200,255,.16)}.rpl button.on{border-color:var(--violet);background:rgba(155,109,255,.2)}
 .rpl i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;font:700 14px var(--txt)}.rpl .on i{background:var(--violet);border-color:var(--violet)}.rpl small{display:block;color:var(--mute);font:500 13px var(--txt)}
 .dys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dys button{min-height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(190,200,255,.16);font:600 14px var(--txt)}.dys .on{background:var(--violet);border-color:var(--violet)}
@@ -493,10 +493,18 @@ const sesInf=s=>[s.rpe!=null?'RPE '+s.rpe:'',s.note!=null?s.note+'/10':'',s.pain
 const ini=c=>esc((c.pre||'?')[0]+((c.nom||'')[0]||''));
 const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 function ageSync(c){if(!c.nai)return;const b=new Date(c.nai),n=new Date();if(isNaN(b))return;const a=n.getFullYear()-b.getFullYear()-(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())?1:0);if(a>0&&a!==c.age)c.age=a}
-function status(c,d,s){return s.done?'done':(d<TODAY?'missed':'plan')}
+/* placement libre (s.lib) : rangée au dimanche de sa semaine, puis au jour réel une fois validée.
+   facultative (s.fac) : proposée, jamais comptée comme prévue ni manquée. */
+const sunOf=d=>dayAdd(monday(d),6),isLib=s=>!!s.lib&&!s.done,dated=s=>!isLib(s)&&!(s.fac&&!s.done);
+const doable=(d,s)=>(isLib(s)?monday(d):d)<=TODAY;
+const whenOf=(d,s)=>isLib(s)?(d===sunOf(TODAY)?'cette semaine, jour libre':'semaine du '+dShort(monday(d))+', jour libre'):longDate(d);
+const dShort=d=>+d.slice(8)+' '+MOIS[+d.slice(5,7)-1].toLowerCase();
+const stLab=(st,s)=>st==='done'?'Faite':st==='missed'?'Non faite':st==='opt'?'Facultative':isLib(s)?'À placer':'Prévue',stCls=st=>st==='done'?'ok':st==='missed'?'no':'pl';
+const pill=(st,s)=>`<span class="pill ${stCls(st)}">${stLab(st,s)}</span>`;
+function status(c,d,s){return s.done?'done':s.fac?'opt':(d<TODAY?'missed':'plan')}
 function monthStats(c,y,m){
   let plan=0,done=0,min=0,rpe=0,nr=0,list=[];
-  Object.keys(c.ses).sort().forEach(d=>{if(d.slice(0,7)!==y+'-'+pad(m+1))return;c.ses[d].forEach(s=>{if(hidS(s))return;plan++;const st=status(c,d,s);if(st==='done'){done++;min+=durOf(s);if(s.rpe!=null){rpe+=s.rpe;nr++}}list.push(st)})});
+  Object.keys(c.ses).sort().forEach(d=>{if(d.slice(0,7)!==y+'-'+pad(m+1))return;c.ses[d].forEach(s=>{if(hidS(s)||s.fac&&!s.done)return;plan++;const st=status(c,d,s);if(st==='done'){done++;min+=durOf(s);if(s.rpe!=null){rpe+=s.rpe;nr++}}list.push(st)})});
   return{plan,done,h:min/60,rpe:nr?rpe/nr:0,list};
 }
 function recaps(c){
@@ -549,21 +557,29 @@ function calendar(ids){
   let cells=JC.map(j=>`<div class="hd">${j}</div>`).join('');
   for(let i=0;i<first;i++)cells+='<div class="cd out"></div>';
   for(let d=1;d<=nd;d++){const ds=iso(y,m,d),dots=[];
-    cl.forEach(c=>(c.ses[ds]||[]).forEach(s=>{if(!hidS(s))dots.push(status(c,ds,s))}));
+    cl.forEach(c=>(c.ses[ds]||[]).forEach(s=>{if(!hidS(s)&&dated(s))dots.push(status(c,ds,s))}));
     const cnt=[['plan','prévue'],['done','faite'],['missed','non faite']].map(([k,l])=>{const n=dots.filter(x=>x===k).length;return n?n+' séance'+(n>1?'s':'')+' '+l+(n>1?'s':''):''}).filter(Boolean).join(', ');
     cells+=`<button class="cd ${ds===TODAY?'today':''} ${ds===S.day?'sel':''}" data-act="day" data-v="${ds}" aria-pressed="${ds===S.day}" aria-label="${longDate(ds)}${ds===TODAY?', aujourd\'hui':''} : ${cnt||'aucune séance'}">${d}<span class="dd">${dots.slice(0,4).map(s=>MARK[s]).join('')}</span></button>`;}
   const _k=y*12+m,prevOk=_k>BASEK, nextOk=_k<BASEK+NM-1+8;
   const mv=S.role==='coach'&&S.mv;
-  return `<div class="card ${mv?'mving':''}">${mv?`<div class="mvb" role="status"><div class="grow"><b>Touche le nouveau jour</b><small>${esc(mv.t)}, prévue ${longDate(mv.d)}</small></div><button class="btn sm ghost" data-act="mvoff">Annuler</button></div>`:''}<div class="row between" style="margin-bottom:10px"><button class="ibtn" data-act="calnav" data-v="-1" ${prevOk?'':'disabled style="opacity:.3"'} aria-label="Mois précédent">${ico('back')}</button><div class="h3" style="margin:0;font-size:14px;color:var(--ink)">${MOIS[m]} ${y}</div><button class="ibtn" data-act="calnav" data-v="1" ${nextOk?'':'disabled style="opacity:.3"'} aria-label="Mois suivant">${ico('chev')}</button></div><div class="cal">${cells}</div>
+  return `<div class="card ${mv?'mving':''}">${mv?`<div class="mvb" role="status"><div class="grow"><b>${mv.lib?'Touche un jour de la nouvelle semaine':'Touche le nouveau jour'}</b><small>${esc(mv.t)}, prévue ${mv.lib?'semaine du '+dShort(monday(mv.d)):longDate(mv.d)}</small></div><button class="btn sm ghost" data-act="mvoff">Annuler</button></div>`:''}<div class="row between" style="margin-bottom:10px"><button class="ibtn" data-act="calnav" data-v="-1" ${prevOk?'':'disabled style="opacity:.3"'} aria-label="Mois précédent">${ico('back')}</button><div class="h3" style="margin:0;font-size:14px;color:var(--ink)">${MOIS[m]} ${y}</div><button class="ibtn" data-act="calnav" data-v="1" ${nextOk?'':'disabled style="opacity:.3"'} aria-label="Mois suivant">${ico('chev')}</button></div><div class="cal">${cells}</div>
   <div class="legend" style="flex-wrap:wrap"><span>${MARK.plan}Prévue</span><span>${MARK.done}Faite</span><span>${MARK.missed}Non faite</span></div></div>`;
 }
 function dayList(ids,showName,add){
   const rows=[];
-  ids.map(getC).forEach(c=>(c.ses[S.day]||[]).forEach((s,i)=>{if(!hidS(s))rows.push({c,s,i})}));
+  ids.map(getC).forEach(c=>(c.ses[S.day]||[]).forEach((s,i)=>{if(!hidS(s)&&!isLib(s))rows.push({c,s,i})}));
   return `<div class="row between"><div class="h3" style="margin:4px 0 0">${cap(longDate(S.day))}</div>${add?`<button class="btn sm" data-act="addses">${ico('plus')}Séance</button>`:''}</div>`+(rows.length?`<div class="list">${rows.map(({c,s,i})=>{const st=status(c,S.day,s);
-   const row=`<button class="item" data-act="ses" ${sesArg(c,S.day,i)}><div class="grow">${showName?`<small style="margin:0 0 2px">${esc(c.pre)} ${esc(c.nom)}</small>`:''}<b>${esc(s.t)}</b><small>${durOf(s)} min${s.done?' · '+sesInf(s):''}${s.hid?' · brouillon, invisible pour l\'athlète':''}</small></div><span class="pill ${st==='done'?'ok':st==='missed'?'no':'pl'}">${st==='done'?'Faite':st==='missed'?'Non faite':'Prévue'}</span></button>`;
-   return add&&!s.done?`<div class="itw">${row}<div class="ita"><button data-act="mvgo" ${sesArg(c,S.day,i)} aria-label="Déplacer ${esc(s.t)}">${ico('cal')}Déplacer</button><button class="del" data-act="sesdel" ${sesArg(c,S.day,i)} aria-label="Supprimer ${esc(s.t)}">${ico('trash')}Supprimer</button></div></div>`:row}).join('')}</div>`:`<div class="card kick">Jour de repos, aucune séance prévue.</div>`);
+   const row=`<button class="item" data-act="ses" ${sesArg(c,S.day,i)}><div class="grow">${showName?`<small style="margin:0 0 2px">${esc(c.pre)} ${esc(c.nom)}</small>`:''}<b>${esc(s.t)}</b><small>${durOf(s)} min${s.done?' · '+sesInf(s):''}${s.hid?' · brouillon, invisible pour l\'athlète':''}</small></div>${pill(st,s)}</button>`;
+   return add&&!s.done?`<div class="itw">${row}<div class="ita"><button data-act="mvgo" ${sesArg(c,S.day,i)} aria-label="Déplacer ${esc(s.t)}">${ico('cal')}Déplacer</button><button class="del" data-act="sesdel" ${sesArg(c,S.day,i)} aria-label="Supprimer ${esc(s.t)}">${ico('trash')}Supprimer</button></div></div>`:row}).join('')}</div>`:`<div class="card kick">${ids.some(id=>weekOf(getC(id),S.day).length)?'Aucune séance fixée ce jour-là.':'Jour de repos, aucune séance prévue.'}</div>`);
 }
+/* séances de la semaine sans jour fixé : à faire, puis facultatives */
+const weekOf=(c,day)=>{const d=sunOf(day);return(c.ses[d]||[]).map((s,i)=>({c,s,i,d})).filter(o=>isLib(o.s)&&!hidS(o.s)).sort((a,b)=>!!a.s.fac-!!b.s.fac)};
+function weekCard(ids,showName,add,day){day=day||S.day;const L=ids.map(getC).flatMap(c=>weekOf(c,day));if(!L.length)return '';
+ const cur=sunOf(day)===sunOf(TODAY),left=Math.round((Date.parse(sunOf(TODAY))-Date.parse(TODAY))/864e5)+1,past=sunOf(day)<TODAY,A1=L.filter(o=>!o.s.fac),A2=L.filter(o=>o.s.fac);
+ const row=o=>{const {c,s,i,d}=o,st=status(c,d,s),b=`<button class="item wk ${s.fac?'fac':''}" data-act="ses" ${sesArg(c,d,i)}><div class="grow">${showName?`<small style="margin:0 0 2px">${esc(c.pre)} ${esc(c.nom)}</small>`:''}<b>${esc(s.t)}</b><small>${durOf(s)} min${s.ex?' · '+pl(s.ex.length,'exercice'):''}${s.hid?' · brouillon, invisible pour l\'athlète':''}</small></div>${pill(st,s)}</button>`;
+  return add?`<div class="itw">${b}<div class="ita"><button data-act="mvgo" ${sesArg(c,d,i)} aria-label="Déplacer ${esc(s.t)}">${ico('cal')}Déplacer</button><button class="del" data-act="sesdel" ${sesArg(c,d,i)} aria-label="Supprimer ${esc(s.t)}">${ico('trash')}Supprimer</button></div></div>`:b};
+ return `<div class="card wkc"><h3>${cur?'Cette semaine':'Semaine du '+dShort(monday(day))}</h3>${A1.length?`<div class="txt" style="margin-bottom:10px">${past?'Restée sans jour.':S.role==='coach'?'À faire le jour de son choix.':'À faire le jour de ton choix'+(cur?', '+(left>1?'il te reste '+left+' jours.':'c\'est le dernier jour.'):'.')}</div><div class="list">${A1.map(row).join('')}</div>`:''}
+ ${A2.length?`<div class="txt" style="margin:${A1.length?14:0}px 0 10px">En option, si ${S.role==='coach'?'l\'athlète a':'tu as'} l'énergie et le temps.</div><div class="list">${A2.map(row).join('')}</div>`:''}</div>`}
 /* ---------- nutrition ---------- */
 /* Une seule formule pour la cible et pour la dépense.
    Repos : Mifflin-St Jeor × 1,4. Séance : (MET − 1) × poids × heures, MET = 2,5 + 0,9 × RPE.
@@ -573,7 +589,7 @@ function sesKcal(c,s){const n=nrm((s.ty||'')+' '+s.t),r=s.done&&s.rpe>0?s.rpe:/r
 function goalDir(c){const o=nrm(c.obj),lose=/perd|perte|maigr|seche/.test(o),gain=/muscle|prise|masse/.test(o),minor=c.age>0&&c.age<18,thin=imcOf(c)<18.5;
  if(lose&&!gain)return minor||thin?{k:0,p:1.6,why:minor?'Pas de déficit calorique avant 18 ans.':'Pas de déficit calorique : l\'IMC est déjà bas.'}:{k:-.15,p:2,why:'Déficit de 15 % pour perdre du poids.'};
  return gain?{k:lose?0:.1,p:1.8,why:lose?'':'Surplus de 10 % pour prendre du muscle.'}:{k:0,p:1.6,why:''}}
-function tgt(c,d){d=d||nutDay();const l=(c.ses[d]||[]).filter(s=>!s.hid&&(s.done||d>=TODAY)),ex=l.reduce((a,s)=>a+sesKcal(c,s),0),h=l.reduce((a,s)=>a+durOf(s)/60,0),G=goalDir(c),M=c.nut.man||{},kg=Math.min(c.poids,30*Math.pow(c.taille/100,2)),
+function tgt(c,d){d=d||nutDay();const l=(c.ses[d]||[]).filter(s=>!s.hid&&(s.done||d>=TODAY&&dated(s))),ex=l.reduce((a,s)=>a+sesKcal(c,s),0),h=l.reduce((a,s)=>a+durOf(s)/60,0),G=goalDir(c),M=c.nut.man||{},kg=Math.min(c.poids,30*Math.pow(c.taille/100,2)),
   goal=M.kcal>0?M.kcal:(bmrOf(c)*REPOS+ex)*(1+G.k),p=M.p>0?M.p:Math.round(kg*G.p),li=M.l>0?M.l:Math.round(kg),g=Math.max(0,Math.round((goal-4*p-9*li)/4)),kcal=4*p+4*g+9*li;
  return{kcal,p,g,l:li,f:Math.round(kcal/1000*14),eau:M.eau>0?M.eau:Math.round((c.poids*35+h*600)/50)*50,ex:Math.round(ex),why:G.why,man:M.kcal>0}}
 function bottle(w){
@@ -1415,14 +1431,14 @@ function exEditSheet(){
  <button class="btn ghost" data-act="eesave" data-v="0">Garder en « à relire »</button>${exos()[E.k]?wide('rose','exdel','trash',EX0[E.k]?'Revenir à la fiche d\'origine':'Supprimer cet exercice'):''}`)}
 function eeCollect(){const E=S.ee;if($('ee_n')){E.n=$('ee_n').value;E.mat=$('ee_m').value;E.steps=$('ee_s').value;E.nots=$('ee_x').value}}
 function sesSheet(){
-  const q=S.sheet,{c:cid,d}=q,c=getC(cid),s=sesOf(q),i=c.ses[d].indexOf(s),st=status(c,d,s),mine=S.role==='client',arg=sesArg(c,d,i),run=mine&&!s.done&&d<=TODAY;
-  return sheet(`${shead(esc(s.t),cap(longDate(d))+(mine?'':' · '+esc(c.pre+' '+c.nom)))}
-  <div class="row"><span class="pill ${st==='done'?'ok':st==='missed'?'no':'pl'}">${st==='done'?'Faite':st==='missed'?'Non faite':'Prévue'}</span><span class="txt">${durOf(s)} min${s.done&&s.durp&&s.durp!==s.dur?' (prévu : '+s.dur+')':''}${s.ty?' · '+esc(s.ty):''}</span></div>
+  const q=S.sheet,{c:cid,d}=q,c=getC(cid),s=sesOf(q),i=c.ses[d].indexOf(s),st=status(c,d,s),mine=S.role==='client',arg=sesArg(c,d,i),run=mine&&!s.done&&doable(d,s);
+  return sheet(`${shead(esc(s.t),cap(whenOf(d,s))+(mine?'':' · '+esc(c.pre+' '+c.nom)))}
+  <div class="row">${pill(st,s)}<span class="txt">${durOf(s)} min${s.done&&s.durp&&s.durp!==s.dur?' (prévu : '+s.dur+')':''}${s.ty?' · '+esc(s.ty):''}</span></div>
   ${s.done?`${s.pain?`<div class="warn"><b>Douleur ${s.pain}/10${s.painz?' · '+esc(s.painz):''}</b></div>`:''}<div class="grid2"><div class="stat"><span>Difficulté</span><b>${s.rpe==null?'–':s.rpe+'/10 · '+(BORG[s.rpe]||'')}</b></div><div class="stat"><span>Forme du jour</span><b>${s.forme==null?'–':s.forme+'/10 · '+(FORME[s.forme]||'')}</b></div><div class="stat"><span>Note</span><b>${s.note==null?'–':s.note+'/10'}</b></div><div class="stat"><span>Fatigue après</span><b>${s.fat==null?'–':s.fat+'/10 · '+(BORG[s.fat]||'')}</b></div></div>${s.bilan?`<div class="card"><h3>${mine?'Mon commentaire':'Commentaire'}</h3><div class="txt">${esc(s.bilan)}</div></div>`:''}`:''}
   ${s.det?`<div class="card"><h3>Consignes</h3><div class="txt" style="white-space:pre-line">${esc(s.det)}</div></div>`:''}
   ${exBlock(s,c,run)}
   ${run?`<button class="btn green" data-act="validate" ${arg}>${ico('check')}Valider ma séance</button>`:''}
-  ${mine?'':`${!s.done&&d<=TODAY&&!s.hid?`<button class="btn rose" data-act="remind" ${arg} ${sentTo(c,'r',d,s)?'disabled':''}>${ico('bell')}${sentTo(c,'r',d,s)?'Rappel envoyé':'Envoyer un rappel'}</button>`:''}${s.done?`<button class="btn green" data-act="bravo" ${arg} ${sentTo(c,'b',d,s)?'disabled':''}>${ico('check')}${sentTo(c,'b',d,s)?'Bravo envoyé':'Envoyer un bravo'}</button>`:''}
+  ${mine?'':`${!s.done&&doable(d,s)&&!s.hid?`<button class="btn rose" data-act="remind" ${arg} ${sentTo(c,'r',d,s)?'disabled':''}>${ico('bell')}${sentTo(c,'r',d,s)?'Rappel envoyé':'Envoyer un rappel'}</button>`:''}${s.done?`<button class="btn green" data-act="bravo" ${arg} ${sentTo(c,'b',d,s)?'disabled':''}>${ico('check')}${sentTo(c,'b',d,s)?'Bravo envoyé':'Envoyer un bravo'}</button>`:''}
   ${s.done?'':`<div class="card row between"><div class="txt">Visible par ${esc(c.pre)}</div>${sw(!s.hid,'sesvis',arg+' aria-label="Séance visible par l\'athlète"')}</div>`}
   <div class="acts">${s.done?'':`<button data-act="sesedit" ${arg}>${ico('cog')}Modifier</button>`}<button data-act="sesdup" ${arg}>${ico('copy')}Dupliquer</button><button data-act="tplsave" ${arg}>${ico('mark')}Modèle</button>${s.done?'':`<button data-act="sesdel" class="del" ${arg}>${ico('trash')}Supprimer</button>`}</div><div class="grid2">${s.done?'':wide('ghost','mvgo','cal','Déplacer',arg)}${wide('ghost','rpopen','copy','Répéter',arg)}</div>${s.rep&&!s.done?`<button class="lnk" data-act="repdel" ${arg}>Supprimer celle-ci et les suivantes</button>`:''}`}`);
 }
@@ -1439,7 +1455,7 @@ function slSet(t){const k=t.dataset.sl,v=+t.value;S.vd[k]=v;t.closest('.sld').cl
 const ZONES=['Genou','Cheville ou pied','Hanche','Cuisse','Mollet','Dos','Épaule','Coude ou poignet','Autre'];
 function valSheet(){
   const s=sesOf(S.sheet),V=S.vd;
-  return sheet(`${shead('Ma séance',esc(s.t)+' · '+longDate(S.sheet.d))}
+  return sheet(`${shead('Ma séance',esc(s.t)+' · '+longDate(isLib(s)&&S.sheet.d>TODAY?TODAY:S.sheet.d))}
   ${slide('rpe','Difficulté','Très facile','Effort maximal')}
   ${slide('forme','Ma forme du jour','Très mauvaise','Au top')}
   ${slide('note','Ma note de la séance','1','10')}
@@ -1461,7 +1477,7 @@ function recSheet(){
   const st=monthStats(c,Y.y,m),dw=+(c.w[i]-c.w[i-1]).toFixed(1),dm=+(c.mu[i]-c.mu[i-1]).toFixed(1),f=n=>(n>0?'+':'')+String(n).replace('.',',');
   const all=[];Object.keys(c.ses).sort().filter(d=>d.startsWith(pre)).forEach(d=>c.ses[d].forEach((s,k)=>{if(!hidS(s))all.push({d,s,k,st:status(c,d,s)})}));
   const done=all.filter(o=>o.st==='done'),dn=done.filter(o=>o.s.note!=null),note=dn.length?dn.reduce((a,o)=>a+o.s.note,0)/dn.length:0;
-  const wk=[0,0,0,0,0].map(()=>({d:0,p:0}));all.forEach(o=>{const w=Math.min(Math.floor((+o.d.slice(8)-1)/7),4);wk[w].p++;if(o.st==='done')wk[w].d++});
+  const wk=[0,0,0,0,0].map(()=>({d:0,p:0}));all.forEach(o=>{if(o.st==='opt')return;const w=Math.min(Math.floor((+o.d.slice(8)-1)/7),4);wk[w].p++;if(o.st==='done')wk[w].d++});
   const mx=Math.max(...wk.map(w=>w.p),1);
   const top=dn.slice().sort((a,b)=>b.s.note-a.s.note||b.s.rpe-a.s.rpe)[0];
   return sheet(`<div class="row between"><div><div class="kick">${esc(c.pre)} ${esc(c.nom)}${i===NM-1?' · mois en cours':''}</div><h2 style="margin-top:6px">${MOIS[m]}</h2></div><button class="ibtn" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
@@ -1471,7 +1487,7 @@ function recSheet(){
   <div class="card"><h3>Semaine par semaine</h3><div class="list" style="gap:9px">${wk.map((w,k)=>w.p?`<div class="row" style="gap:10px"><span class="mut" style="width:30px;font-size:12px">S${k+1}</span><div class="bar grow" style="height:10px"><i style="width:${w.d/mx*100}%"></i></div><span style="font-family:var(--txt);font-size:13px;width:38px;text-align:right">${w.d}/${w.p}</span></div>`:'').join('')}</div></div>
   ${top?`<div class="hl">Séance la mieux notée : ${esc(top.s.t)}, ${longDate(top.d)} (${sesInf(top.s)}).</div>`:''}
   <div class="h3" style="margin:2px 0 0">Toutes les séances</div>
-  <div class="list">${all.map(o=>`<button class="item" data-act="ses" ${sesArg(c,o.d,o.k)}><div class="grow"><b>${esc(o.s.t)}</b><small>${longDate(o.d)}${o.s.done?' · '+sesInf(o.s):''}</small></div><span class="pill ${o.st==='done'?'ok':o.st==='missed'?'no':'pl'}">${o.st==='done'?'Faite':o.st==='missed'?'Non faite':'Prévue'}</span></button>`).join('')}</div>`);
+  <div class="list">${all.map(o=>`<button class="item" data-act="ses" ${sesArg(c,o.d,o.k)}><div class="grow"><b>${esc(o.s.t)}</b><small>${whenOf(o.d,o.s)}${o.s.done?' · '+sesInf(o.s):''}</small></div>${pill(o.st,o.s)}</button>`).join('')}</div>`);
 }
 function addSheet(){
   const D=S.dr,c=getC(D.c);
@@ -1482,7 +1498,9 @@ function addSheet(){
   return sheet(`${shead(D.ed?'Modifier la séance':'Nouvelle séance')}
   ${D.ed?'':wide('ghost','tplopen','mark','Depuis un modèle')}
   <div><label class="f" for="aclient">Athlète</label><select id="aclient" data-change="dcl" ${D.ed?'disabled':''}>${actives().map(k=>`<option value="${k.id}" ${k.id===D.c?'selected':''}>${esc(k.pre)} ${esc(k.nom)}</option>`).join('')}</select></div>
-  <div class="grid2"><div><label class="f" for="adate">Date</label><input id="adate" type="date" value="${D.d}"></div><div><label class="f" for="adur">Durée (min)</label><input id="adur" type="number" inputmode="numeric" value="${esc(D.dur||c.types[0][1])}"></div></div>
+  <div class="grid2"><div><label class="f" for="adate">${D.lib?'Semaine du':'Date'}</label><input id="adate" type="date" value="${D.d}"></div><div><label class="f" for="adur">Durée (min)</label><input id="adur" type="number" inputmode="numeric" value="${esc(D.dur||c.types[0][1])}"></div></div>
+  <div><div class="h3" style="margin-bottom:6px">Quand ?</div><div class="chips"><button class="chip ${D.lib?'':'on'}" aria-pressed="${!D.lib}" data-act="dlib" data-v="">Jour précis</button><button class="chip ${D.lib?'on':''}" aria-pressed="${!!D.lib}" data-act="dlib" data-v="1">Libre dans la semaine</button></div>${D.lib?`<div class="note" style="margin-top:6px">À faire entre le ${dShort(monday(D.d||TODAY))} et le ${dShort(sunOf(D.d||TODAY))}.${D.fac?'':' Rappel chaque soir vers 18 h tant qu\'elle n\'est pas faite.'}</div>`:''}</div>
+  <div class="card row between"><div><div class="txt"><b>Facultative</b></div><div class="note">Proposée en option, sans rappel, jamais comptée comme manquée.</div></div>${sw(!!D.fac,'dfac','aria-label="Séance facultative"')}</div>
   <div><label class="f" for="atitle">Nom de la séance</label><input id="atitle" list="asug" value="${esc(D.t)}" placeholder="Ex. : ${esc(c.types[0][0])}"><datalist id="asug">${c.types.map(t=>`<option value="${esc(t[0])}">`).join('')}</datalist></div>
   <div><label class="f" for="adet">Consignes (facultatif)</label><textarea id="adet" rows="3" placeholder="Échauffement, allures, points d'attention…">${esc(D.det||'')}</textarea></div><div class="h3">Exercices</div>${exs}
   <button class="btn ghost" style="width:100%" data-act="bkopen">${ico('plus')}Ajouter des exercices</button>
@@ -1560,7 +1578,7 @@ function autoSes(c){const b=(c.types[0]||[''])[0]+' ',o=[];Object.keys(c.ses).fo
 function detail(){
   const c=getC(S.detail),un=S.msgs[c.id].filter(m=>m.f==='client'&&!m.r).length,al=alertsOf(c);
   const next=allSes(c).filter(o=>o.d>=TODAY&&!o.s.done).slice(0,3), last=allSes(c).filter(o=>o.s.done).slice(-4).reverse();
-  const row=o=>`<button class="item" data-act="ses" ${sesArg(c,o.d,o.i)}><div class="grow"><b>${esc(o.s.t)}</b><small>${longDate(o.d)}${o.s.done?' · '+sesInf(o.s):o.s.hid?' · brouillon':''}</small>${o.s.done&&o.s.bilan?`<small class="cit">${esc(o.s.bilan.length>90?o.s.bilan.slice(0,88)+'…':o.s.bilan)}</small>`:''}</div>${ico('chev',18)}</button>`;
+  const row=o=>`<button class="item" data-act="ses" ${sesArg(c,o.d,o.i)}><div class="grow"><b>${esc(o.s.t)}</b><small>${whenOf(o.d,o.s)}${o.s.done?' · '+sesInf(o.s):(o.s.fac?' · facultative':'')+(o.s.hid?' · brouillon':'')}</small>${o.s.done&&o.s.bilan?`<small class="cit">${esc(o.s.bilan.length>90?o.s.bilan.slice(0,88)+'…':o.s.bilan)}</small>`:''}</div>${ico('chev',18)}</button>`;
   return `<div class="page" role="region" aria-label="Fiche de ${esc(c.pre)}" tabindex="-1"><div class="top"><button class="ibtn" data-act="back" aria-label="Retour">${ico('back')}</button><button class="ibtn" data-act="thr2" data-c="${c.id}" aria-label="Message à ${esc(c.pre)}">${ico('msg')}${un?`<span class="badge">${un}</span>`:''}</button></div>
   <div class="screen"><div class="row" style="gap:14px"><div class="av lg">${ini(c)}</div><div><h1 class="name" style="font-size:30px">${esc(c.pre)}</h1><div class="kick">${esc([c.nom,c.prov||!c.age?'':c.age+' ans',c.disc].filter(Boolean).join(' · '))}</div></div></div>
   ${c.arch?`<div class="hl">Fiche archivée : elle n'apparaît plus dans l'agenda ni dans le suivi.</div>`:!c.uid?`<div class="card"><h3>En attente de connexion</h3><div class="txt">${esc(c.pre)} n'a pas encore relié son compte à cette fiche.</div><button class="btn" style="width:100%;margin-top:12px" data-act="invite" data-c="${c.id}">${ico('share')}Obtenir un code d'accès</button></div>`:''}
@@ -1581,7 +1599,7 @@ function detail(){
 /* ---------- écrans ---------- */
 function sw(on,act,attr){return `<button class="sw ${on?'on':''}" data-act="${act}" ${attr||''} role="switch" aria-checked="${on}"></button>`}
 function vClients(){
-  const L=actives(),na=CL.length-L.length,td=L.flatMap(c=>(c.ses[TODAY]||[]).filter(s=>!s.hid)),al=L.filter(c=>alertsOf(c).length).length;
+  const L=actives(),na=CL.length-L.length,td=L.flatMap(c=>(c.ses[TODAY]||[]).filter(s=>!s.hid&&dated(s))),al=L.filter(c=>alertsOf(c).length).length;
   if(S.arch&&!na)S.arch=false;
   return `<div class="grid3"><div class="stat"><span>Athlètes</span><b>${L.length}</b></div><div class="stat"><span>Aujourd'hui</span><b>${td.filter(s=>s.done).length} sur ${td.length}</b></div><button class="stat" style="text-align:left" data-act="tab" data-v="suivi"><span>À surveiller</span><b ${al?'style="color:var(--rose)"':''}>${al}</b></button></div>
   ${CL.length?'':installCard()}<button class="btn" style="width:100%" data-act="nath">${ico('plus')}Nouvel athlète</button>
@@ -1592,21 +1610,21 @@ function vClients(){
 /* un envoi se retrouve dans la conversation : la mention « Envoyé » survit au rechargement */
 const refOf=(k,d,s)=>k+'|'+d+'|'+(s.id||s.t);
 const sentTo=(c,k,d,s)=>(S.msgs[c.id]||[]).some(m=>m.ref===refOf(k,d,s));
-function suiviRows(){const today=[],miss=[],ok=[];
-  actives().forEach(c=>{for(let k=0;k<4;k++){const d=dayAdd(TODAY,-k);(c.ses[d]||[]).forEach((s,i)=>{if(s.hid)return;const o={c,s,d,i};if(s.done){if(k<2)ok.push(o)}else(k?miss:today).push(o)})}});return{today,miss,ok}}
+function suiviRows(){const today=[],miss=[],ok=[],week=actives().flatMap(c=>weekOf(c,TODAY)).filter(o=>!o.s.fac&&!o.s.hid);
+  actives().forEach(c=>{for(let k=0;k<4;k++){const d=dayAdd(TODAY,-k);(c.ses[d]||[]).forEach((s,i)=>{if(s.hid)return;const o={c,s,d,i};if(s.done){if(k<2)ok.push(o)}else if(!s.fac&&(k||!s.lib))(k?miss:today).push(o)})}});return{today,miss,ok,week}}
 /* un seul rappel par athlète : la séance du jour, sinon la dernière manquée */
 function toRemind(){const R=suiviRows(),out=[];R.today.concat(R.miss).forEach(o=>{if(S.nOn[o.c.id]&&o.c.uid&&!out.some(x=>x.c===o.c))out.push(o)});return out.filter(o=>!sentTo(o.c,'r',o.d,o.s))}
 function vSuivi(){
-  const R=suiviRows(),n=toRemind().length,line=(o,k)=>{const sent=sentTo(o.c,k,o.d,o.s),day=o.d===TODAY?'':o.d===YEST?'hier':longDate(o.d);
+  const R=suiviRows(),n=toRemind().length,line=(o,k)=>{const sent=sentTo(o.c,k,o.d,o.s),day=o.d===TODAY||isLib(o.s)&&o.d>=TODAY?'':o.d===YEST?'hier':longDate(o.d);
    return `<div class="row" style="gap:10px"><div class="av sm">${ini(o.c)}</div><button class="grow" style="text-align:left;min-height:44px" data-act="ses" ${sesArg(o.c,o.d,o.i)}><b style="font-size:15px">${esc(o.c.pre)} ${esc(o.c.nom)}</b><div class="note">${esc([o.s.t,day,o.s.done?sesInf(o.s):''].filter(Boolean).join(' · '))}</div></button>${S.nOn[o.c.id]?`<button class="btn sm ${sent?'ghost':k==='b'?'green':'rose'}" data-act="${k==='b'?'bravo':'remind'}" ${sesArg(o.c,o.d,o.i)} ${sent?'disabled':''}>${sent?'Envoyé':k==='b'?'Bravo':'Rappel'}</button>`:'<span class="note" style="flex:none;max-width:76px;text-align:right">Notifs coupées</span>'}</div>`},
    blk=(t,l,k,empty)=>l.length||empty?`<div class="card"><h3>${t}${l.length?` <span class="pill ${k==='b'?'ok':t[0]==='N'?'no':'pl'}">${l.length}</span>`:''}</h3>${l.length?`<div class="list">${l.map(o=>line(o,k)).join('')}</div>`:`<div class="kick">${empty}</div>`}</div>`:'';
-  return `${alertsCard()}${blk('Prévu aujourd\'hui',R.today,'r')}${blk('Non faites depuis 3 jours',R.miss,'r',R.today.length?'':'Aucune séance en attente.')}
+  return `${alertsCard()}${blk('Prévu aujourd\'hui',R.today,'r')}${blk('À faire cette semaine',R.week,'r')}${blk('Non faites depuis 3 jours',R.miss,'r',R.today.length||R.week.length?'':'Aucune séance en attente.')}
   ${n>1?`<button class="btn rose" style="width:100%" data-act="remindall">${ico('bell')}Relancer ${n} athlètes</button>`:''}
   ${blk('Faites hier et aujourd\'hui',R.ok,'b','Aucune séance validée.')}`;
 }
 function vAgenda(){
   const ids=S.sel===0?actives().map(c=>c.id):[S.sel];
-  return `<div class="chips"><button class="chip ${S.sel===0?'on':''}" data-act="selc" data-v="0">Tous</button>${actives().map(c=>`<button class="chip ${S.sel===c.id?'on':''}" data-act="selc" data-v="${c.id}">${esc(c.pre)}</button>`).join('')}</div>${calendar(ids)}${dayList(ids,S.sel===0,true)}${actives().length?wide('','rpopen','cal','Répéter des séances'):''}${weekCopy()}`;
+  return `<div class="chips"><button class="chip ${S.sel===0?'on':''}" data-act="selc" data-v="0">Tous</button>${actives().map(c=>`<button class="chip ${S.sel===c.id?'on':''}" data-act="selc" data-v="${c.id}">${esc(c.pre)}</button>`).join('')}</div>${calendar(ids)}${weekCard(ids,S.sel===0,true)}${dayList(ids,S.sel===0,true)}${actives().length?wide('','rpopen','cal','Répéter des séances'):''}${weekCopy()}`;
 }
 /* recopie les séances de la semaine affichée sur la semaine suivante, pour l'athlète choisi */
 const monday=d=>dayAdd(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));
@@ -1630,12 +1648,12 @@ function vReglages(){
    <div class="list" style="margin-top:12px;gap:18px">${actives().map(c=>`<div class="row between"><span class="txt">${esc(c.pre)} ${esc(c.nom)}</span>${sw(S.allMsg&&!S.muted[c.id],'mute','data-c="'+c.id+'" aria-label="Messages de '+esc(c.pre+' '+c.nom)+'"')}</div>`).join('')}</div></div>${settings('coach')}`;
 }
 function vHome(){
-  const c=getC(ME),all=allSes(c),nx=all.find(o=>o.d>=TODAY&&!o.s.done),dn=all.filter(o=>o.d===TODAY&&o.s.done),td=nx&&nx.d===TODAY,ms=msi(c,NM-1),D=o=>sesArg(c,o.d,o.i);
-  const main=nx?`<div class="card main"><h3>${td?'Aujourd\'hui':'Prochaine séance'}</h3><b style="font-size:22px;font-weight:600">${esc(nx.s.t)}</b><div class="kick" style="margin:2px 0 12px">${td?'':longDate(nx.d)+' · '}${durOf(nx.s)} min${nx.s.ex?' · '+nx.s.ex.length+' exercice'+(nx.s.ex.length>1?'s':''):''}</div>
+  const c=getC(ME),all=allSes(c),wk=weekOf(c,TODAY),nx=all.find(o=>o.d>=TODAY&&!o.s.done&&dated(o.s)),dn=all.filter(o=>o.d===TODAY&&o.s.done),td=nx&&nx.d===TODAY,ms=msi(c,NM-1),D=o=>sesArg(c,o.d,o.i);
+  const main=!nx&&wk.length?'':nx?`<div class="card main"><h3>${td?'Aujourd\'hui':'Prochaine séance'}</h3><b style="font-size:22px;font-weight:600">${esc(nx.s.t)}</b><div class="kick" style="margin:2px 0 12px">${td?'':longDate(nx.d)+' · '}${durOf(nx.s)} min${nx.s.ex?' · '+nx.s.ex.length+' exercice'+(nx.s.ex.length>1?'s':''):''}</div>
    <div class="list"><button class="btn ${td?'':'ghost'}" style="width:100%" data-act="ses" ${D(nx)}>${ico('chev')}Ouvrir la séance</button>${td?`<button class="btn green" style="width:100%" data-act="validate" ${D(nx)}>${ico('check')}C'est fait, je valide</button>`:''}</div></div>`
    :`<div class="card"><h3>${dn.length?'Séance du jour faite':'Aucune séance prévue'}</h3><div class="txt">Ton coach n'a pas encore prévu la suite.</div><button class="btn ghost" style="width:100%;margin-top:12px" data-act="goc" data-tab="msg">${ico('msg')}Écrire à mon coach</button></div>`;
   return `<div><div class="kick">${cap(longDate(TODAY))}</div><h1 class="name">${esc(c.pre)}</h1></div>
-  ${c.prov?`<div class="card" style="border-color:var(--violet)"><h3>Complète ta fiche</h3><div class="txt">Ton coach a préparé ta fiche. Il manque ton poids, ta taille et ta date de naissance pour calculer tes besoins.</div><button class="btn" style="width:100%;margin-top:12px" data-act="compl">${ico('user')}Compléter ma fiche</button></div>`:''}${main}${hebdoCard(c)}
+  ${c.prov?`<div class="card" style="border-color:var(--violet)"><h3>Complète ta fiche</h3><div class="txt">Ton coach a préparé ta fiche. Il manque ton poids, ta taille et ta date de naissance pour calculer tes besoins.</div><button class="btn" style="width:100%;margin-top:12px" data-act="compl">${ico('user')}Compléter ma fiche</button></div>`:''}${main}${weekCard([ME],false,false,TODAY)}${hebdoCard(c)}
   <div class="grid2"><div class="stat"><span>${MOIS[_T.getMonth()]}</span><b style="font-size:26px;font-family:var(--display);font-weight:400">${ms.done}/${ms.plan}</b></div><div class="stat"><span>Heures</span><b style="font-size:26px;font-family:var(--display);font-weight:400">${ms.h.toFixed(1).replace('.',',')}</b></div></div>
   ${installCard()}${charts(c)}`;
 }
@@ -1679,7 +1697,7 @@ function render(){
   else if(coach)h={clients:vClients,agenda:vAgenda,suivi:vSuivi,nutri:vNutriCoach,reglages:vReglages}[tab]();
   else{const c=getC(ME);
     if(tab==='home')h=vHome();
-    else if(tab==='agenda')h='<h1 class="pgt">Agenda</h1>'+calendar([ME])+dayList([ME],false);
+    else if(tab==='agenda')h='<h1 class="pgt">Agenda</h1>'+calendar([ME])+weekCard([ME],false,false)+dayList([ME],false);
     else if(tab==='nutri')h='<h1 class="pgt">Nutrition</h1>'+(c.prov?`<div class="hl">Objectifs provisoires : ils seront calculés quand tu auras complété ta fiche.<div style="margin-top:8px"><button class="btn sm" data-act="compl">Compléter ma fiche</button></div></div>`:'')+nutri(c,false);
     else if(tab==='msg'){h=`<div class="row" style="gap:12px"><div class="av">${COACH[0]}</div><div><h1 style="font-size:18px;font-weight:700">${COACH}</h1><div class="note">Ton coach</div></div></div>`+thread(ME,'client');}
     else h=vProfil();}
@@ -1845,7 +1863,7 @@ function helpSheet(){
 function open(sh){S.sheet=sh;render()}
 
 /* ---------- v1.1 : socle (pont de synchronisation, préférences, historique, focus) ---------- */
-const APP_VERSION='2.2.0';
+const APP_VERSION='2.3.0';
 const HOOPER_ALERT=20; // indice de Hooper (4 à 28)
 const PAIN_WATCH=4;    // douleur sur 10 : à surveiller
 const PAIN_ALERT=6;    // douleur sur 10 : alerte
@@ -2024,7 +2042,7 @@ async function makeInvite(id){S.inv={cid:id};open({type:'invite',c:id});let I;tr
  S.inv=I;if(S.sheet&&S.sheet.type==='invite'&&S.sheet.c===id)render()}
 const clientMatch=(c,q)=>nrm(c.pre+' '+c.nom+' '+c.disc).includes(nrm(q));
 function clientList(){const l=(S.arch?CL.filter(c=>c.arch):actives()).filter(c=>!S.cq||clientMatch(c,S.cq));
- return l.map(c=>{const ms=msi(c,NM-1),tl=(c.ses[TODAY]||[]).filter(s=>!s.hid),td=tl.find(s=>!s.done)||tl[0],al=alertsOf(c).length;
+ return l.map(c=>{const ms=msi(c,NM-1),tl=(c.ses[TODAY]||[]).filter(s=>!s.hid&&dated(s)),td=tl.find(s=>!s.done)||tl[0],al=alertsOf(c).length;
    return `<button class="item" data-act="open" data-c="${c.id}"><div class="av">${ini(c)}</div><div class="grow"><b>${esc(c.pre)} ${esc(c.nom)}</b>${!c.uid?' <span class="pill pl">En attente de connexion</span>':c.nouveau&&!ms.done?' <span class="pill ok">Nouvelle fiche</span>':''}${al?' <span class="dotr" aria-label="À surveiller"></span>':''}<small>${esc(c.disc)}</small><div class="bar" style="margin-top:8px"><i style="width:${ms.plan?ms.done/ms.plan*100:0}%"></i></div><small>${ms.done} sur ${pl(ms.plan,'séance')} en ${MOIS[_T.getMonth()].toLowerCase()}</small></div>${td&&!c.arch?`<span class="pill ${td.done?'ok':'pl'}">${td.done?'Faite':'À faire'}</span>`:''}</button>`}).join('')||`<div class="card kick">${S.cq?'Aucun athlète ne correspond à cette recherche.':'Aucun athlète archivé.'}</div>`}
 /* fiche préparée par le coach : l'athlète complète ses mesures à la première connexion */
 function complSheet(){const c=getC(ME);return sheet(`${shead('Compléter ma fiche')}<div class="txt">Seuls ton coach et toi voyez ces données.</div>
@@ -2077,7 +2095,7 @@ function alertsOf(c){const a=[],h=hebdoNow(c),L=loadOf(c),lv=p=>p>=PAIN_ALERT?2:
  if(c.delreq)a.push([2,'Demande la suppression de ses données']);
  if(h&&hooper(h)>=HOOPER_ALERT)a.push([2,'Fatigue élevée : Hooper '+hooper(h)+' / 28']);
  if(h&&h.pain>=PAIN_WATCH)a.push([lv(h.pain),'Douleur '+h.pain+'/10 cette semaine'+(h.txt?' : '+h.txt:'')]);
- let P=null,last=null,miss=0;allSes(c).forEach(({d,s})=>{if(s.hid||d>TODAY)return;if(s.done){last=d;if(d>=wk&&s.pain>=PAIN_WATCH&&(!P||s.pain>=P.s.pain))P={d,s}}else if(d<TODAY&&d>=dayAdd(TODAY,-14))miss++});
+ let P=null,last=null,miss=0;allSes(c).forEach(({d,s})=>{if(s.hid||d>TODAY)return;if(s.done){last=d;if(d>=wk&&s.pain>=PAIN_WATCH&&(!P||s.pain>=P.s.pain))P={d,s}}else if(!s.fac&&d<TODAY&&d>=dayAdd(TODAY,-14))miss++});
  if(P)a.push([lv(P.s.pain),'Douleur '+P.s.pain+'/10'+(P.s.painz?' '+P.s.painz.toLowerCase():'')+' : '+P.s.t+', '+dlab(P.d).toLowerCase()]);
  if(L.r>ACWR_HIGH&&!L.short&&!L.low)a.push([1,'Charge en montée rapide : rapport '+fr(L.r,2)]);
  if(miss>=2&&(!last||last<wk))a.push([1,'Aucune séance validée depuis '+(last?Math.round((new Date(TODAY)-new Date(last))/864e5)+' jours':'le début')]);
@@ -2098,16 +2116,20 @@ const tplEx=(t,c)=>(t.ex||[]).filter(x=>hasEx(x.k)).map(({pct,...x})=>{if(pct){c
 /* ---------- répétition : une ou plusieurs séances, à tour de rôle, sur les jours choisis ---------- */
 const DJ=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],nDay=d=>(new Date(d+'T12:00:00Z').getUTCDay()+6)%7+1;
 const rpSrc=()=>(S.rp.own?[S.rp.own]:[]).concat(allTpl());
-function rpPlan(){const R=S.rp,src=R.sel.map(id=>rpSrc().find(x=>x.id===id)).filter(Boolean),out=[];if(!src.length||!R.days.length||!/^\d{4}-\d\d-\d\d$/.test(R.from))return out;
+function rpPlan(){const R=S.rp,src=R.sel.map(id=>rpSrc().find(x=>x.id===id)).filter(Boolean),out=[];if(!src.length||!R.lib&&!R.days.length||!/^\d{4}-\d\d-\d\d$/.test(R.from))return out;
+ if(R.lib){for(let k=0;k<R.wk;k++)src.forEach(t=>out.push({d:dayAdd(sunOf(R.from),7*k),t}));return out}
  let i=0;for(let k=0;k<R.wk*7;k++){const d=dayAdd(R.from,k);if(R.days.includes(nDay(d)))out.push({d,t:src[i++%src.length]})}return out}
+
 function rpDyn(){const c=getC(S.rp.c),P=rpPlan(),dup=o=>(c.ses[o.d]||[]).some(s=>s.t===o.t.name),nw=P.filter(o=>!dup(o)).length;
- if(!P.length)return '<div class="note">Choisis au moins une séance et un jour.</div>';
- return `<div class="card"><h3>Aperçu <span class="mut">${pl(P.length,'séance')}</span></h3><div class="list" style="gap:7px">${P.slice(0,6).map(o=>`<div class="row between txt" ${dup(o)?'style="opacity:.55"':''}><span>${cap(longDate(o.d))}</span><b>${esc(o.t.name)}${dup(o)?' (déjà là)':''}</b></div>`).join('')}</div>${P.length>6?`<div class="note" style="margin-top:8px">Puis la même suite jusqu'au ${longDate(P[P.length-1].d)}.</div>`:''}</div>
+ if(!P.length)return `<div class="note">${S.rp.lib?'Choisis au moins une séance.':'Choisis au moins une séance et un jour.'}</div>`;
+ return `<div class="card"><h3>Aperçu <span class="mut">${pl(P.length,'séance')}</span></h3><div class="list" style="gap:7px">${P.slice(0,6).map(o=>`<div class="row between txt" ${dup(o)?'style="opacity:.55"':''}><span>${S.rp.lib?'Semaine du '+dShort(monday(o.d)):cap(longDate(o.d))}</span><b>${esc(o.t.name)}${dup(o)?' (déjà là)':''}</b></div>`).join('')}</div>${P.length>6?`<div class="note" style="margin-top:8px">Puis la même suite jusqu'au ${S.rp.lib?dShort(P[P.length-1].d):longDate(P[P.length-1].d)}.</div>`:''}</div>
  <button class="btn green" data-act="rpok" ${nw?'':'disabled'}>${ico('check')}Ajouter ${pl(nw,'séance')}</button>`}
 function rpSheet(){const R=S.rp;return sheet(`${shead('Répéter des séances')}
  <div><label class="f" for="rpc">Athlète</label><select id="rpc">${actives().map(k=>`<option value="${k.id}" ${k.id===R.c?'selected':''}>${esc(k.pre)} ${esc(k.nom)}</option>`).join('')}</select></div>
- <div><div class="h3" style="margin-bottom:4px">Quelles séances ?</div><div class="note" style="margin-bottom:8px">Touche-les dans l'ordre : elles tourneront à tour de rôle.</div><div class="rpl">${rpSrc().map(t=>{const n=R.sel.indexOf(t.id);return `<button class="${n<0?'':'on'}" aria-pressed="${n>=0}" data-act="rpt" data-id="${esc(t.id)}"><i>${n<0?'':n+1}</i><span class="grow"><b>${esc(t.name)}</b><small>${t.dur} min · ${pl((t.ex||[]).length,'exercice')}</small></span></button>`}).join('')}</div></div>
- <div><div class="h3" style="margin-bottom:6px">Quels jours ?</div><div class="dys">${DJ.map((j,i)=>`<button class="${R.days.includes(i+1)?'on':''}" aria-pressed="${R.days.includes(i+1)}" data-act="rpd" data-v="${i+1}">${j}</button>`).join('')}</div></div>
+ <div><div class="h3" style="margin-bottom:4px">Quelles séances ?</div><div class="note" style="margin-bottom:8px">${R.lib?'Chaque séance choisie reviendra une fois par semaine.':'Touche-les dans l\'ordre : elles tourneront à tour de rôle.'}</div><div class="rpl">${rpSrc().map(t=>{const n=R.sel.indexOf(t.id);return `<button class="${n<0?'':'on'}" aria-pressed="${n>=0}" data-act="rpt" data-id="${esc(t.id)}"><i>${n<0?'':n+1}</i><span class="grow"><b>${esc(t.name)}</b><small>${t.dur} min · ${pl((t.ex||[]).length,'exercice')}</small></span></button>`}).join('')}</div></div>
+ <div><div class="h3" style="margin-bottom:6px">Quand ?</div><div class="chips"><button class="chip ${R.lib?'':'on'}" aria-pressed="${!R.lib}" data-act="rplib" data-v="">Jours précis</button><button class="chip ${R.lib?'on':''}" aria-pressed="${!!R.lib}" data-act="rplib" data-v="1">Libre dans la semaine</button></div></div>
+ <div class="card row between"><div><div class="txt"><b>Facultative</b></div><div class="note">Proposée en option, sans rappel, jamais comptée comme manquée.</div></div>${sw(!!R.fac,'rpfac','aria-label="Séances facultatives"')}</div>
+ <div ${R.lib?'hidden':''}><div class="h3" style="margin-bottom:6px">Quels jours ?</div><div class="dys">${DJ.map((j,i)=>`<button class="${R.days.includes(i+1)?'on':''}" aria-pressed="${R.days.includes(i+1)}" data-act="rpd" data-v="${i+1}">${j}</button>`).join('')}</div></div>
  <div class="grid2"><div><label class="f" for="rpf">À partir du</label><input id="rpf" type="date" value="${esc(R.from)}"></div><div><label class="f" for="rpw">Pendant</label><select id="rpw">${[1,2,4,6,8,12,16].map(n=>`<option value="${n}" ${n===R.wk?'selected':''}>${pl(n,'semaine')}</option>`).join('')}</select></div></div>
  ${rpDyn()}`,'full')}
 function tplSheet(){const l=allTpl();return sheet(`<div class="row between"><h2>Modèles</h2><button class="ibtn" data-act="bkback" aria-label="Fermer">${ico('x')}</button></div>
@@ -2164,36 +2186,38 @@ const A={
  chart(e){S.chart=e.v;render()},
  day(e){if(S.mv&&S.role==='coach')return A.mvto(e.v);S.day=e.v;render()},
  /* déplacer : on choisit la séance, puis on touche le nouveau jour dans le calendrier */
- mvgo(e){const s=sesOf(e);if(!s||s.done)return;if(!s.id)s.id=newId();S.mv={c:+e.c,d:e.d,id:s.id,t:s.t};S.sheet=null;S.detail=null;S.tab='agenda';S.day=e.d;S.cal={y:+e.d.slice(0,4),m:+e.d.slice(5,7)-1};render();$('screen').scrollTop=0},
+ mvgo(e){const s=sesOf(e);if(!s||s.done)return;if(!s.id)s.id=newId();S.mv={c:+e.c,d:e.d,id:s.id,t:s.t,lib:isLib(s)};S.sheet=null;S.detail=null;S.tab='agenda';S.day=e.d;S.cal={y:+e.d.slice(0,4),m:+e.d.slice(5,7)-1};render();$('screen').scrollTop=0},
  mvoff(){S.mv=null;render()},
- mvto(d){const M=S.mv,c=getC(M.c);S.mv=null;const go=(k,a,b)=>{const l=k&&k.ses[a]||[],s=l.find(x=>x.id===M.id);if(!s||s.done)return false;l.splice(l.indexOf(s),1);if(!l.length)delete k.ses[a];(k.ses[b]=k.ses[b]||[]).push(s);return true};
-  if(d===M.d){render();return}if(!go(c,M.d,d)){toast('Cette séance vient d\'être validée ou retirée.');render();return}S.day=d;render();
-  toast('Séance déplacée au '+longDate(d),{label:'Annuler',ms:8000,fn:()=>{if(go(getC(M.c),d,M.d)){S.day=M.d;S.cal={y:+M.d.slice(0,4),m:+M.d.slice(5,7)-1}}render()}})},
+ mvto(d){const M=S.mv,c=getC(M.c);S.mv=null;const pick=d;if(M.lib)d=sunOf(d);const go=(k,a,b)=>{const l=k&&k.ses[a]||[],s=l.find(x=>x.id===M.id);if(!s||s.done)return false;l.splice(l.indexOf(s),1);if(!l.length)delete k.ses[a];(k.ses[b]=k.ses[b]||[]).push(s);return true};
+  if(d===M.d){render();return}if(!go(c,M.d,d)){toast('Cette séance vient d\'être validée ou retirée.');render();return}S.day=pick;render();
+  toast(M.lib?'Séance déplacée à la semaine du '+dShort(monday(d)):'Séance déplacée au '+longDate(d),{label:'Annuler',ms:8000,fn:()=>{if(go(getC(M.c),d,M.d)){S.day=M.d;S.cal={y:+M.d.slice(0,4),m:+M.d.slice(5,7)-1}}render()}})},
  calnav(e){let{y,m}=S.cal;m+=+e.v;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render()},
  selc(e){S.sel=+e.v;render()}, nsel(e){S.nutSel=+e.v;S.nd=null;render()}, ndsel(e){S.nd=e.v>=nutDay()?null:e.v;render()},
  addses(){const c=getC(S.sel)||actives()[0];if(!c){toast('Ajoute d\'abord un athlète.');return}S.dr={c:c.id,d:S.day,dur:'',t:'',det:'',vis:'1',ex:[]};open({type:'add'})},
- sesedit(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;S.dr={ed:ref(e),c:c.id,d:e.d,dur:s.dur,t:s.t,det:s.det||'',ty:s.ty,vis:s.hid?'0':'1',ex:(s.ex||[]).map(x=>({...x}))};open({type:'add'})},
- sesdup(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;const d=dayAdd(e.d,7);S.dr={c:c.id,d:d<TODAY?TODAY:d,dur:s.dur,t:s.t,det:s.det||'',ty:s.ty,vis:s.hid?'0':'1',ex:(s.ex||[]).map(({fait,...x})=>x)};open({type:'add'})},
+ sesedit(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;S.dr={ed:ref(e),c:c.id,d:s.lib?monday(e.d):e.d,lib:!!s.lib,fac:!!s.fac,dur:s.dur,t:s.t,det:s.det||'',ty:s.ty,vis:s.hid?'0':'1',ex:(s.ex||[]).map(x=>({...x}))};open({type:'add'})},
+ sesdup(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;const d=dayAdd(e.d,7);S.dr={c:c.id,lib:!!s.lib,fac:!!s.fac,d:d<TODAY?TODAY:d,dur:s.dur,t:s.t,det:s.det||'',ty:s.ty,vis:s.hid?'0':'1',ex:(s.ex||[]).map(({fait,...x})=>x)};open({type:'add'})},
  sesdel(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;const l=c.ses[e.d],i=l.indexOf(s);l.splice(i,1);if(!l.length)delete c.ses[e.d];pubExo(c);S.sheet=null;render();
   toast('Séance supprimée',{label:'Annuler',ms:8000,fn:()=>{const k=getC(c.id);if(!k)return;(k.ses[e.d]=k.ses[e.d]||[]).splice(i,0,s);pubExo(k);render()}})},
  autodel(e){const c=getC(+e.c),l=autoSes(c);l.forEach(([d,s])=>{c.ses[d]=c.ses[d].filter(x=>x!==s);if(!c.ses[d].length)delete c.ses[d]});render();
   toast(l.length+' séances retirées',{label:'Annuler',ms:8000,fn:()=>{const k=getC(c.id);l.forEach(([d,s])=>(k.ses[d]=k.ses[d]||[]).push(s));render()}})},
- wcopy(){const c=getC(S.sel),m=monday(S.day),add=[];for(let k=0;k<7;k++){const d=dayAdd(m,k),t=dayAdd(d,7);(c.ses[d]||[]).forEach(s=>{if((c.ses[t]||[]).some(x=>x.t===s.t))return;
-   const n={t:s.t,dur:s.dur,done:false,id:newId(),...(s.hid?{hid:true}:{}),...(s.det?{det:s.det}:{}),...(s.ty?{ty:s.ty}:{}),...(s.ex?{ex:s.ex.map(({fait,...x})=>({...x}))}:{})};(c.ses[t]=c.ses[t]||[]).push(n);add.push([t,n.id])})}
+ wcopy(){const c=getC(S.sel),m=monday(S.day),add=[];for(let k=0;k<7;k++){const d=dayAdd(m,k);(c.ses[d]||[]).forEach(s=>{const t=dayAdd(s.lib?sunOf(d):d,7);if((c.ses[t]||[]).some(x=>x.t===s.t))return;
+   const n={t:s.t,dur:s.dur,done:false,id:newId(),...(s.hid?{hid:true}:{}),...(s.lib?{lib:true}:{}),...(s.fac?{fac:true}:{}),...(s.det?{det:s.det}:{}),...(s.ty?{ty:s.ty}:{}),...(s.ex?{ex:s.ex.map(({fait,...x})=>({...x}))}:{})};(c.ses[t]=c.ses[t]||[]).push(n);add.push([t,n.id])})}
   if(!add.length){toast('Ces séances sont déjà sur la semaine suivante.');return}S.day=dayAdd(S.day,7);S.cal={y:+S.day.slice(0,4),m:+S.day.slice(5,7)-1};render();
   toast(pl(add.length,'séance')+' copiée'+(add.length>1?'s':''),{label:'Annuler',ms:8000,fn:()=>{const k=getC(c.id);add.forEach(([d,id])=>{k.ses[d]=(k.ses[d]||[]).filter(x=>x.id!==id);if(!k.ses[d].length)delete k.ses[d]});render()}})},
  /* répétition */
  rpopen(e){const c=getC(e.c?+e.c:S.sel)||actives()[0];if(!c){toast('Ajoute d\'abord un athlète.');return}const s=e.c?sesOf(e):null;
-  S.rp={c:c.id,own:s?{id:'own',name:s.t,dur:s.dur,det:s.det||'',ty:s.ty,hid:s.hid,ex:(s.ex||[]).map(({fait,...x})=>x)}:null,sel:s?['own']:[],days:s?[nDay(e.d)]:[],from:s?dayAdd(e.d<TODAY?TODAY:e.d,1):TODAY,wk:s?4:8};open({type:'rp'})},
+  S.rp={c:c.id,own:s?{id:'own',name:s.t,dur:s.dur,det:s.det||'',ty:s.ty,hid:s.hid,ex:(s.ex||[]).map(({fait,...x})=>x)}:null,sel:s?['own']:[],lib:!!(s&&s.lib),fac:!!(s&&s.fac),days:s?[nDay(e.d)]:[],from:s?dayAdd(e.d<TODAY?TODAY:e.d,1):TODAY,wk:s?4:8};open({type:'rp'})},
  rpt(e){const a=S.rp.sel,i=a.indexOf(e.id);i<0?a.push(e.id):a.splice(i,1);render()},
+ rplib(e){S.rp.lib=!!e.v;render()},rpfac(){S.rp.fac=!S.rp.fac;render()},
  rpd(e){const a=S.rp.days,i=a.indexOf(+e.v);i<0?a.push(+e.v):a.splice(i,1);render()},
  rpok(){const R=S.rp,c=getC(R.c),rep=newId(),add=[];if(!c)return;
   rpPlan().forEach(({d,t})=>{if((c.ses[d]||[]).some(s=>s.t===t.name))return;const ex=t.id==='own'?t.ex.map(x=>({...x})):tplEx(t,c);
-   const n={t:t.name,dur:t.dur,done:false,id:newId(),rep,...(t.hid?{hid:true}:{}),...(t.det?{det:t.det}:{}),...(t.ty?{ty:t.ty}:{}),...(ex.length?{ex}:{})};(c.ses[d]=c.ses[d]||[]).push(n);add.push([d,n.id])});
-  if(!add.length)return;pubExo(c);S.sel=c.id;S.day=add[0][0];S.cal={y:+S.day.slice(0,4),m:+S.day.slice(5,7)-1};S.sheet=null;S.rp=null;render();
+   const n={t:t.name,dur:t.dur,done:false,id:newId(),rep,...(R.lib?{lib:true}:{}),...(R.fac?{fac:true}:{}),...(t.hid?{hid:true}:{}),...(t.det?{det:t.det}:{}),...(t.ty?{ty:t.ty}:{}),...(ex.length?{ex}:{})};(c.ses[d]=c.ses[d]||[]).push(n);add.push([d,n.id])});
+  if(!add.length)return;pubExo(c);S.sel=c.id;S.day=R.lib&&add[0][0]===sunOf(TODAY)?TODAY:add[0][0];S.cal={y:+S.day.slice(0,4),m:+S.day.slice(5,7)-1};S.sheet=null;S.rp=null;render();
   toast(pl(add.length,'séance')+' ajoutée'+(add.length>1?'s':'')+' pour '+c.pre,{label:'Annuler',ms:8000,fn:()=>{const k=getC(c.id);if(!k)return;add.forEach(([d,id])=>{if(!k.ses[d])return;k.ses[d]=k.ses[d].filter(x=>x.id!==id||x.done);if(!k.ses[d].length)delete k.ses[d]});pubExo(k);render()}})},
  repdel(e){const c=getC(+e.c),s=sesOf(e);if(!s||!s.rep)return;const out=[];Object.keys(c.ses).filter(d=>d>=e.d).forEach(d=>{c.ses[d].filter(x=>x.rep===s.rep&&!x.done).forEach(x=>out.push([d,x]));c.ses[d]=c.ses[d].filter(x=>!(x.rep===s.rep&&!x.done));if(!c.ses[d].length)delete c.ses[d]});
   pubExo(c);S.sheet=null;render();toast(pl(out.length,'séance')+' supprimée'+(out.length>1?'s':''),{label:'Annuler',ms:8000,fn:()=>{const k=getC(c.id);if(!k)return;out.forEach(([d,x])=>(k.ses[d]=k.ses[d]||[]).push(x));pubExo(k);render()}})},
+ dlib(e){dcollect();S.dr.lib=!!e.v;render()},dfac(){dcollect();S.dr.fac=!S.dr.fac;render()},
  bkopen(){dcollect();S.bk={mode:'pick',q:'',f:'Tous',g:'Tous',m:'Tous',d:'Tous',n:30,sel:[],open:null};open({type:'bank'})},
  bkbrowse(){S.bk={mode:'browse',q:'',f:'Tous',g:'Tous',m:'Tous',d:'Tous',n:30,sel:[],open:null};open({type:'bank'})},
  bkm(e){S.bk.m=e.v;S.bk.n=30;render()}, bkd(e){S.bk.d=e.v;S.bk.n=30;render()}, bkf(e){S.bk.f=e.v;S.bk.n=30;render()}, bkg(e){S.bk.g=e.v;S.bk.n=30;render()}, bkmore(){S.bk.n=(S.bk.n||30)+30;render()},
@@ -2215,13 +2239,13 @@ const A={
   toast('Fiche enregistrée');S.sheet=S.exPrev;render()},
  exput(){if(window.PX&&PX.prefs)savePrefs();else LS.set('px_exos',exos())},
  exdel(){const k=S.ee.k;delete exos()[k];if(EX0[k])EX[k]=EX0[k];else delete EX[k];IXN=null;A.exput();CL.forEach(pubExo);if(S.bk){S.bk.sel=S.bk.sel.filter(x=>x!==k);if(!hasEx(k)&&S.bk.open===k)S.bk.open=null}S.sheet=S.exPrev;toast(hasEx(k)?'Fiche d\'origine rétablie':'Exercice supprimé de la banque');render()},
- addsave(){const D=dcollect(),c=getC(D.c),d=D.d;let t=(D.t||'').trim();if(!t&&D.ex.length)t='Séance : '+D.ex.slice(0,2).map(x=>exOf(x.k,c,x).n).join(', ')+(D.ex.length>2?'…':'');if(!d||!t){toast('Indique la date et la séance.');return}
+ addsave(){const D=dcollect(),c=getC(D.c),d=D.d&&D.lib?sunOf(D.d):D.d;let t=(D.t||'').trim();if(!t&&D.ex.length)t='Séance : '+D.ex.slice(0,2).map(x=>exOf(x.k,c,x).n).join(', ')+(D.ex.length>2?'…':'');if(!d||!t){toast('Indique la date et la séance.');return}
    const v={t,dur:Math.min(600,Math.max(1,+D.dur||45))},ex=D.ex.map(x=>({...x})),old=D.ed&&sesOf(D.ed);
    if(D.ed&&!old){S.sheet=null;S.dr=null;toast('Cette séance a été retirée entre-temps.');render();return}
-   const s=old||{done:false,id:newId()};Object.assign(s,v);[['hid',D.vis==='0'],['det',(D.det||'').trim()],['ty',D.ty],['ex',ex.length&&ex]].forEach(([k,x])=>{if(x)s[k]=x;else delete s[k]});
+   const s=old||{done:false,id:newId()};Object.assign(s,v);[['hid',D.vis==='0'],['det',(D.det||'').trim()],['ty',D.ty],['ex',ex.length&&ex],['lib',!!D.lib],['fac',!!D.fac]].forEach(([k,x])=>{if(x)s[k]=x;else delete s[k]});
    if(old&&D.ed.d!==d){const l=c.ses[D.ed.d];l.splice(l.indexOf(old),1);if(!l.length)delete c.ses[D.ed.d]}
    if(!old||D.ed.d!==d)(c.ses[d]=c.ses[d]||[]).push(s);
-   pubExo(c);S.day=d;if(!old)S.sel=c.id;const y=+d.slice(0,4),m=+d.slice(5,7)-1;S.cal={y,m};S.sheet=null;S.dr=null;toast(old?'Séance modifiée':'Séance ajoutée pour '+c.pre);render()},
+   pubExo(c);S.day=D.lib&&sunOf(TODAY)===d?TODAY:d;if(!old)S.sel=c.id;const y=+d.slice(0,4),m=+d.slice(5,7)-1;S.cal={y,m};S.sheet=null;S.dr=null;toast(old?'Séance modifiée':'Séance ajoutée pour '+c.pre);render()},
  recap(e){open({type:'rec',c:+e.c,m:+e.m})},
  ses(e){open({type:'ses',...ref(e)})},
  close(){S.sheet=null;S.msgFrom=null;render()},
@@ -2247,11 +2271,12 @@ const A={
   if(on&&+x.rec>0&&s.ex.some(y=>(y.fait||[]).filter(f=>f&&f.ok).length<setN(y)))restGo(+x.rec);else if(!on)restStop()},
  valsave(){const sh=S.sheet,c=getC(sh.c),s=sesOf(sh),V=S.vd,miss=[];if(!s)return;if(!V.rpe)miss.push('la difficulté');if(!V.forme)miss.push('ta forme');if(!V.note)miss.push('ta note');if(V.mal==null)miss.push('douleur ou non');if(V.mal===1&&!V.pain)miss.push('l\'intensité de la douleur');
   if(miss.length){$('verr').textContent='Il manque : '+miss.join(', ')+'.';return}
-  const u={c:c.id,d:sh.d,sh,s:JSON.parse(JSON.stringify(s)),ts:Date.now()},dur=parseInt($('vdur').value);
+  if(!s.id)s.id=newId();const u={c:c.id,d:sh.d,sh:{...sh,sid:s.id},s:JSON.parse(JSON.stringify(s)),ts:Date.now()},dur=parseInt($('vdur').value);
   Object.assign(s,{done:true,rpe:V.rpe,forme:V.forme,note:V.note,bilan:$('vbil').value.trim(),feel:V.forme>=9?'Au top':V.forme>=6?'Bien':V.forme>=4?'Moyen':'Difficile'});
   if(dur>0&&dur<=600&&dur!==s.dur)s.durp=dur;if(V.mal===1){s.pain=V.pain;if(V.painz)s.painz=V.painz}
   S.sheet=null;restStop();toast('Séance validée.',{label:'Annuler',ms:8000,fn:()=>undoVal(u)});
-  const M=finMsg(c,sh.d,s),bad=/^(pain|low)$/.test(M.k),txt=signed(M.t);
+  const dd=s.lib&&sh.d>TODAY?TODAY:sh.d;if(dd!==sh.d){const l=c.ses[sh.d];l.splice(l.indexOf(s),1);if(!l.length)delete c.ses[sh.d];(c.ses[dd]=c.ses[dd]||[]).push(s);u.to=dd;S.day=dd}
+  const M=finMsg(c,dd,s),bad=/^(pain|low)$/.test(M.k),txt=signed(M.t);
   S.msgs[c.id].push({f:'coach',t:txt,h:hnow(),ts:u.ts,r:0,k:bad?'retour':'bravo'});if(S.nOn[c.id])undoVal.t=setTimeout(()=>push('Message de '+COACH,txt),1200);
   render()},
  nutedit(e){open({type:'nut',c:+e.c})},
@@ -2345,6 +2370,7 @@ Object.assign(A,{
 const COACH='Jules';
 const MOTS={
  rem:{n:'Rappel du jour',w:'Séance prévue aujourd\'hui et pas encore validée.',d:["{prénom}, {séance} est prévue aujourd'hui.","Rappel : {séance}, c'est aujourd'hui. Dis-moi si tu as un empêchement.","{séance} t'attend aujourd'hui, {prénom}. Si le temps manque, dix minutes valent mieux que rien."]},
+ sem:{n:'Rappel de la semaine',w:'Séance en placement libre, pas encore faite. Envoyé chaque soir vers 18 h.',d:["{prénom}, il te reste {séance} à faire cette semaine, le jour de ton choix.","{séance} est toujours au programme de ta semaine. Tu la places quand, {prénom} ?","Pense à {séance}, {prénom} : à faire avant dimanche soir."]},
  miss:{n:'Séance manquée',w:'Séance passée, sans retour.',d:["{séance} n'a pas été validée. Tu l'as faite ? Sinon, dis-moi si on la décale.","Je n'ai pas ton retour sur {séance}. Tu veux qu'on la reporte ?","Pas de souci si tu n'as pas pu faire {séance}, {prénom}. Dis-moi quel jour t'arrange et on la replace."]},
  top:{n:'Très bonne séance',w:'Forme et note à 7 ou plus.',d:["Très belle séance {prénom} : {forme} en forme, {note} pour la séance. Garde ce rythme.","Bravo {prénom}, {séance} est faite et les sensations étaient bonnes. On continue comme ça.","Bien joué {prénom}. Une séance notée {note}, ça fait plaisir à lire."]},
  ok:{n:'Séance faite',w:'Retour ni très bon, ni mauvais.',d:["Bravo {prénom}, {séance} est faite. Bonne récup.","{séance}, c'est fait. J'ai bien reçu ton retour.","Bien joué {prénom}. Rendez-vous à la prochaine séance.","Une séance de plus, {prénom}. C'est ta régularité qui te fait progresser."]},
@@ -2354,7 +2380,7 @@ const MOTS={
  prem:{n:'Première séance',w:'Toute première séance validée.',d:["Première séance faite, bravo {prénom} ! Merci pour ton retour, il m'aide à régler la suite."]},
  cap:{n:'Cap franchi',w:'5e, 10e, 25e, 50e séance, puis toutes les 50.',d:["{nombre} séances validées, {prénom}. Bravo pour ta régularité, c'est elle qui paie.","Tu viens de valider ta {nombre}e séance, {prénom}. Beau travail."]},
  back:{n:'Retour après une pause',w:'Plus de 10 jours depuis la dernière séance.',d:["Ça fait plaisir de te revoir à l'entraînement, {prénom}. Reprends en douceur, le rythme va revenir.","La reprise est faite, {prénom}. C'était l'étape la plus dure, on repart de là."]}};
-const MOTV={rem:['prénom','séance'],miss:['prénom','séance'],pain:['prénom','séance','douleur','difficulté','forme'],cap:['prénom','séance','nombre','forme','note']},motVars=k=>MOTV[k]||['prénom','séance','difficulté','forme','note','nombre'];
+const MOTV={rem:['prénom','séance'],sem:['prénom','séance'],miss:['prénom','séance'],pain:['prénom','séance','douleur','difficulté','forme'],cap:['prénom','séance','nombre','forme','note']},motVars=k=>MOTV[k]||['prénom','séance','difficulté','forme','note','nombre'];
 const okL=l=>Array.isArray(l)?l.filter(x=>typeof x==='string'&&x.trim()):[];
 const mots=()=>{const p=window.PX&&PX.prefs;return(p?p.mots:LS.get('px_mots',null))||{}};
 /* phrases d'une situation : celles de l'athlète, sinon celles du coach, sinon celles d'origine */
@@ -2371,9 +2397,9 @@ const lastPk={};
 function motPick(k,c,d,s){const v=motVal(c,d,s),A=motsOf(k,c),ok=A.filter(t=>[...t.matchAll(MOTR)].every(m=>v[motKey(m[1])])),L=ok.length?ok:A;let i,t=0;
  do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&lastPk[c.id+k]===L[i]&&++t<9);lastPk[c.id+k]=L[i];return motFill(L[i],v)}
 /* mot personnel ajouté après une séance, sauf en cas de douleur ou de jour sans */
-const motEnd=(c,k)=>/^(rem|miss|pain|low)$/.test(k)||!(c.mp&&typeof c.mp.mot==='string'&&c.mp.mot.trim())?'':' '+c.mp.mot.trim();
+const motEnd=(c,k)=>/^(rem|sem|miss|pain|low)$/.test(k)||!(c.mp&&typeof c.mp.mot==='string'&&c.mp.mot.trim())?'':' '+c.mp.mot.trim();
 const signed=t=>t+'\n— '+COACH;
-const remMsg=(c,d,s)=>motPick(d===TODAY?'rem':'miss',c,d,s);
+const remMsg=(c,d,s)=>motPick(isLib(s)&&d>=TODAY?'sem':d===TODAY?'rem':'miss',c,d,s);
 function finMsg(c,d,s){const k=motSit(c,d,s);return{k,t:motPick(k,c,d,s)+motEnd(c,k)}}
 function envOpen(e,kind){const c=getC(+e.c),s=sesOf(e);if(!s)return;if(!S.nOn[c.id]){toast(c.pre+' a coupé ses notifications.');return}
  const f=S.sheet&&S.sheet.type==='ses'?S.sheet:null;open({type:'env',c:c.id,kind,ref:ref(e),from:f,t:kind==='rappel'?remMsg(c,e.d,s):finMsg(c,e.d,s).t})}
@@ -2390,7 +2416,7 @@ function motSheet(){const o=S.sheet,c=o.c&&getC(+o.c);
  if(!o.k){const L=actives(),row=(k,n,w)=>{const own=!!motCur(k,c);return`<button class="item" data-act="motk" data-k="${k}"><div class="grow"><b>${n}</b><small>${w}</small>${own?`<small style="color:var(--green)">${c?'Texte propre à '+esc(c.pre):'Réécrit par toi'}</small>`:''}</div>${ico('chev',18)}</button>`},grp=(t,ks)=>`<div><div class="h3">${t}</div><div class="list">${ks.map(k=>row(k,MOTS[k].n,MOTS[k].w)).join('')}</div></div>`;
   return sheet(`${shead('Messages automatiques',c?'Pour '+esc(c.pre)+' seulement':'Pour tous les athlètes')}<div class="chips"><button class="chip ${c?'':'on'}" data-act="motc" data-v="">Tous</button>${L.map(x=>`<button class="chip ${c===x?'on':''}" data-act="motc" data-v="${x.id}">${esc(x.pre)}</button>`).join('')}</div>
   ${c?`<div><div class="h3">Attention personnelle</div><div class="list">${row('mot','Mot ajouté en fin de séance','Suit chaque message de félicitations, par exemple un objectif ou une échéance.')}</div></div>`:''}
-  ${grp('Rappels',['rem','miss'])}${grp('Fin de séance, selon le retour',['top','ok','hard','low','pain'])}${grp('Moments à marquer',['prem','cap','back'])}`)}
+  ${grp('Rappels',['rem','sem','miss'])}${grp('Fin de séance, selon le retour',['top','ok','hard','low','pain'])}${grp('Moments à marquer',['prem','cap','back'])}`)}
  const m=o.k==='mot'?{n:'Mot ajouté en fin de séance',w:'Ajouté après les félicitations. Jamais après une douleur ou un jour sans.'}:MOTS[o.k];
  return sheet(`${shead(m.n,c?'Pour '+esc(c.pre)+' seulement':'Pour tous les athlètes')}<div class="txt">${m.w}</div>
  <div><label class="f" for="mott">${o.k==='mot'?'Ton mot':'Tes phrases, une par ligne'}</label><textarea id="mott" rows="${o.k==='mot'?3:8}" maxlength="2000" placeholder="${o.k==='mot'?'Ex. : Ton 10 km approche, tu es sur la bonne voie.':esc(motsOf(o.k,c)[0])}">${esc(o.t)}</textarea></div>
@@ -2413,7 +2439,8 @@ function motSet(l,msg){const o=S.sheet,c=o.c&&getC(+o.c),k=o.k;
  else{const m={...mots()};if(l.length&&l.join('\n')!==MOTS[k].d.join('\n'))m[k]=l;else delete m[k];const p=window.PX&&PX.prefs;if(p){p.mots=m;savePrefs()}else LS.set('px_mots',m);motsSync(1)}
  delete o.k;toast(msg);render()}
 /* annulation d'une validation : la séance et le bravo automatique reviennent à leur état d'avant */
-function undoVal(u){const c=getC(u.c),s=c&&sesOf({...u.sh,t:u.s.t});if(!s)return;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,u.s);
+function undoVal(u){const c=getC(u.c),s=c&&sesOf({...u.sh,...(u.to?{d:u.to}:{}),t:u.s.t});if(!s)return;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,u.s);
+ if(u.to){const l=c.ses[u.to];l.splice(l.indexOf(s),1);if(!l.length)delete c.ses[u.to];(c.ses[u.d]=c.ses[u.d]||[]).push(s)}
  const m=S.msgs[u.c],i=m.findIndex(x=>x.ts===u.ts&&x.f==='coach');if(i>-1)m.splice(i,1);clearTimeout(undoVal.t);$('push').classList.remove('on');toast('Validation annulée.');render()}
 function scLabel(t){const id=t.id;$(id+'n').textContent=t.value;$(id+'v').textContent=SC[id][+t.value];t.setAttribute('aria-valuetext',t.value+' sur 10, '+SC[id][+t.value])}
 $('phone').addEventListener('click',ev=>{
