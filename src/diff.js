@@ -33,15 +33,33 @@ function mergeMsgs(base, local, remote) {
   return out;
 }
 
+/** Séances d'un même jour repérées une par une (numéro, sinon titre et rang), pour fusionner un ajout, un retrait et une validation simultanés. */
+const byKey = (l) => {
+  const out = new Map(), seen = {};
+  for (const s of l || []) { const t = s.id || 't:' + s.t, n = (seen[t] = (seen[t] || 0) + 1); out.set(t + '#' + n, s); }
+  return out;
+};
+function mergeDay(base, local, remote) {
+  const b = byKey(base), l = byKey(local), r = byKey(remote), out = [];
+  const keep = (k, x) => { const old = b.get(k); return !old || (x.done && !old.done); }; // une validation l'emporte sur une suppression
+  for (const [k, x] of r) {
+    if (l.has(k)) out.push(merge3(b.get(k) || {}, l.get(k), x));
+    else if (keep(k, x)) out.push(x);
+  }
+  for (const [k, x] of l) if (!r.has(k) && keep(k, x)) out.push(x);
+  return out;
+}
+
 /** Fusion à trois : garde les changements locaux pas encore envoyés par-dessus la version du serveur. */
 export function merge3(base, local, remote, key) {
   if (same(local, base)) return remote;
   if (same(remote, base) || same(local, remote)) return local;
   if (key === '_msgs') return mergeMsgs(base || [], local || [], remote || []);
+  if (key === '_day') return mergeDay(base, local, remote);
   if (plain(local) && plain(remote) && plain(base)) {
     const out = {};
     for (const k of new Set([...Object.keys(remote), ...Object.keys(local)])) {
-      const v = merge3(base[k], local[k], remote[k], k);
+      const v = merge3(base[k], local[k], remote[k], key === 'ses' ? '_day' : k);
       if (v !== undefined) out[k] = v;
     }
     return out;
@@ -68,6 +86,7 @@ export function events(prev, cur, role) {
         const parts = [s.t || 'Séance'];
         if (s.rpe != null) parts.push(`difficulté ${s.rpe}/10`);
         if (s.note != null) parts.push(`note ${s.note}/10`);
+        if (s.pain) parts.push(`douleur ${s.pain}/10${s.painz ? ' (' + cut(s.painz, 40) + ')' : ''}`);
         if (s.bilan) parts.push(`« ${cut(s.bilan, 100)} »`);
         out.push({
           to: 'coach', id: `seance-${cur.id}-${d}-${i}-${hash(s.t || '')}`,

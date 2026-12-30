@@ -5,6 +5,7 @@ import { collection, doc, onSnapshot, query, setDoc, where } from 'firebase/fire
 import { db } from './firebase.js';
 import { PX, ctx, el, say } from './ctx.js';
 import { events, hash, merge3 } from './diff.js';
+import { fixClient, fixMsgs } from './fix.js';
 import { post } from './inbox.js';
 
 const known = {}; // id de fiche → dernier état envoyé ou reçu (JSON) ; ce qui en diffère reste à envoyer
@@ -22,8 +23,8 @@ const mine = () => CL.find((c) => c.uid === ctx.user.uid);
 PX.hasProfile = () => !!ctx.user && (ctx.role === 'coach' || !!mine());
 
 function install(json, uid) {
-  const c = JSON.parse(json);
-  S.msgs[c.id] = c._msgs || [];
+  const c = fixClient(JSON.parse(json));
+  S.msgs[c.id] = fixMsgs(c._msgs || []);
   S.nOn[c.id] = c._nOn !== false;
   delete c._msgs;
   delete c._nOn;
@@ -38,6 +39,8 @@ function receive(snap) {
   const d = snap.data();
   let c;
   try { c = JSON.parse(d.json); } catch { return false; }
+  // Une fiche ne peut pas se faire passer pour une autre : son contenu porte le même numéro que son document.
+  if (!c || String(c.id) !== snap.id) return false;
   const uid = d.uid || '', local = CL.find((x) => x.id === c.id);
   // Notre propre écriture, pas encore confirmée : l'écran est déjà à jour.
   if (snap.metadata.hasPendingWrites && known[c.id] !== undefined) return false;
@@ -82,6 +85,9 @@ document.addEventListener('focusout', () => {
     render();
   }, 300);
 });
+
+// Mise en arrière-plan : envoyer tout de suite ce qui reste, la boucle s'arrête tant que l'app est cachée.
+document.addEventListener('visibilitychange', () => { if (document.hidden) sync(); });
 
 export function showWho() {
   const w = el('who');
@@ -139,6 +145,9 @@ export function startData({ onReady, onWait, onError }) {
         const i = CL.findIndex((c) => String(c.id) === ch.doc.id);
         delete known[ch.doc.id];
         delete confirmed[ch.doc.id];
+        delete author[ch.doc.id];
+        delete past[ch.doc.id];
+        delete retryAt[ch.doc.id];
         if (i >= 0) { CL.splice(i, 1); if (S.detail != null && !CL.some((c) => c.id === S.detail)) S.detail = null; changed = true; }
       } else if (receive(ch.doc)) changed = true;
     });
@@ -151,7 +160,7 @@ export function startData({ onReady, onWait, onError }) {
       onReady();
     } else if (changed) refresh();
   }, (e) => { console.error(e); ctx.ready = false; onError(e); });
-  timer = setInterval(sync, 1200);
+  timer = setInterval(() => { if (!document.hidden) sync(); }, 1200);
 }
 
 export function stopData() {
