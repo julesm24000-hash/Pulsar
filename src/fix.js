@@ -68,6 +68,7 @@ export function fixClient(c, months = 7) {
   const ses = dict(c, 'ses');
   keys(ses, DATE);
   for (const d of Object.keys(ses)) list(ses, d).forEach(session);
+  if ('old' in c) { const o = dict(c, 'old'); keys(o, DATE); for (const d of Object.keys(o)) list(o, d).forEach(session); }
 
   const nut = dict(c, 'nut');
   if ('t' in nut) for (const k of Object.keys(dict(nut, 't'))) num(nut.t, k, 0);
