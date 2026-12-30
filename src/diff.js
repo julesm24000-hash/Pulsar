@@ -59,7 +59,7 @@ export function merge3(base, local, remote, key) {
   if (plain(local) && plain(remote) && plain(base)) {
     const out = {};
     for (const k of new Set([...Object.keys(remote), ...Object.keys(local)])) {
-      const v = merge3(base[k], local[k], remote[k], key === 'ses' ? '_day' : k);
+      const v = merge3(base[k], local[k], remote[k], key === 'ses' || key === 'old' ? '_day' : k);
       if (v !== undefined) out[k] = v;
     }
     return out;

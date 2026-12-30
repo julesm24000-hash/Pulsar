@@ -90,3 +90,14 @@ test('rappel : jamais pour une séance facultative ou masquée, un seul message 
   assert.match(r.body, /Haut.*aujourd'hui.*Footing.*— Jules$/);
   assert.match(rappel({ '2027-01-10': [{ t: 'Footing', lib: true, done: false }] }, '2027-01-05', { mg: { sem: ['Allez {prénom}, place {séance}.'] } }).body, /^Allez Alex, place « Footing »\. — Jules$/);
 });
+
+test('archives : une séance validée hors ligne pendant l\'archivage n\'est pas perdue', async () => {
+  const { merge3: m3 } = await import('../src/diff.js');
+  const s = { id: 'a', t: 'Bas', done: false };
+  const base = { ses: { '2026-12-20': [s] } };
+  const remote = { ses: {}, old: { '2026-12-20': [s] } };
+  const local = { ses: { '2026-12-20': [{ ...s, done: true, rpe: 6 }] } };
+  const out = m3(base, local, remote);
+  assert.equal(out.ses['2026-12-20'][0].done, true);
+  assert.equal(out.old['2026-12-20'].length, 1);
+});
