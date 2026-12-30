@@ -331,40 +331,18 @@ pre.rep{white-space:pre-wrap;overflow-wrap:anywhere;font:500 12.5px/1.45 ui-mono
 html.big #screen,html.big .sheet,html.big .page .screen{zoom:1.15}
 html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 
-/* ===== 2.1 : une action principale par écran, titres lisibles, décor allégé ===== */
-.phone{background:radial-gradient(460px 320px at 90% -6%,rgba(155,109,255,.3),transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg))}
-.card,.chip,.ibtn{backdrop-filter:none;-webkit-backdrop-filter:none}
-.card{background:rgba(255,255,255,.055)}
-.card.main{background:linear-gradient(150deg,rgba(76,141,255,.26),rgba(155,109,255,.2));border-left:3px solid #6cbcff}
-.card h3,.h3{font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink)}
-.card h3 .mut,.card h3 .note{font-family:var(--txt);font-style:normal;font-weight:500;font-size:14px}
+/* ===== 2.1 : lisibilité et nouveaux blocs ===== */
+.card.main{background:linear-gradient(150deg,rgba(76,141,255,.24),rgba(155,109,255,.2));border-left:3px solid #6cbcff}
+.card h3,.h3{font-size:13px;letter-spacing:.09em}
+.card h3 .mut,.card h3 .note{font-family:var(--txt);font-style:normal;font-weight:500;font-size:14px;letter-spacing:0;text-transform:none}
 h4{font:600 14px/1.3 var(--txt);margin-bottom:6px}
-.sheet h2{font-family:var(--lab);font-style:italic;font-weight:900;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
-.btn{font-size:15px;letter-spacing:0;text-transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.btn::after,.btn:not(:has(svg))::before{display:none}
-.btn:not(:has(svg)){padding:7px 20px}
-.btn svg{box-shadow:none}
-.btn:not(.ghost):not(.sm){background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 62%,#0d0e2c),color-mix(in srgb,var(--bc) 38%,#0d0e2c));border-color:color-mix(in srgb,var(--bc) 70%,#fff 10%)}
-.btn.green,.btn.rose{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;border-color:rgba(190,200,255,.24);backdrop-filter:none;-webkit-backdrop-filter:none}
-.btn.ghost svg{background:none;padding:6px}.btn.sm.ghost svg{padding:2px;color:var(--ink)}
-.impbtn{border:1px solid rgba(190,200,255,.24);background:rgba(255,255,255,.06);box-shadow:none;font-size:14px;letter-spacing:0;border-radius:14px;padding:0 13px}
-.btn:disabled{opacity:.55}
-.btn.sm{font-size:14px}.btn.sm:not(:has(svg)){padding:8px 14px}.btn.sm svg{margin-left:-4px}
-.pill{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;font-size:13px;font-family:var(--txt)}
-.chip{font-size:14px;letter-spacing:0;text-transform:none}.chip small{font:500 12px var(--txt);opacity:.85}
-.chip.on{box-shadow:none}
-.stat span,label.f{font-family:var(--txt);font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+.sheet h2{word-spacing:.3em;overflow-wrap:anywhere}
+.sheet h2.lg{font-family:var(--lab);font-style:italic;font-weight:900;font-size:24px;line-height:1.15;word-spacing:0}
+.btn{font-size:13px;letter-spacing:.07em}.btn.sm{font-size:12.5px;letter-spacing:.05em}
+.acts svg{color:#b69aff}.lnk{color:#a9c4ff}
 .item small,.note,.legend,.cal .hd{font-size:13px}.hl{font-size:14px}
-.rc .mo,.zone,#push b,#toast button,.demo,#onb .oh button,#onb .imc .cat,#tour .tk{letter-spacing:0;text-transform:none}
-.rc .mo,#push b,#toast button,#onb .oh button{font-size:14px}.zone{font-size:14px}
-.rc{background:rgba(120,120,255,.13)}
-.bar i{background:var(--violet)}.bar.g i{background:var(--green)}
-.tabs button{text-transform:none;font-size:12px}
-.tabs button svg{background:none}.tabs button.on svg{background:rgba(154,123,255,.4)}
 .sw{width:52px;height:32px;border-radius:16px}.sw::after{width:26px;height:26px}.sw.on::after{left:23px}
 .av.sm{width:38px;height:38px;font-size:13px;border-radius:12px}
-.badge,.tabs .tbd{box-shadow:0 0 0 2px #07060e!important}
 .sheet:focus-visible,.page:focus-visible{outline:none}
 .sheet .grab{flex:none}
 details.card>summary{list-style:none;cursor:pointer;gap:10px;justify-content:space-between}details.card>summary::-webkit-details-marker{display:none}
@@ -382,11 +360,11 @@ details.card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 
 .sld .h3{margin:0}.sld b{font:600 20px var(--txt)}.sld b small{font-size:14px;font-weight:500;color:var(--mute)}
 .sld input{display:block;-webkit-appearance:none;appearance:none;height:44px;background:none;touch-action:pan-y;cursor:pointer}
-.sld input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--violet) var(--p),rgba(255,255,255,.14) var(--p))}
-.sld input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--violet) var(--p),rgba(255,255,255,.14) var(--p))}
-.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--violet);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sld input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--violet)) 0/var(--p) 100% no-repeat,rgba(255,255,255,.14)}
+.sld input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--violet)) 0/var(--p) 100% no-repeat,rgba(255,255,255,.14)}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--violet);box-shadow:0 0 16px rgba(155,109,255,.8)}
 .sld input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--violet)}
-.sld.un input::-webkit-slider-thumb{background:#4a4d80;border-color:#8086b8}.sld.un input::-moz-range-thumb{background:#4a4d80;border-color:#8086b8}
+.sld.un input::-webkit-slider-thumb{background:#4a4d80;border-color:#8086b8;box-shadow:none}.sld.un input::-moz-range-thumb{background:#4a4d80;border-color:#8086b8}
 .sld .note{margin-top:-6px}
 .opts.g2{display:grid;grid-template-columns:1fr 1fr}
 .opts.wr{flex-wrap:wrap}.opts.wr button{flex:1 1 auto;padding:0 8px;font-weight:600;font-size:13.5px}
@@ -399,8 +377,6 @@ details.card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 #phone:has(#rest) .sheet{padding-bottom:96px}
 .screen.inr{animation:inr .2s ease-out}.screen.inl{animation:inl .2s ease-out}
 @keyframes inr{from{transform:translateX(56px);opacity:.2}}@keyframes inl{from{transform:translateX(-56px);opacity:.2}}
-#splash{background:#0a0b1f}#splash svg{filter:none}
-#onb{background:linear-gradient(180deg,var(--bg2),#07060e)}#onb .ob>svg.lg{filter:none}
 #onb .q{font-size:24px}#onb .ob .chip{font-size:15px}
 #onb .ob .btn{width:100%;max-width:320px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -608,7 +584,7 @@ function nutri(c,ro0){
   <div class="card"><h3>Repas ${ro?'':`<button class="btn sm" data-act="mealform">${ico('plus')}Ajouter</button>`}</h3>
    ${log.length?`<div class="list" style="gap:8px">${log.map((e,i)=>`<div class="row between" style="gap:10px"><div class="grow"><div class="note">${esc(e.cat)}</div><div class="txt">${esc(e.name)}</div></div><div style="text-align:right;font-family:var(--txt);font-size:13px"><b>${e.kcal}</b> kcal<br><span class="mut">P ${e.p} · G ${e.g} · L ${e.l}</span></div>${ro?'':`<button class="ibtn" data-act="mealdel" data-i="${i}" aria-label="Retirer ${esc(e.name)}">${ico('x')}</button>`}</div>`).join('')}</div>`:`<div class="kick">Rien de saisi${past?' ce jour-là':''}.</div>`}</div>
   <div class="card"><h3>Eau</h3><div class="row" style="gap:18px">${bottle(w)}<div class="grow"><div class="big">${fr(w.drunk/1000,2)}</div><div class="kick">litres sur ${fr(w.goal/1000,2)}</div>
-   ${ro?'':`<div class="water-btns" style="margin-top:12px"><div class="row" style="gap:8px"><button class="btn sm ghost" data-act="water" data-v="250">+ 250 ml</button><button class="btn sm ghost" data-act="water" data-v="500">+ 500 ml</button></div>${w.drunk>0?'<button class="lnk" data-act="waterundo">Annuler le dernier ajout</button>':''}</div>`}</div></div></div>
+   ${ro?'':`<div class="water-btns" style="margin-top:12px"><div class="row" style="gap:8px"><button class="btn sm" data-act="water" data-v="250">+ 250 ml</button><button class="btn sm ghost" data-act="water" data-v="500">+ 500 ml</button></div>${w.drunk>0?'<button class="lnk" data-act="waterundo">Annuler le dernier ajout</button>':''}</div>`}</div></div></div>
   ${ro?'':`<div class="card"><h3>Idées de repas</h3><div class="chips" style="margin-bottom:10px">${['Tous',...CATS].map(k=>`<button class="chip ${S.mealCat===k?'on':''}" data-act="mcat" data-v="${k}">${k}</button>`).join('')}</div>
    <div class="list" style="gap:8px">${BANK.map((b,i)=>({b,i})).filter(o=>S.mealCat==='Tous'||o.b.cat===S.mealCat).slice(0,S.mealCat==='Tous'&&!S.mealAll?4:99).map(({b,i})=>`<div class="row" style="gap:10px"><div class="grow"><div class="txt">${b.name}</div><div class="note">${b.kcal} kcal · P ${b.p} · G ${b.g} · L ${b.l}</div></div><button class="ibtn" style="flex:none" data-act="addbank" data-v="${i}" aria-label="Ajouter ${esc(b.name)}">${ico('plus')}</button></div>`).join('')}</div>${S.mealCat==='Tous'&&!S.mealAll?'<button class="lnk" data-act="mealall">Voir les '+BANK.length+'</button>':''}</div>`}
   <div class="card"><h3>Jours précédents</h3><div class="chips">${days.map(d=>{const k=totL((c.nut.hist[d]||{log:[]}).log).kcal;return `<button class="chip ${d===sel?'on':''}" data-act="ndsel" data-v="${d}">${dlab(d)}<small>${k?k+' kcal':'vide'}</small></button>`}).join('')}</div></div>`;
@@ -894,7 +870,7 @@ function sesSheet(){
   ${s.det?`<div class="card"><h3>Consignes</h3><div class="txt" style="white-space:pre-line">${esc(s.det)}</div></div>`:''}
   ${exBlock(s,c,run)}
   ${run?`<button class="btn green" data-act="validate" ${arg}>${ico('check')}Valider ma séance</button>`:''}
-  ${mine?'':`${!s.done&&d<=TODAY&&!s.hid?`<button class="btn" data-act="remind" ${arg} ${sentTo(c,'r',d,s)?'disabled':''}>${ico('bell')}${sentTo(c,'r',d,s)?'Rappel envoyé':'Envoyer un rappel'}</button>`:''}${s.done?`<button class="btn green" data-act="bravo" ${arg} ${sentTo(c,'b',d,s)?'disabled':''}>${ico('check')}${sentTo(c,'b',d,s)?'Bravo envoyé':'Envoyer un bravo'}</button>`:''}
+  ${mine?'':`${!s.done&&d<=TODAY&&!s.hid?`<button class="btn rose" data-act="remind" ${arg} ${sentTo(c,'r',d,s)?'disabled':''}>${ico('bell')}${sentTo(c,'r',d,s)?'Rappel envoyé':'Envoyer un rappel'}</button>`:''}${s.done?`<button class="btn green" data-act="bravo" ${arg} ${sentTo(c,'b',d,s)?'disabled':''}>${ico('check')}${sentTo(c,'b',d,s)?'Bravo envoyé':'Envoyer un bravo'}</button>`:''}
   ${s.done?'':`<div class="card row between"><div class="txt">Visible par ${esc(c.pre)}</div>${sw(!s.hid,'sesvis',arg+' aria-label="Séance visible par l\'athlète"')}</div>`}
   <div class="acts">${s.done?'':`<button data-act="sesedit" ${arg}>${ico('cog')}Modifier</button>`}<button data-act="sesdup" ${arg}>${ico('copy')}Dupliquer</button><button data-act="tplsave" ${arg}>${ico('mark')}Modèle</button>${s.done?'':`<button data-act="sesdel" class="del" ${arg}>${ico('trash')}Supprimer</button>`}</div>`}`);
 }
@@ -1069,10 +1045,10 @@ function suiviRows(){const today=[],miss=[],ok=[];
 function toRemind(){const R=suiviRows(),out=[];R.today.concat(R.miss).forEach(o=>{if(S.nOn[o.c.id]&&o.c.uid&&!out.some(x=>x.c===o.c))out.push(o)});return out.filter(o=>!sentTo(o.c,'r',o.d,o.s))}
 function vSuivi(){
   const R=suiviRows(),n=toRemind().length,line=(o,k)=>{const sent=sentTo(o.c,k,o.d,o.s),day=o.d===TODAY?'':o.d===YEST?'hier':longDate(o.d);
-   return `<div class="row" style="gap:10px"><div class="av sm">${ini(o.c)}</div><button class="grow" style="text-align:left;min-height:44px" data-act="ses" ${sesArg(o.c,o.d,o.i)}><b style="font-size:15px">${esc(o.c.pre)} ${esc(o.c.nom)}</b><div class="note">${esc([o.s.t,day,o.s.done?sesInf(o.s):''].filter(Boolean).join(' · '))}</div></button>${S.nOn[o.c.id]?`<button class="btn sm ${sent?'ghost':k==='b'?'green':''}" data-act="${k==='b'?'bravo':'remind'}" ${sesArg(o.c,o.d,o.i)} ${sent?'disabled':''}>${sent?'Envoyé':k==='b'?'Bravo':'Rappel'}</button>`:'<span class="note" style="flex:none;max-width:76px;text-align:right">Notifs coupées</span>'}</div>`},
-   blk=(t,l,k,empty)=>l.length||empty?`<div class="card"><h3>${t}${l.length?` <span class="mut">${l.length}</span>`:''}</h3>${l.length?`<div class="list">${l.map(o=>line(o,k)).join('')}</div>`:`<div class="kick">${empty}</div>`}</div>`:'';
+   return `<div class="row" style="gap:10px"><div class="av sm">${ini(o.c)}</div><button class="grow" style="text-align:left;min-height:44px" data-act="ses" ${sesArg(o.c,o.d,o.i)}><b style="font-size:15px">${esc(o.c.pre)} ${esc(o.c.nom)}</b><div class="note">${esc([o.s.t,day,o.s.done?sesInf(o.s):''].filter(Boolean).join(' · '))}</div></button>${S.nOn[o.c.id]?`<button class="btn sm ${sent?'ghost':k==='b'?'green':'rose'}" data-act="${k==='b'?'bravo':'remind'}" ${sesArg(o.c,o.d,o.i)} ${sent?'disabled':''}>${sent?'Envoyé':k==='b'?'Bravo':'Rappel'}</button>`:'<span class="note" style="flex:none;max-width:76px;text-align:right">Notifs coupées</span>'}</div>`},
+   blk=(t,l,k,empty)=>l.length||empty?`<div class="card"><h3>${t}${l.length?` <span class="pill ${k==='b'?'ok':t[0]==='N'?'no':'pl'}">${l.length}</span>`:''}</h3>${l.length?`<div class="list">${l.map(o=>line(o,k)).join('')}</div>`:`<div class="kick">${empty}</div>`}</div>`:'';
   return `${alertsCard()}${blk('Prévu aujourd\'hui',R.today,'r')}${blk('Non faites depuis 3 jours',R.miss,'r',R.today.length?'':'Aucune séance en attente.')}
-  ${n>1?`<button class="btn" style="width:100%" data-act="remindall">${ico('bell')}Relancer ${n} athlètes</button>`:''}
+  ${n>1?`<button class="btn rose" style="width:100%" data-act="remindall">${ico('bell')}Relancer ${n} athlètes</button>`:''}
   ${blk('Faites hier et aujourd\'hui',R.ok,'b','Aucune séance validée.')}`;
 }
 function vAgenda(){
@@ -1102,7 +1078,7 @@ function vReglages(){
 function vHome(){
   const c=getC(ME),all=allSes(c),nx=all.find(o=>o.d>=TODAY&&!o.s.done),dn=all.filter(o=>o.d===TODAY&&o.s.done),td=nx&&nx.d===TODAY,ms=msi(c,NM-1),D=o=>sesArg(c,o.d,o.i);
   const main=nx?`<div class="card main"><h3>${td?'Aujourd\'hui':'Prochaine séance'}</h3><b style="font-size:22px;font-weight:600">${esc(nx.s.t)}</b><div class="kick" style="margin:2px 0 12px">${td?'':longDate(nx.d)+' · '}${durOf(nx.s)} min${nx.s.ex?' · '+nx.s.ex.length+' exercice'+(nx.s.ex.length>1?'s':''):''}</div>
-   <div class="list"><button class="btn ${td?'':'ghost'}" style="width:100%" data-act="ses" ${D(nx)}>${ico('chev')}Ouvrir la séance</button>${td?`<button class="btn ghost" style="width:100%" data-act="validate" ${D(nx)}>${ico('check')}C'est fait, je valide</button>`:''}</div></div>`
+   <div class="list"><button class="btn ${td?'':'ghost'}" style="width:100%" data-act="ses" ${D(nx)}>${ico('chev')}Ouvrir la séance</button>${td?`<button class="btn green" style="width:100%" data-act="validate" ${D(nx)}>${ico('check')}C'est fait, je valide</button>`:''}</div></div>`
    :`<div class="card"><h3>${dn.length?'Séance du jour faite':'Aucune séance prévue'}</h3><div class="txt">Ton coach n'a pas encore prévu la suite.</div><button class="btn ghost" style="width:100%;margin-top:12px" data-act="goc" data-tab="msg">${ico('msg')}Écrire à mon coach</button></div>`;
   return `<div><div class="kick">${cap(longDate(TODAY))}</div><h1 class="name">${esc(c.pre)}</h1></div>
   ${c.prov?`<div class="card" style="border-color:var(--violet)"><h3>Complète ta fiche</h3><div class="txt">Ton coach a préparé ta fiche. Il manque ton poids, ta taille et ta date de naissance pour calculer tes besoins.</div><button class="btn" style="width:100%;margin-top:12px" data-act="compl">${ico('user')}Compléter ma fiche</button></div>`:''}${main}${hebdoCard(c)}
@@ -1226,7 +1202,8 @@ function miniLine(a,labels,col,target,tlab,alt){
  const p=a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
  const tk=[hi-.6,(hi+lo)/2,lo+.6].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${fr(v)}</text>`).join('');
  const tg=target!=null?`<line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="#f5b84a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${L+4}" y="${y(target)-5}" style="fill:#f5b84a">${tlab||'cible'} ${fk(target)}</text>`:'';
- return `<svg class="svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt||'Courbe'} : de ${fr(a[0])} à ${fr(a[n-1])}">${tk}${tg}<polyline points="${p}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(n-1)}" cy="${y(a[n-1])}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>${labels.map((l,i)=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`).join('')}</svg>`}
+ const gi='ml'+(gid++);
+ return `<svg class="svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt||'Courbe'} : de ${fr(a[0])} à ${fr(a[n-1])}"><defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".4"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${tk}<polygon points="${p} ${x(n-1)},${H-B} ${x(0)},${H-B}" fill="url(#${gi})"/>${tg}<polyline points="${p}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(n-1)}" cy="${y(a[n-1])}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>${labels.map((l,i)=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`).join('')}</svg>`}
 function histH(c,k,arr,unit){
  const rows=((c.hist||{})[k]||[]).slice(-6).reverse().map(o=>({l:dlab(o.d),v:o.v}));if(!rows.length)return '';
  return `<div class="card"><h3>Dernières mesures</h3>${rows.map(r=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="txt">${r.l}</span><b>${fr(r.v)} ${unit}</b></div>`).join('')}</div>`}
@@ -1398,7 +1375,7 @@ document.addEventListener('keydown',e=>{if($('auth')||$('tour')||$('onb').classL
  const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||!box.contains(a))){e.preventDefault();f[0].focus()}});
 
 /* ---------- petits blocs communs ---------- */
-const shead=(t,k)=>`<div class="row between"><div>${k?`<div class="kick">${k}</div>`:''}<h2${k?' style="margin-top:4px"':''}>${t}</h2></div><button class="ibtn" data-act="close" aria-label="Fermer">${ico('x')}</button></div>`;
+const shead=(t,k)=>`<div class="row between"><div>${k?`<div class="kick">${k}</div>`:''}<h2${t.length>18?' class="lg"':''}${k?' style="margin-top:4px"':''}>${t}</h2></div><button class="ibtn" data-act="close" aria-label="Fermer">${ico('x')}</button></div>`;
 const wide=(cls,act,ic,t,x)=>`<button class="btn ${cls}" style="width:100%" data-act="${act}" ${x||''}>${ico(ic)}${t}</button>`;
 function confSheet(){const q=S.sheet;return sheet(`${shead(q.t)}<div class="txt">${q.x}</div>${wide(q.cls||'rose',q.act,q.ic||'check',q.ok,q.c?`data-c="${q.c}"`:'')}${wide('ghost','close','x','Annuler')}`)}
 async function copyT(t,msg){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
@@ -1561,7 +1538,7 @@ function alertsOf(c){const a=[],h=hebdoNow(c),L=loadOf(c),lv=p=>p>=PAIN_ALERT?2:
  if(miss>=2&&(!last||last<wk))a.push([1,'Aucune séance validée depuis '+(last?Math.round((new Date(TODAY)-new Date(last))/864e5)+' jours':'le début')]);
  return a.sort((x,y)=>y[0]-x[0])}
 function alertsCard(){const l=actives().map(c=>[c,alertsOf(c)]).filter(x=>x[1].length).sort((x,y)=>y[1][0][0]-x[1][0][0]);
- return l.length?`<div class="card"><h3>À surveiller <span class="mut">${l.length}</span></h3><div class="list">${l.map(([c,a])=>`<button class="item ${a[0][0]>1?'al':''}" data-act="open" data-c="${c.id}"><div class="grow"><b>${esc(c.pre)} ${esc(c.nom)}</b>${a.map(x=>`<small>${esc(x[1])}</small>`).join('')}</div>${ico('chev',18)}</button>`).join('')}</div></div>`:''}
+ return l.length?`<div class="card" style="border-color:var(--rose)"><h3>À surveiller <span class="pill no">${l.length}</span></h3><div class="list">${l.map(([c,a])=>`<button class="item ${a[0][0]>1?'al':''}" data-act="open" data-c="${c.id}"><div class="grow"><b>${esc(c.pre)} ${esc(c.nom)}</b>${a.map(x=>`<small>${esc(x[1])}</small>`).join('')}</div>${ico('chev',18)}</button>`).join('')}</div></div>`:''}
 
 /* ---------- modèles de séances ---------- */
 function tplSheet(){const l=templates();return sheet(`<div class="row between"><h2>Modèles</h2><button class="ibtn" data-act="bkback" aria-label="Fermer">${ico('x')}</button></div>
