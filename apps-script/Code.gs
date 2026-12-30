@@ -116,6 +116,17 @@ function rappels() {
   } while (page);
 }
 
+/** Phrase du rappel : celle écrite pour l'athlète, sinon celle du coach, sinon celle d'origine. */
+function phraseRappel(c, noms, plusieurs) {
+  const lire = (m) => (m && Array.isArray(m.rem) ? m.rem : []).filter((t) => typeof t === 'string' && t.trim());
+  const base = ['{prénom}, ' + noms + (plusieurs ? ' sont prévues' : ' est prévue') + " aujourd'hui. Dix minutes suffisent pour commencer."];
+  const choix = [lire(c.mp), lire(c.mg), base].filter((l) => l.length)[0];
+  const t = choix[Math.floor(Math.random() * choix.length)]
+    .replace(/\{\s*pr[ée]nom\s*\}/gi, () => c.pre || '').replace(/\{\s*s[ée]ance\s*\}/gi, () => noms)
+    .replace(/\{[^}]*\}/g, '').replace(/^[\s,]+/, '').replace(/ {2,}/g, ' ').trim();
+  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 460) + ' — Jules';
+}
+
 function rappelPour(data, day) {
   if (!data.uid) return null;
   let c;
@@ -123,11 +134,10 @@ function rappelPour(data, day) {
   if (c._nOn === false || c.arch) return null;
   const todo = ((c.ses && c.ses[day]) || []).filter((s) => s && !s.done && !s.hid);
   if (!todo.length) return null;
-  const noms = todo.map((s) => s.t || 'ta séance').join(' et ');
-  const verbe = todo.length > 1 ? 'sont prévues' : 'est prévue';
+  const noms = todo.map((s) => '« ' + (s.t || 'ta séance') + ' »').join(' et ');
   return {
     kind: 'rappel', cid: c.id === undefined ? null : c.id, title: 'Rappel de ton coach',
-    body: 'Petit rappel' + (c.pre ? ' ' + c.pre : '') + ' : ' + noms + ' ' + verbe + " aujourd'hui. Dix minutes suffisent pour commencer. — Jules",
+    body: phraseRappel(c, noms, todo.length > 1),
     ts: Date.now(), by: 'system', p: 0,
   };
 }

@@ -63,3 +63,7 @@ Si tu avais installé une ancienne version : remplace le contenu de `Code.gs`, e
 ## Limites gratuites
 
 Google limite les scripts gratuits (environ 90 minutes d'exécution automatique et 20 000 appels réseau par jour). Pour un petit groupe, l'usage prévu reste en dessous.
+
+## Phrases personnalisées du rappel de 18 h (version 2.2)
+
+Le rappel de 18 h reprend les phrases écrites dans **Réglages > Messages automatiques**, à condition que le script soit à jour : dans script.google.com, remplace le contenu de `Code.gs` par celui de `apps-script/Code.gs`, puis enregistre. Il n'y a rien d'autre à relancer.
