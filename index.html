@@ -502,6 +502,7 @@ input,textarea,select{border:0;border-radius:14px;background:#ffffff17;box-shado
 @media(max-width:350px){#tabs button{font-size:11.5px}.dial{height:196px}.hero h1.m{font-size:44px!important}}
 .card>input[type=range],.card input[data-sc]{-webkit-appearance:none;appearance:none;height:44px;background:none;box-shadow:none}.card input[data-sc]::-webkit-slider-runnable-track{height:22px;background:repeating-linear-gradient(90deg,#8d7fc0 0 2px,transparent 2px 7px)}.card input[data-sc]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:42px;margin-top:-10px;background:#fff;border:5px solid #7440f5;border-radius:8px;box-shadow:0 0 16px #a47bff}.card input[data-sc]::-moz-range-track{height:22px;background:repeating-linear-gradient(90deg,#8d7fc0 0 2px,transparent 2px 7px)}.card input[data-sc]::-moz-range-thumb{width:6px;height:32px;background:#fff;border:5px solid #7440f5;border-radius:8px}
 .sets{gap:8px}.setl{display:grid;grid-template-columns:62px 1fr 1fr 46px;gap:8px}.sets.nk .setl{grid-template-columns:62px 1fr 46px}.setl span{width:auto;color:var(--ink);font-weight:600;font-size:15px}.setl .ibtn{width:46px}.setl.hd{margin:6px 0 -4px}.setl.hd i{text-align:center;font-size:13.5px;color:var(--mute)}.setl input{width:100%;font-weight:650}
+.evc{position:relative}.evc>div{position:absolute;top:0;bottom:0;display:grid}.evt{flex:none;font:650 14px var(--txt);padding:4px 10px;border-radius:9px;background:#ffffff1c;color:var(--ink)}.evt.up{background:#5fe0b42e;color:#8af0cc}.evt.dn{background:#ff9fb42b;color:#ffc0cd}.zone{font:650 15px var(--txt)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -689,7 +690,40 @@ function formeCard(c,coach){const n=Object.keys(c.hebdo||{}).length,now=(c.hebdo
  const{W,k,h}=pkSel(c),v=h?hooper(h):0,z=h?hoopZone(v):['Non remplie','#fff'];
  return `<div class="card forme"><h3>${coach?'Forme, semaine':'Ta forme, semaine'} du ${dShort(W[k])}</h3>${peaks(c)}<div class="row between"><span class="fz" style="color:${z[1]}">${z[0]}</span>${h?`<span><span class="big">${v}</span> / 28</span>`:''}</div>
  ${h&&(h.pain||coach)?`<div class="txt" style="margin-top:10px">Douleur : <b>${h.pain||0} / 10${h.pain>=PAIN_WATCH?', à surveiller':''}</b></div>`:''}${h&&h.txt?`<div class="txt" style="margin-top:4px">${esc(h.txt)}</div>`:''}
- ${coach?'<div class="note" style="margin-top:8px">Total de 4 (frais) à 28 (épuisé). Pour le sommeil, 7 est la meilleure note. Touche une semaine pour lire ses notes.</div>':`<button class="btn ${now?'d':'w'}" style="width:100%;margin-top:12px" data-act="heb">${ico(now?'cog':'pulse')}${now?'Modifier mes réponses':'Répondre pour cette semaine'}</button>`}</div>`}
+ ${coach?'<div class="note" style="margin-top:8px">Total de 4 (frais) à 28 (épuisé). Pour le sommeil, 7 est la meilleure note. Touche une semaine pour lire ses notes.</div>':`<button class="btn ${now?'d':'w'}" style="width:100%;margin-top:12px" data-act="heb">${ico(now?'cog':'check')}${now?'Modifier mes réponses':'Répondre pour cette semaine'}</button>`}<button class="btn d" style="width:100%;margin-top:10px" data-act="evo" data-c="${c.id}">${ico('pulse')}Voir ${coach?'son':'mon'} évolution en détail</button></div>`}
+/* page « évolution » : chaque note comparée à la moyenne des 4 semaines remplies qui précèdent */
+const evoWk=n=>{const m=dayAdd(TODAY,-((new Date(TODAY+'T12:00:00Z').getUTCDay()+6)%7));return Array.from({length:n},(_,i)=>dayAdd(m,(i-n+1)*7))};
+function evoCmp(V,k,up){const v=V[k];if(v==null)return null;const ix=[];for(let i=k-1;i>=0&&ix.length<4;i--)if(V[i]!=null)ix.push(i);const p=ix.map(i=>V[i]);if(p.length<2)return{v};const m=p.reduce((a,b)=>a+b,0)/p.length,d=v-m,lim=V.big?2:.75;return{v,m,i0:ix[ix.length-1],s:Math.abs(d)<lim?0:(d>0)===!!up?1:-1}}
+const evoTag=(q,past)=>!q||q.m==null?'<span class="evt">Pas assez de recul</span>':`<span class="evt ${q.s>0?'up':q.s<0?'dn':''}">${q.s>0?'Mieux':q.s<0?'Moins bien':'Stable'}</span>`;
+function evoChart(W,V,k,lo,hi,o){const n=W.length,L=26,R=8,T=16,H=o.h||124,B=22,cw=(330-L-R)/n,X=i=>L+cw*(i+.5),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));let g='',seg=[],P=[];
+ (o.bands||[]).forEach(b=>{g+=`<rect x="${L}" width="${330-L-R}" y="${Y(b[1])}" height="${Y(b[0])-Y(b[1])}" fill="${b[2]}" opacity=".16"/>`});
+ o.ticks.forEach(t=>{g+=`<path d="M${L} ${Y(t)}H${330-R}" stroke="#ffffff1f"/><text x="${L-7}" y="${Y(t)+4}" text-anchor="end">${t}</text>`});
+ V.forEach((v,i)=>{if(v==null){if(seg.length)P.push(seg);seg=[]}else seg.push([X(i),Y(v)])});if(seg.length)P.push(seg);
+ const id='ev'+(gid++),pt=l=>l.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+ g+=`<rect x="${X(k)-Math.max(cw/2,7)}" y="2" width="${Math.max(cw,14)}" height="${H-B}" rx="7" fill="#8d62ff" opacity=".34"/>`;
+ P.forEach(l=>{if(l.length>1)g+=`<path d="M${pt(l)}V${H-B}H${l[0][0]}Z" fill="url(#${id})"/><path d="M${pt(l)}" fill="none" stroke="#cbb8ff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;if(n<=26)l.forEach(p=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#cbb8ff"/>`})});
+ if(o.m!=null)g+=`<path d="M${Math.max(L,X(o.i0))} ${Y(o.m)}H${X(k)}" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 4"/>`;
+ if(V[k]!=null){const e=k>n-3;g+=`<circle cx="${X(k)}" cy="${Y(V[k])}" r="5.500" fill="#fff" stroke="#6d3bee" stroke-width="2.500"/><text x="${X(k)+(e?-10:10)}" y="${Math.max(13,Y(V[k])-6)}" text-anchor="${e?'end':'start'}" style="fill:#fff;font-weight:700;font-size:15px;stroke:#1d1738;stroke-width:4px;paint-order:stroke">${V[k]}</text>`}
+ const st=n>30?4:1;let lm='',lx=-99;W.forEach((d,i)=>{const m=MC[+d.slice(5,7)-1];if(m!==lm){lm=m;if(X(i)-lx>=30&&X(i)<312){g+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle">${m}</text>`;lx=X(i)}}});
+ return `<div class="evc"><svg class="svg" viewBox="0 0 330 ${H}" role="img" aria-label="${o.lab}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8d62ff" stop-opacity=".6"/><stop offset="1" stop-color="#8d62ff" stop-opacity="0"/></linearGradient></defs>${g}</svg><div style="left:${L/3.3}%;right:${R/3.3}%;grid-template-columns:repeat(${n},1fr)" aria-hidden="true">${W.map(d=>`<button tabindex="-1" data-act="evk" data-v="${d}"></button>`).join('')}</div></div>`}
+function evoSheet(){const c=getC(+S.sheet.c),co=S.role==='coach',keys=Object.keys(c.hebdo||{}).sort();if(!keys.length)return '';
+ let age=8;for(let i=0;i<53;i++)if((c.hebdo||{})[weekKey(dayAdd(TODAY,-7*i))])age=Math.max(age,i+1);
+ const RG=[[8,'2 mois'],[26,'6 mois'],[52,'1 an']].filter((r,i,A)=>!i||age>A[i-1][0]),N=RG.some(r=>r[0]===S.sheet.n)?S.sheet.n:8,all=evoWk(60),HH=all.map(d=>(c.hebdo||{})[weekKey(d)]),W=all.slice(-N);
+ let ka=all.indexOf(S.sheet.w);if(ka<60-N){ka=59;while(ka>60-N&&!HH[ka])ka--}const k=ka-60+N,h=HH[ka],d=all[ka];
+ const ser=f=>HH.map(x=>x?f(x):null),TV=ser(hooper);TV.big=1;const tq=evoCmp(TV,ka,false),z=h?hoopZone(tq.v):null;
+ const Q=HQ.map(q=>{const V=ser(x=>x[q[0]]);return{q,V,r:evoCmp(V,ka,q[0]==='sl')}}),nm=l=>l.map(x=>x.q[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' et $1'),up=Q.filter(x=>x.r&&x.r.s>0),dn=Q.filter(x=>x.r&&x.r.s<0);
+ const wk=[];for(let i=0;i<7;i++)dayL(c,dayAdd(d,i)).forEach(s=>{if(s.done&&!hidS(s))wk.push(s)});const rp=wk.filter(s=>s.rpe!=null),pv=ser(x=>x.pain||0),pain=pv.slice(-N).some(x=>x>0);
+ const txt=!h?`Pas de questionnaire rempli cette semaine-là.`:tq.m==null?'Encore quelques semaines à remplir pour comparer.':!up.length&&!dn.length?'Tout est stable par rapport aux semaines d\'avant.':[up.length?'Ça va mieux : '+nm(up)+'.':'',dn.length?'Moins bien : '+nm(dn)+'.':''].filter(Boolean).join(' ');
+ const cmp=(r,u)=>!r?'Non rempli':r.m==null?`${r.v}${u}`:`<b>${r.v}</b>${u}, contre ${fr(r.m,1)} en moyenne avant`;
+ return sheet(`${shead(co?'Son évolution':'Mon évolution',co?esc(c.pre+' '+c.nom):'Forme, semaine après semaine')}
+ ${RG.length>1?`<div class="chips">${RG.map(r=>`<button class="chip ${r[0]===N?'on':''}" aria-pressed="${r[0]===N}" data-act="evn" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>`:''}
+ <div class="card"><div class="row between"><button class="ibtn" data-act="evk" data-v="${k>0?all[ka-1]:''}" ${k>0?'':'disabled style="opacity:.3"'} aria-label="Semaine précédente">${ico('back')}</button><div style="text-align:center" aria-live="polite"><b style="font-size:17px">Semaine du ${dShort(d)}</b>${ka===59?'<div class="note">cette semaine</div>':''}</div><button class="ibtn" data-act="evk" data-v="${ka<59?all[ka+1]:''}" ${ka<59?'':'disabled style="opacity:.3"'} aria-label="Semaine suivante">${ico('chev')}</button></div>
+  <div class="txt" style="margin-top:12px;font-size:16px;font-weight:600">${txt}</div>
+  <div class="txt mut" style="margin-top:6px">${wk.length?pl(wk.length,'séance')+(wk.length>1?' faites':' faite')+(rp.length?', difficulté moyenne '+fr(rp.reduce((a,s)=>a+ +s.rpe,0)/rp.length,1)+' sur 10':'')+'.':'Aucune séance validée cette semaine-là.'}${h&&h.pain?' Douleur '+h.pain+' sur 10.':''}</div>${h&&h.txt?`<div class="hl" style="margin-top:10px">${esc(h.txt)}</div>`:''}</div>
+ <div class="card"><h3>Fatigue générale ${h?evoTag(tq):''}</h3><div class="txt" style="margin:-4px 0 8px">${cmp(tq,' sur 28')}${z?`<div class="zone" style="color:${z[1]};margin-top:3px">${z[0]}</div>`:''}</div>${evoChart(W,TV.slice(-N),k,4,28,{h:150,ticks:[4,13,20,28],bands:[[4,13,'#5fe0b4'],[13,HOOPER_ALERT,'#ffd27a'],[HOOPER_ALERT,28,'#ff9fb4']],m:tq&&tq.m,i0:tq&&tq.i0-60+N,lab:'Total sur 28, semaine par semaine'})}<div class="note" style="margin-top:6px">Total des quatre notes. Plus la courbe est basse, plus ${co?'l\'athlète est frais':'tu es en forme'}.</div></div>
+ ${Q.map(({q,V,r})=>`<div class="card"><h3>${q[1]} ${h?evoTag(r):''}</h3><div class="txt" style="margin:-4px 0 8px">${cmp(r,' sur 7')}</div>${evoChart(W,V.slice(-N),k,1,7,{ticks:[1,4,7],m:r&&r.m,i0:r&&r.i0-60+N,lab:q[1]+' de 1 à 7, semaine par semaine'})}<div class="note" style="margin-top:6px">1 : ${q[2]}, 7 : ${q[3]}. ${q[0]==='sl'?'Une courbe qui monte est bon signe.':'Une courbe qui descend est bon signe.'}</div></div>`).join('')}
+ ${pain?`<div class="card"><h3>Douleur</h3>${evoChart(W,pv.slice(-N),k,0,10,{ticks:[0,PAIN_WATCH,10],lab:'Douleur de 0 à 10, semaine par semaine'})}<div class="note" style="margin-top:6px">0 : aucune, 10 : maximale. À partir de ${PAIN_WATCH}, ${co?'c\'est à surveiller':'parles-en à ton coach'}.</div></div>`:''}
+ <div class="note">Les pointillés jaunes montrent la moyenne des 4 dernières semaines remplies avant celle que tu regardes. Touche une courbe pour changer de semaine.</div>`,'full')}
 const macro=(l,v,m)=>`<div><div role="img" aria-label="${l} : ${v} g sur ${m}">${ticks(40,Math.round(Math.min(1,v/(m||1))*40),5,3,'#b094ff','#4b4470')}<b>${v}</b></div>${l}<br><span class="mut">sur ${m} g</span></div>`;
 /* mois en couloirs de stade : le couloir 1 est le mois ouvert */
 function stade(c,i){const L=[i,i-1,i-2].filter(k=>k>=0).map(k=>({m:MY(k).m,s:msi(c,k)})).filter((o,j)=>!j||o.s.plan),f=o=>`M145 ${8+o}H190A${107-o} ${107-o} 0 0 1 190 ${222-o}H115A${107-o} ${107-o} 0 0 1 115 ${8+o}H145`,A=L[0].s;
@@ -1843,7 +1877,7 @@ const EMPTY='<div class="card"><h3>Aucun athlète pour l\'instant</h3><div class
 const COACH_TABS=[['clients','users','Athlètes'],['agenda','cal','Agenda'],['suivi','pulse','Suivi'],['nutri','fork','Nutrition'],['reglages','cog','Réglages']];
 const CLIENT_TABS=[['home','home','Accueil'],['agenda','cal','Agenda'],['nutri','fork','Nutrition'],['msg','msg','Messages'],['profil','user','Profil']];
 const TITLES={clients:'Athlètes',agenda:'Agenda',suivi:'Suivi',nutri:'Nutrition',reglages:'Réglages',msg:'Coach',profil:'Profil'};
-const SHEETS={arc:()=>arcSheet(),add:()=>addSheet(),rec:()=>recSheet(),ses:()=>sesSheet(),val:()=>valSheet(),meal:()=>mealSheet(),thr:()=>threadsSheet(),pf:()=>pfSheet(),help:()=>helpSheet(),inf:()=>infSheet(),bank:()=>bankSheet(),exedit:()=>exEditSheet(),imp:()=>impSheet(),
+const SHEETS={evo:()=>evoSheet(),arc:()=>arcSheet(),add:()=>addSheet(),rec:()=>recSheet(),ses:()=>sesSheet(),val:()=>valSheet(),meal:()=>mealSheet(),thr:()=>threadsSheet(),pf:()=>pfSheet(),help:()=>helpSheet(),inf:()=>infSheet(),bank:()=>bankSheet(),exedit:()=>exEditSheet(),imp:()=>impSheet(),
  conf:()=>confSheet(),report:()=>reportSheet(),reps:()=>repsSheet(),notif:()=>notifSheet(),install:()=>installSheet(),nath:()=>nathSheet(),invite:()=>inviteSheet(),compl:()=>complSheet(),heb:()=>hebSheet(),tpl:()=>tplSheet(),rp:()=>rpSheet(),nut:()=>nutSheet(),mots:()=>motSheet(),env:()=>envSheet()};
 const agSub=c=>{const m=monthStats(c,S.cal.y,S.cal.m);return `<div class="sub">${m.plan?m.done+' '+(m.done>1?'séances faites':'séance faite')+' sur '+m.plan:'Aucune séance ce mois-ci'}</div>`};
 function nutHead(c){nutRoll(c);const n=nutDay(),d=S.nd&&S.nd<n?S.nd:n,l=d===n?c.nut.log:(c.nut.hist[d]||{log:[]}).log;return hero('drop',`${h1(totL(l).kcal.toLocaleString('fr-FR'))}<div class="sub">kcal sur ${tgt(c,d).kcal.toLocaleString('fr-FR')} ${d===n?'aujourd\'hui':'le '+dShort(d)}</div>`)}
@@ -1864,7 +1898,7 @@ function render(){
   const sc=$('screen'),coach=S.role==='coach',pend=isPending(),tab=coach?S.tab:S.ctab;
   if(S.detail&&!getC(S.detail))S.detail=null;
   // la séance ou la fiche affichée a pu être supprimée depuis un autre appareil
-  if(S.sheet&&(/^(ses|val)$/.test(S.sheet.type)?!sesOf(S.sheet):/^(inf|invite|nut|rec)$/.test(S.sheet.type)&&!getC(S.sheet.c))){S.sheet=null;toast('Cette séance vient d\'être modifiée ou retirée.')}
+  if(S.sheet&&(/^(ses|val)$/.test(S.sheet.type)?!sesOf(S.sheet):/^(inf|invite|nut|rec|evo)$/.test(S.sheet.type)&&!getC(S.sheet.c))){S.sheet=null;toast('Cette séance vient d\'être modifiée ou retirée.')}
   motsSync();archRun();if(!S.sheet||S.sheet.type!=='ses')restStop();
   const det=coach&&S.detail,scr=S.role+(pend?'?':tab),key=scr+(S.sheet?S.sheet.type+(S.sheet.k||'')+(S.msgFrom||''):'')+(det?'d'+S.detail:''),same=S._lk===key,
    keep=S._scr===scr?sc.scrollTop:0,snap=!inAct&&same?formSnap():null,foc=focKey(),oldSh=document.querySelector('#layer .sheet'),oldTop=oldSh?oldSh.scrollTop:0,oldPg=document.querySelector('#layer .page .screen'),pgTop=oldPg&&S._pg===S.detail?oldPg.scrollTop:0;
@@ -2524,6 +2558,9 @@ Object.assign(A,{
   if(!(p>=30&&p<=250&&t>=120&&t<=230&&b)){toast('Vérifie le poids, la taille et la date de naissance.');return}
   if(!$('co_a').checked){toast('Coche la case sur l\'âge ou l\'accord d\'un parent.');return}
   c.nai=b;c.age=0;ageSync(c);if(!(c.age>=8&&c.age<100)){c.age=0;toast('Vérifie la date de naissance.');return}c.muE=true;c.sx=$('co_s').value;c.poids=p;c.taille=t;delete c.prov;setBody(c,+(p*.42).toFixed(1));S.sheet=null;toast('Ta fiche est complète.');render()},
+ evo(e){open({type:'evo',c:+e.c,n:8,w:S.hk&&S.hk.c===+e.c?pkW()[S.hk.k]:''})},
+ evn(e){S.sheet.n=+e.v;render()},
+ evk(e){if(e.v){S.sheet.w=e.v;render()}},
  hwk(e){S.hk={c:+e.c,k:+e.v};render()},
  heb(){const h=(getC(ME).hebdo||{})[weekKey(TODAY)];S.hb=h?{...h}:{pain:0,txt:''};open({type:'heb'})},
  hb(e){S.hb[e.k]=+e.v;document.querySelectorAll(`#layer [data-act=hb][data-k=${e.k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===e.v))},
