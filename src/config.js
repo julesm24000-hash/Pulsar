@@ -12,4 +12,4 @@ export const FIREBASE = {
    Vide = clé par défaut de Firebase, qui suffit. */
 export const VAPID_KEY = '';
 
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';

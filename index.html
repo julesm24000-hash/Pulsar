@@ -759,46 +759,77 @@ const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),pol=(a,t,l)=>[a[0]+Math.cos(t)*
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const turn=(a,b,t)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*t};
 /* coude et main d'une pose, membres à leur vraie longueur */
-function armAt(P,s,H,E,sg){if(P.raw||P.fs||P.flo)return[E||ik(s,H,...IL.arm,sg),H];
+const RAD=Math.PI/180;
+function armAt(P,s,H,E,sg,a){if(a){const e=pol(s,a[0]*RAD,IL.arm[0]);return[e,pol(e,a[1]*RAD,IL.arm[1])]}if(P.raw||P.fs||P.flo)return[E||ik(s,H,...IL.arm,sg),H];
  if(E){const e=pol(s,ang(s,E),IL.arm[0]);return[e,pol(e,ang(e,H),IL.arm[1])]}const h=reach(s,H,ALL);return[ik(s,h,...IL.arm,sg),h]}
-function body(P,fr){const w=fr?14:0,v=fr?8:0;return{s1:[P.s[0]+w,P.s[1]],s2:[P.s[0]-w,P.s[1]],h1:[P.h[0]+v,P.h[1]],h2:[P.h[0]-v,P.h[1]]}}
+function body(P,fr){const w=fr?P.w||14:0,v=fr?8:0,l=Math.hypot(P.s[0]-P.h[0],P.s[1]-P.h[1])||1,ux=-(P.s[1]-P.h[1])/l*w,uy=(P.s[0]-P.h[0])/l*w;return{s1:[P.s[0]+ux,P.s[1]+uy],s2:[P.s[0]-ux,P.s[1]-uy],h1:[P.h[0]+v,P.h[1]],h2:[P.h[0]-v,P.h[1]]}}
+const bodyH=(P,fr,k)=>[P.h[0]+(fr?(k===1?8:-8):0),P.h[1]];
 /* sens du coude : de profil toujours le même ; de face, vers l'extérieur sauf eb:-1 (coudes vers le bas) */
 const elS=(P,k,fr)=>fr?(k===1?-1:1)*(P.eb||1):(P.sup?-1:1);
 function joints(A,B,t,fr){const l=(x,y)=>x&&y?mix(x,y,t):x||y,q={},ll=76;
- q.h=l(A.h,B.h);const la=Math.hypot(A.s[0]-A.h[0],A.s[1]-A.h[1]),lb=Math.hypot(B.s[0]-B.h[0],B.s[1]-B.h[1]);q.s=pol(q.h,turn(ang(A.h,A.s),ang(B.h,B.s),t),la+(lb-la)*t);
- const o=body(q,fr),ba=body(A,fr),bb=body(B,fr);o.h=q.h;o.s=q.s;o.hd=A.hd||B.hd?l(A.hd||pol(A.s,ang(A.h,A.s),20),B.hd||pol(B.s,ang(B.h,B.s),20)):pol(q.s,ang(q.h,q.s),20);
+ q.h=l(A.h,B.h);const la=Math.hypot(A.s[0]-A.h[0],A.s[1]-A.h[1]),lb=Math.hypot(B.s[0]-B.h[0],B.s[1]-B.h[1]);q.s=pol(q.h,turn(ang(A.h,A.s),ang(B.h,B.s),t),la+(lb-la)*t);q.w=(A.w||14)+((B.w||14)-(A.w||14))*t;
+ const o=body(q,fr),ba=body(A,fr),bb=body(B,fr);o.h=q.h;o.s=q.s;o.cv=(A.cv||0)+((B.cv||0)-(A.cv||0))*t;o.hr=(A.hr||5.5)+((B.hr||5.5)-(A.hr||5.5))*t;o.hd=A.hd||B.hd?l(A.hd||pol(A.s,ang(A.h,A.s),20),B.hd||pol(B.s,ang(B.h,B.s),20)):pol(q.s,ang(q.h,q.s),20);
  [1,2].forEach(k=>{const n=k===1?'':'2',Ha=A['H'+n]||A.H,Hb=B['H'+n]||B.H,ea=A['E'+n]||(A['H'+n]?0:A.E),eb=B['E'+n]||(B['H'+n]?0:B.E),sg=elS(A,k,fr);
-  const[Ea,HA]=armAt(A,ba['s'+k],Ha,ea,sg),[Eb,HB]=armAt(B,bb['s'+k],Hb,eb,sg);
+  const aa=(P,f)=>f&&P['a'+n]||(P['H'+n]?0:f&&P.a&&(n&&!P.a2)?(fr?[180-P.a[0],180-P.a[1]]:P.a):P.a&&!n?P.a:0),xa=aa(A,1),xb=aa(B,1);
+  const[Ea,HA]=armAt(A,ba['s'+k],Ha,ea,sg,xa),[Eb,HB]=armAt(B,bb['s'+k],Hb,eb,sg,xb);
   if(A.raw||A.fs||A.flo){o['E'+k]=mix(Ea,Eb,t);o['H'+k]=mix(HA,HB,t)}
-  else if(Math.hypot(Ha[0]-Hb[0],Ha[1]-Hb[1])<1&&!ea&&!eb){o['H'+k]=reach(o['s'+k],Ha,ALL);o['E'+k]=ik(o['s'+k],o['H'+k],...IL.arm,sg)}
-  else{const E=o['E'+k]=pol(o['s'+k],turn(ang(ba['s'+k],Ea),ang(bb['s'+k],Eb),t),IL.arm[0]);o['H'+k]=pol(E,turn(ang(Ea,HA),ang(Eb,HB),t),IL.arm[1])}
-  const Fa=A['F'+n]||A.F,Fb=B['F'+n]||B.F,kb=A.kb||-1,F=mix(Fa,Fb,t);o['F'+k]=A.raw?F:reach(o['h'+k],F,ll);
-  o['K'+k]=A.K?mix(A.K,B.K,t):ik(o['h'+k],o['F'+k],...IL.leg,fr?(k===1?kb:-kb):kb);
+  else if(!xa&&!xb&&!ea&&!eb&&Math.hypot(Ha[0]-Hb[0],Ha[1]-Hb[1])<1){o['H'+k]=reach(o['s'+k],Ha,ALL);o['E'+k]=ik(o['s'+k],o['H'+k],...IL.arm,sg)}
+  else{const u0=ang(ba['s'+k],Ea),u1=ang(bb['s'+k],Eb),E=o['E'+k]=pol(o['s'+k],turn(u0,u1,t),IL.arm[0]);let f0=ang(Ea,HA)-u0,f1=ang(Eb,HB)-u1;
+   /* la flexion du coude varie sans jamais passer par l'autre côté */
+   const nz=v=>{while(v>(fr?Math.PI:.35))v-=2*Math.PI;while(v<=(fr?-Math.PI:.35-2*Math.PI))v+=2*Math.PI;return v};f0=nz(f0);f1=nz(f1);if(fr)f1=f0+turn(0,f1-f0,1);
+   o['H'+k]=pol(E,turn(u0,u1,t)+f0+(f1-f0)*t,IL.arm[1])}
+  const Fa=A['F'+n]||A.F,Fb=B['F'+n]||B.F,kb=A.kb||-1,kb0=k===2&&A.kb2||kb,F=mix(Fa,Fb,t);o['F'+k]=A.raw||A.fl||B.fl?F:reach(o['h'+k],F,ll);
+  const Kq=P=>P['K'+n]||(P.raw&&P.K)||ik(bodyH(P,fr,k),P['F'+n]||P.F,...IL.leg,fr?(k===1?kb0:-kb0):kb0);o['K'+k]=A.K||B.K?mix(Kq(A),Kq(B),t):ik(o['h'+k],o['F'+k],...IL.leg,fr?(k===1?kb0:-kb0):kb0);
   const d=fr?[k===1?5:-5,6]:[12,5],T=(P,f)=>P['T'+n]||(n&&!P.F2&&P.T)||[f[0]+d[0],f[1]+d[1]];o['T'+k]=mix(T(A,Fa),T(B,Fb),t)});return o}
 const PROP={
  sol:y=>'<line x1="6" x2="194" y1="'+y+'" y2="'+y+'" stroke="#6d72b0" stroke-width="3" stroke-linecap="round"/>',
  tapis:()=>'<rect x="8" y="166" width="184" height="6" rx="3" fill="#35d6a0" opacity=".55"/>',
  mur:x=>`<rect x="${x}" y="4" width="12" height="165" rx="2" fill="#4a4f8c"/>`,
+ poul:(x,y)=>`<rect x="${x-3}" y="-14" width="7" height="182" rx="2" fill="#4a4f8c"/><circle cx="${x}" cy="${y}" r="6" fill="#8e93c9"/>`,
+ pot:x=>`<rect x="${x-3}" y="${x>80&&x<130?110:20}" width="6" height="${x>80&&x<130?58:148}" rx="2" fill="#4a4f8c"/>`,
+ fixe:(x,y)=>`<rect x="${x+34}" y="${y}" width="6" height="${168-y}" rx="2" fill="#4a4f8c"/><path d="M${x} ${y}H${x+36}" stroke="#4a4f8c" stroke-width="5"/><circle cx="${x}" cy="${y}" r="5.5" fill="#cfd3ff"/>`,
+ trav:y=>`<path d="M20 168V${y}H180V168" fill="none" stroke="#8e93c9" stroke-width="6" stroke-linejoin="round"/>`,
+ para:(x,y)=>`<path d="M${x-34} ${y}H${x+34}M${x+30} ${y}V168" stroke="#8e93c9" stroke-width="6" stroke-linecap="round"/>`,
+ haie:x=>`<path d="M${x} 168V124" stroke="#ffcf4a" stroke-width="6" stroke-linecap="round"/>`,
+ cale:(x,w)=>`<path d="M${x} 168V159L${x+w+10} 168Z" fill="#8a6146"/>`,
+ balle:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#35b9d6" opacity=".85"/>`,
+ pad:(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#8a6146" stroke-width="10" stroke-linecap="round"/>`,
  banc:(x,w,y=126)=>`<rect x="${x}" y="${y}" width="${w}" height="${168-y}" rx="4" fill="#8a6146"/>`,
  /* chaise : x du dossier, sens 1 = assise vers la droite */
  chaise:(x,d)=>`<g stroke="#c08a5a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} 78V167M${x} 126H${x+d*42}V167"/></g>`};
 let iln=0;
 /* anim : va-et-vient entre les deux poses ; sinon image fixe de la pose n */
-function drawIll(I,n,cls){const fr=I.v==='f',raw=I.raw,N=12,ps=I.p,fix=n!=null,J=(fix?[n]:Array.from({length:N+1},(_,i)=>{const t=i/N;return t<.5?2*t*t:1-2*(1-t)*(1-t)})).map(t=>joints(ps[0],ps[1],t,fr)),go=!fix&&!reduced(),J0=J[0],f=v=>Math.round(v*10)/10,pt=a=>a.map(q=>f(q[0])+','+f(q[1])).join(' ');
+function drawIll(I,n,cls){const fr=I.v==='f',raw=I.raw,N=I.p.length>2?20:12,ps=I.p,fix=n!=null,L=ps.length-1,J=(fix?[n]:Array.from({length:N+1},(_,i)=>{const t=i/N;return(t<.5?2*t*t:1-2*(1-t)*(1-t))*L})).map(u=>{const i=Math.min(L-1,Math.floor(u)),o=joints(ps[i],ps[i+1],u-i,fr);o.HM=mix(o.H1,o.H2,.5);o.u=u/L;return o}),go=!fix&&!reduced(),J0=J[0],f=v=>Math.round(v*10)/10,pt=a=>a.map(q=>f(q[0])+','+f(q[1])).join(' ');
  const cyc=J.concat(J.slice().reverse()),kt=cyc.map((_,i)=>f2(i<=N?.1+.3*i/N:.6+.3*(i-N-1)/N)),KT='0;'+kt.join(';')+';1',dur=(I.t||4)+'s';
  const an=(at,g)=>{if(!go)return '';const v=cyc.map(g);return `<animate attributeName="${at}" dur="${dur}" repeatCount="indefinite" keyTimes="${KT}" values="${v[0]};${v.join(';')};${v[v.length-1]}"/>`};
  const pl=(g,c,w)=>`<polyline points="${pt(g(J0))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${an('points',j=>pt(g(j)))}</polyline>`;
- const ci=(g,r,c)=>`<circle cx="${f(g(J0)[0])}" cy="${f(g(J0)[1])}" r="${r}" fill="${c}">${an('cx',j=>f(g(j)[0]))}${an('cy',j=>f(g(j)[1]))}</circle>`;
+ const ci=(g,r,c,x)=>`<circle cx="${f(g(J0)[0])}" cy="${f(g(J0)[1])}" r="${r}" fill="${c}" ${x||''}>${an('cx',j=>f(g(j)[0]))}${an('cy',j=>f(g(j)[1]))}</circle>`;
  const skin='#f0b48c',skinB='#b98263',leg='#4c8dff',legB='#2f5bb0',top='#9b6dff',topB='#6a45bd',shoe='#eef0ff';
- const armOf=(k,b)=>(b?'':pl(j=>[j['s'+k],j['E'+k],j['H'+k]],'#2b2659',13))+pl(j=>[j['E'+k],j['H'+k]],b?skinB:skin,8)+pl(j=>[j['s'+k],j['E'+k]],b?topB:'#b794ff',10)+ci(j=>j['H'+k],5.5,b?skinB:skin);
+ const armOf=(k,b)=>(b?'':pl(j=>[j['s'+k],j['E'+k],j['H'+k]],'#2b2659',13))+pl(j=>[j['E'+k],j['H'+k]],b?skinB:skin,8)+pl(j=>[j['s'+k],j['E'+k]],b?topB:'#b794ff',10)+`<circle cx="${f(J0['H'+k][0])}" cy="${f(J0['H'+k][1])}" r="${f(J0.hr)}" fill="${b?skinB:skin}">${an('cx',j=>f(j['H'+k][0]))}${an('cy',j=>f(j['H'+k][1]))}${ps.some(p=>p.hr)?an('r',j=>f(j.hr)):''}</circle>`;
  const legOf=(k,b)=>{b=b&&!fr;return pl(j=>[j['h'+k],j['K'+k],j['F'+k]],b?legB:leg,12)+pl(j=>[j['F'+k],j['T'+k]],b?'#9aa0cf':shoe,8)};
- const torso=fr?pl(j=>[j.s2,j.s1],top,14)+pl(j=>[j.h2,j.h1],leg,14)+`<polygon points="${pt([J0.s2,J0.s1,J0.h1,J0.h2])}" fill="${top}" stroke="${top}" stroke-width="8" stroke-linejoin="round">${an('points',j=>pt([j.s2,j.s1,j.h1,j.h2]))}</polygon>`:pl(j=>[j.s,j.h],top,19);
+ const torso=fr?pl(j=>[j.s2,j.s1],top,14)+pl(j=>[j.h2,j.h1],leg,14)+`<polygon points="${pt([J0.s2,J0.s1,J0.h1,J0.h2])}" fill="${top}" stroke="${top}" stroke-width="8" stroke-linejoin="round">${an('points',j=>pt([j.s2,j.s1,j.h1,j.h2]))}</polygon>`:pl(j=>{if(!ps.some(p=>p.cv))return[j.s,j.h];const l=Math.hypot(j.s[0]-j.h[0],j.s[1]-j.h[1])||1,px=(j.s[1]-j.h[1])/l*-j.cv*2,py=(j.s[0]-j.h[0])/l*j.cv*2,m=[(j.s[0]+j.h[0])/2+px,(j.s[1]+j.h[1])/2+py];return[0,.25,.5,.75,1].map(t=>[0,1].map(i=>(1-t)*(1-t)*j.s[i]+2*t*(1-t)*m[i]+t*t*j.h[i]))},top,19);
  const neck=pl(j=>[j.s,j.hd],skin,8),head=ci(j=>j.hd,12,skin)+`<g>${ci(j=>[j.hd[0]+(fr?0:-(I.fd||1)*2.5),j.hd[1]-3.5],11,'#3a2a4d')}${ci(j=>[j.hd[0]+(fr?0:(I.fd||1)*2.5),j.hd[1]+2],9.5,skin)}</g>`;
  const band=(I.el||[]).map(b=>pl(j=>b.map(k=>typeof k==='string'?j[k]:k),'#ffcf4a',4)).join('');
- const ball=I.bl?ci(j=>j[I.bl[0]],I.bl[1],'#ffcf4a'):'';
+ const at=(j,k)=>typeof k==='string'?j[k]:k,off=(k,x,y)=>j=>[at(j,k)[0]+(x||0),at(j,k)[1]+(y||0)],G='stroke="#8e93c9" stroke-width="2"',ln=(a,b,c,w)=>pl(j=>[at(j,a),at(j,b)],c,w);
+ const hal=g=>pl(j=>{const q=g(j);return[[q[0]-8,q[1]],[q[0]+8,q[1]]]},'#aab0e0',4)+pl(j=>{const q=g(j);return[[q[0]-8,q[1]-4],[q[0]-8,q[1]+4]]},'#5d62a0',6)+pl(j=>{const q=g(j);return[[q[0]+8,q[1]-4],[q[0]+8,q[1]+4]]},'#5d62a0',6);
+ const OB={bar:g=>ci(g,13,'#474c86',G)+ci(g,3.5,'#cfd3ff'),barx:g=>ci(g,19,'#474c86',G)+ci(g,3.5,'#cfd3ff'),dis:g=>ci(g,9,'#474c86',G)+ci(g,2.5,'#cfd3ff'),disg:g=>ci(g,19,'#474c86',G)+ci(g,4,'#cfd3ff'),tube:g=>ci(g,5,'#cfd3ff'),bat:g=>ci(g,4,'#c08a5a'),
+  roul:g=>ci(g,6.5,'#2f3364',G),roue:g=>ci(g,10,'#2f3364',G)+ci(g,3,'#ffcf4a'),mb:g=>ci(g,10,'#ff8a5c'),sw:g=>ci(g,22,'#35b9d6','opacity=".85"'),hal,
+  kb:g=>pl(j=>{const q=g(j);return[[q[0]-5,q[1]+5],[q[0]-4,q[1]-1],[q[0]+4,q[1]-1],[q[0]+5,q[1]+5]]},'#aab0e0',3.5)+ci(j=>[g(j)[0],g(j)[1]+12],8.5,'#5d62a0'),
+  barf:g=>pl(j=>[[j.H2[0]-26,j.HM[1]],[j.H1[0]+26,j.HM[1]]],'#cfd3ff',4)+pl(j=>[[j.H2[0]-24,j.HM[1]-12],[j.H2[0]-24,j.HM[1]+12]],'#5d62a0',7)+pl(j=>[[j.H1[0]+24,j.HM[1]-12],[j.H1[0]+24,j.HM[1]+12]],'#5d62a0',7)};
+ const big=/^(sw|barx?)$/,obj=b=>(I.ob||[]).filter(o=>!!b===big.test(o[0])).map(([t,k,x,y])=>OB[t](off(k,x,y))).join('');
+ const lines=(I.ca||[]).map(c=>ln(c[0],c[1],'#c5c9f2',2.2)).join('')+(I.st||[]).map(c=>ln(c[0],c[1],'#d3a06b',5)).join('')+(I.cd||[]).map(([k,a,b])=>pl(j=>[at(j,k),[at(j,k)[0],at(j,k)[1]+a+(b-a)*j.u]],'#c5c9f2',2.2)+OB.dis(j=>[at(j,k)[0],at(j,k)[1]+a+(b-a)*j.u+6])).join('');
+ const pads=(I.pa||[]).map(([a,b,d])=>pl(j=>[[at(j,a)[0]+d,at(j,a)[1]],[at(j,b)[0]+d,at(j,b)[1]]],'#8a6146',8)).join('');
  const pr=(I.pr||[]).map(([k,...a])=>PROP[k](...a)).join('');
- const M=I.ar,ar=M&&(fix?n===(M.n==null?1:M.n):0)?M.l.map(([x1,y1,x2,y2,c])=>{const id='ia'+(iln++),mx=(x1+x2)/2,my=(y1+y2)/2,q=c||0,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;return `<defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="8" orient="auto"><path d="M2 2L14 8L2 14Z" fill="#35d6a0"/></marker></defs><path d="M${x1} ${y1}Q${mx-dy/L*q} ${my+dx/L*q} ${x2} ${y2}" fill="none" stroke="#35d6a0" stroke-width="5" stroke-linecap="round" marker-end="url(#${id})"/>`}).join(''):'';
- return `<svg viewBox="0 ${raw?0:-16} 200 ${raw?200:192}" class="svg ${cls||''}" role="img" aria-label="${esc(fix?(I.c||['Départ','Arrivée'])[n]:'Mouvement animé')}">${PROP.sol(raw?190:169)}${I.back?pr:''}${armOf(2,1)}${legOf(2,1)}${I.back?'':pr}${fr?legOf(1)+neck+torso:torso+legOf(1)+neck}${head}${fr?armOf(2):''}${band}${armOf(1)}${ball}${ar}</svg>`}
+ const M=I.ar||(fix&&n===L&&!raw?autoAr(ps,fr,I.rot):0),ar=M&&(fix?n===(M.n==null?L:M.n):0)?M.l.map(([x1,y1,x2,y2,c])=>{const id='ia'+(iln++),mx=(x1+x2)/2,my=(y1+y2)/2,q=c||0,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;return `<defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="8" refY="8" orient="auto"><path d="M2 2L14 8L2 14Z" fill="#35d6a0"/></marker></defs><path d="M${x1} ${y1}Q${mx-dy/L*q} ${my+dx/L*q} ${x2} ${y2}" fill="none" stroke="#35d6a0" stroke-width="5" stroke-linecap="round" marker-end="url(#${id})"/>`}).join(''):'';
+ const inner=`${I.back?pr:''}${obj(1)}${armOf(2,1)}${legOf(2,1)}${I.back?'':pr}${pads}${fr?legOf(1)+neck+torso:torso+legOf(1)+neck}${head}${fr?armOf(2):''}${band}${lines}${armOf(1)}${obj(0)}`;
+ const big2=/^(bar|barx|dis|barf)$/.test(((I.ob||[])[0]||[''])[0])?18:9;
+ return `<svg viewBox="${raw?0:sideOf(I,ps,fr)[0]} ${raw?0:topOf(I,ps,fr,big2)} ${raw?200:sideOf(I,ps,fr)[1]} ${raw?200:176-topOf(I,ps,fr,big2)}" class="svg ${cls||''}" role="img" aria-label="${esc(fix?(I.c&&I.c[n===L?I.c.length-1:n])||'Position':'Mouvement animé')}">${I.rot?'<rect x="4" y="22" width="192" height="100" rx="10" fill="#35d6a0" opacity=".22"/><text x="100" y="152" text-anchor="middle" font-size="13" fill="#b9beec">Vu de dessus</text><g transform="matrix(0 -1 1 0 14 172)">'+inner+ar+'</g>':PROP.sol(raw?190:169)+inner+ar}</svg>`}
+/* élargit le cadre quand une main ou un pied en sort */
+const sideOf=(I,ps,fr)=>{if(I.rot)return[0,200];const X=ps.flatMap((p,i)=>i<ps.length-1?[0,.5,1].flatMap(t=>{const j=joints(p,ps[i+1],t,fr);return[j.H1[0],j.H2[0],j.F1[0],j.F2[0]]}):[]),a=Math.min(0,Math.floor(Math.min(...X)-9)),b=Math.max(200,Math.ceil(Math.max(...X)+14));return[a,b-a]};
+const topOf=(I,ps,fr,b)=>I.rot?-16:Math.min(-16,Math.floor(Math.min(...ps.flatMap((p,i)=>i<ps.length-1?[0,.25,.5,.75,1].map(t=>{const j=joints(p,ps[i+1],t,fr);return Math.min(j.H1[1],j.H2[1],j.hd[1]-6)}):[]))-b));
+function autoAr(ps,fr,rot){const L=ps.length-1,A=joints(ps[L-1],ps[L],0,fr),B=joints(ps[L-1],ps[L],1,fr);let best=0,k='';for(const q of['H1','H2','s','h','F1','F2','K1']){const d=Math.hypot(B[q][0]-A[q][0],B[q][1]-A[q][1]);if(d>best+3){best=d;k=q}}if(best<9)return 0;
+ const a=A[k],b=B[k],dx=(b[0]-a[0])/best,dy=(b[1]-a[1])/best,cx=(B.s[0]+B.h[0])/2,cy=(B.s[1]+B.h[1])/2,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,sd=(-dy*(mx-cx)+dx*(my-cy))>=0?1:-1,l=Math.min(18,Math.max(11,best/2)),o=22*sd,lim=(v,p,q)=>Math.max(p,Math.min(q,v)),X=lim(mx-dy*o,14+l*Math.abs(dx),186-l*Math.abs(dx)),Y=lim(my+dx*o,-6+l*Math.abs(dy),158-l*Math.abs(dy));
+ return{l:[[X-dx*l,Y-dy*l,X+dx*l,Y+dy*l]]}}
 const f2=v=>Math.round(v*1000)/1000;
 /* anciennes poses (une par famille de mouvement) dessinées avec le même personnage */
 const oldIll=P=>({raw:1,p:P.map(q=>({raw:1,h:q.h,s:q.s,hd:q.hd,H:q.hand,F:q.a,K:q.k,E:elb(q)}))});
@@ -885,8 +916,343 @@ Object.assign(ILL,{
   p:[{h:[92,84],s:[102,35],H:[128,50],H2:[74,62],F:[118,140],F2:[48,132]},{h:[92,84],s:[102,35],H:[74,62],H2:[128,50],F:[48,132],F2:[118,140]}]}
 });
 ILL.epaule={...ILL.arrache,c:['Dos plat, barre au sol','Barre aux épaules, puis au-dessus de la tête']};
-/* mêmes gestes que des poses déjà dessinées */
-Object.entries({sdt:'hinge',mollets:'calf',dc:'bench',inclinehalt:'bench',militaire:'ohp',tractions:'pullup',rowing:'row',rowinghalt:'row',cmj:'jump',hanche:'hipstr',cheville:'ankle'}).forEach(([k,t])=>{if(!EX[k].pose)EX[k].pose=TPL[t]});
+/* ---------- illustrations de la banque ----------
+   a / a2 : angles du bras et de l'avant-bras en degrés (0 = devant, 90 = vers le bas, -90 = vers le haut) ; de face, a2 est le miroir de a.
+   ob : objets tenus [forme, point du corps, dx, dy] ; ca : câbles ; st : bâtons ; pr : décor ; cv : courbure du dos ; rot : vu de dessus. */
+{
+const M=(a,b)=>({...a,...b}),W=(k,c,p,o)=>k.split(' ').forEach(x=>{ILL[x]={c,p,...o}});
+const S0={h:[98,86],s:[100,36],F:[98,162]},S1={h:[70,122],s:[100,82],F:[98,162]},S2={h:[72,98],s:[118,79],F:[98,162]},S3={h:[84,104],s:[104,58],F:[98,162]},
+ A0={h:[78,116],s:[80,66],F:[112,162]},C0={h:[118,116],s:[68,116],hd:[46,113],F:[154,162]},I0={h:[104,122],s:[70,85],hd:[56,71],F:[142,162]},
+ G0={h:[98,158],s:[48,158],hd:[26,155],F:[134,162]},K0={h:[98,124],s:[100,74],F:[62,160],T:[52,164]},
+ Q0={h:[76,125],s:[126,117],hd:[147,112],H:[127,164],F:[42,161],T:[34,165]},
+ P0={h:[101,130],s:[148,113],hd:[167,106],H:[148,164],F:[30,156],T:[36,167]},P1={h:[101,149],s:[150,145],hd:[170,141],H:[148,164],F:[30,156],T:[36,167]},
+ PL={flo:1,h:[104,145],s:[153,135],hd:[173,129],E:[153,161],H:[176,163],F:[30,156],T:[36,167]},
+ H0={h:[98,111],s:[100,61],H:[104,10],F:[66,158],T:[56,163]},H1={h:[99,72],s:[102,22],hd:[104,1],H:[104,10],F:[67,119],T:[57,124]},
+ V0={h:[100,86],s:[100,36],F:[112,162],F2:[88,162]},T0={h:[100,86],s:[100,36],F:[110,160],F2:[90,160]};
+const BK=[95,-80],FR=[10,-165],DN=[90,88],GO=[70,-75],UP=[-88,-88],RK=[60,-80];
+const bb=['bar','s1',-7,-5],bf=['bar','s1',8,-6],bh=['bar','H1',0,0],hh=['hal','H1',0,0],bx=['barx','H1',0,0];
+const bench=['banc',34,104],seat=['banc',56,44],tap=['tapis'],inc=['pad',54,92,98,138];
+/* squats */
+const sq=(a,b=a,A=S0,B=S1)=>[M(A,{a}),M(B,{a:b})],SQ='Fesses en arrière, descends, remonte';
+W('squat',['Barre sur le haut du dos',SQ],sq(BK),{ob:[bb]});
+W('q19',['Barre sur le haut du dos','Descends, arrête-toi 3 s, remonte'],sq(BK),{ob:[bb],t:6});
+W('q11',['Barre sur le dos, mains aux montants','Descends, aide-toi des mains'],[M(S0,{H:[140,60]}),M(S1,{H:[140,60]})],{ob:[bb],pr:[['pot',140]]});
+W('p31 q116',['Barre devant, coudes hauts','Descends, garde les coudes hauts'],sq(FR),{ob:[bf]});
+W('goblet',['Haltère contre la poitrine',SQ],sq(GO),{ob:[hh]});
+W('q15',['Talons surélevés, kettlebell devant','Descends, remonte à moitié, redescends'],sq(GO,GO,M(S0,{h:[98,80],s:[100,30],F:[98,156],T:[111,166]}),{h:[74,122],s:[96,77],F:[98,156],T:[111,166]}),{ob:[['kb','H1',0,0]],pr:[['cale',86,14]]});
+W('q10',['Talons surélevés, pieds serrés','Descends droit, genoux en avant'],sq(DN,DN,M(S0,{h:[98,80],s:[100,30],F:[98,156],T:[111,166]}),{h:[78,122],s:[92,74],F:[98,156],T:[111,166]}),{ob:[hh],pr:[['cale',86,14]]});
+W('q13',['Barre au creux des coudes','Descends en gardant la barre contre toi'],sq([75,-35]),{ob:[['bar','E1',5,-4]]});
+W('q17',['Ceinture reliée au câble du bas','Descends, buste droit'],sq([30,0],[30,0],S0,{h:[74,122],s:[92,75],F:[98,162]}),{ca:[['h1',[84,167]]]});
+W('p32',['Dos et épaules calés','Descends, puis pousse la plateforme'],[{h:[84,88],s:[70,40],a:[80,-60],F:[108,158]},{h:[95,124],s:[81,76],a:[80,-60],F:[108,158]}],{pa:[['s1','h1',-15]]});
+W('p34',['Debout, tiens-toi d\'une main','Genoux en avant, buste en arrière'],[M(S0,{a:[40,20]}),{h:[96,116],s:[70,73],a:[30,10],F:[90,152],T:[104,165]}],{pr:[['pot',146]]});
+W('q18',['Corde de la poulie haute dans les mains','Genoux en avant, corps en arrière'],[M(S0,{a:[-10,-20]}),{h:[96,116],s:[72,72],a:[-25,-30],F:[90,152],T:[104,165]}],{ca:[['H1',[178,-4]]],pr:[['poul',182,-4]]});
+W('p36',['Élastique derrière les genoux','Assieds-toi en arrière, tibias droits'],[M(S0,{F:[104,162],h:[102,86],a:[10,0]}),{h:[66,122],s:[80,74],a:[10,0],F:[104,162]}],{el:[['K1',[180,126]]],pr:[['pot',182]]});
+W('q16',['Dos au mur','Descends, une jambe tendue, tiens'],[{h:[68,88],s:[66,38],a:[60,20],F:[80,162]},{h:[68,124],s:[66,74],a:[60,0],F:[106,162],F2:[142,130],T2:[150,120]}],{pr:[['mur',40]],ob:[['dis','H1',0,0]]});
+W('q59',['Dos au mur, genoux un peu pliés','Décolle les talons et tiens'],[{h:[68,108],s:[66,58],a:DN,F:[98,162],T:[110,167]},{h:[68,102],s:[66,52],a:DN,F:[99,152],T:[110,166]}],{pr:[['mur',40]],ob:[hh]});
+W('p118',['Pieds écartés, talons au sol','Descends tout en bas et tiens'],sq([40,-20],[25,-40]),{t:7});
+W('q12 q14',['Debout sur la marche','Descends un talon vers le sol, remonte'],[{h:[106,66],s:[108,16],a:[70,20],F:[106,138],F2:[130,136]},{h:[88,88],s:[104,40],a:[70,20],F:[106,138],F2:[136,160]}],{pr:[['banc',86,40,144]]});
+W('q39',['Debout sur la marche, haltères en main','Descends l\'autre pied, remonte'],[{h:[106,66],s:[108,16],a:DN,F:[106,138],F2:[130,136]},{h:[88,88],s:[104,40],a:DN,F:[106,138],F2:[136,160]}],{pr:[['banc',86,40,144]],ob:[hh]});
+/* fentes et écarts */
+W('q32',['Debout sur une marche basse','Un pied recule loin, genou vers le sol'],[{h:[106,72],s:[108,22],a:DN,F:[106,148],F2:[104,148]},{h:[92,108],s:[100,59],a:DN,F:[114,148],F2:[42,154],T2:[48,165]}],{pr:[['banc',86,48,154]],ob:[hh]});
+W('q127',['Position de fente basse','Saute et change de jambe'],[{h:[90,116],s:[94,66],a:[120,60],F:[118,162],F2:[46,154],T2:[52,165]},{h:[90,70],s:[92,20],a:[-20,-60],F:[106,138],F2:[72,138]},{h:[90,116],s:[94,66],a:[120,60],F:[46,154],T:[52,165],F2:[118,162]}],{t:3});
+W('q33',['Haltères en main, pieds écartés','Croise un pied derrière, descends'],[M(V0,{a:[86,88]}),{h:[104,112],s:[102,63],a:[86,88],F:[114,162],F2:[140,156]}],{v:'f',ob:[hh,['hal','H2',0,0]]});
+const CO=[{h:[100,92],s:[100,42],a:[70,-150],F:[140,162],F2:[60,162]},{h:[124,130],s:[116,82],a:[70,-150],F:[142,162],F2:[52,162]}];
+W('p119',['Pieds très écartés','Descends sur une jambe, tiens'],CO,{v:'f',t:6});
+W('q40',['Pieds très écartés, kettlebell devant','Descends sur un côté, pointe levée'],CO,{v:'f',ob:[['kb','HM',0,0]]});
+W('q45',['Pieds écartés, haltère devant','Descends sur un côté et tiens'],CO,{v:'f',t:6,ob:[['hal','HM',0,0]]});
+W('p49',['Pieds larges, charge entre les jambes','Descends, genoux vers l\'extérieur'],[{h:[100,92],s:[100,42],a:[107,100],F:[138,162],F2:[62,162]},{h:[100,120],s:[100,71],a:[107,100],F:[138,162],F2:[62,162]}],{v:'f',ob:[['kb','HM',0,2]]});
+W('q48',['Pieds très écartés','Descends, cuisses à plat, et tiens'],[{h:[100,92],s:[100,42],a:[70,-160],F:[142,162],F2:[58,162]},{h:[100,124],s:[100,75],a:[70,-160],F:[142,162],F2:[58,162]}],{v:'f',t:7,ob:[['dis','HM',0,0]]});
+W('q42',['Un pied sur un disque glissant','Glisse le pied loin, puis ramène'],[M(V0,{a:[60,140]}),{h:[110,106],s:[108,56],a:[60,140],F:[118,162],F2:[44,162]}],{v:'f'});
+W('p47 q46',['Câble attaché à la cheville','Ramène la jambe devant l\'autre'],[M(V0,{a:[60,140],F:[142,150]}),M(V0,{a:[60,140],F:[84,158]})],{v:'f',ca:[['F1',[186,160]]],pr:[['poul',188,160]]});
+const AB=[{h:[100,112],s:[100,62],a:[95,80],fl:1,K:[113,124],K2:[87,124],F:[113,160],F2:[87,160]},{h:[100,112],s:[100,62],a:[95,80],fl:1,K:[142,122],K2:[58,122],F:[140,158],F2:[60,158]}];
+W('p43',['Assis, coussins contre les genoux','Écarte les cuisses, reviens lentement'],AB,{v:'f',pr:[['banc',70,60,122]],back:1});
+W('q38',['Assis, élastique au-dessus des genoux','Écarte les genoux, reviens lentement'],AB,{v:'f',el:[['K1','K2']],pr:[['banc',70,60,122]],back:1});
+W('p46',['Assis, jambes écartées','Serre les cuisses, reviens lentement'],[AB[1],AB[0]],{v:'f',pr:[['banc',70,60,122]],back:1});
+W('p44',['Élastique aux genoux, semi-fléchi','Fais des pas sur le côté'],[{h:[96,98],s:[96,48],a:[60,140],F:[112,162],F2:[80,162]},{h:[106,98],s:[106,48],a:[60,140],F:[142,162],F2:[80,162]}],{v:'f',el:[['K1','K2']]});
+W('p42 q34',['Câble à la cheville, mains en appui','Pousse la jambe vers l\'arrière'],[{h:[92,88],s:[106,40],H:[146,66],F:[98,160],F2:[92,162]},{h:[92,88],s:[108,41],H:[146,66],F:[30,130],F2:[92,162]}],{ca:[['F1',[150,162]]],pr:[['poul',152,162]]});
+/* charnières de hanche */
+const HG='Pousse les fesses en arrière, dos plat';
+W('rdl',['Debout, barre contre les cuisses',HG],[M(S0,{a:DN}),M(S2,{a:[96,94]})],{ob:[bh]});
+W('q21',['Un pied en retrait, haltères en main',HG],[M(S0,{a:DN,F2:[74,160],T2:[84,166]}),M(S2,{a:[96,94],F2:[66,158],T2:[74,166]})],{ob:[hh]});
+const FL={h:[62,124],s:[102,94],a:[91,89],F:[94,162]};
+W('sdt',['Dos plat, barre au sol','Pousse dans le sol, redresse-toi'],[FL,M(S0,{a:DN})],{ob:[bx]});
+W('q114 q115',['Dos plat, barre au sol','Accélère et finis sur la pointe des pieds'],[FL,{h:[100,76],s:[100,26],a:DN,F:[100,152],T:[111,165]}],{ob:[bx]});
+W('q76',['Barre posée au-dessus des genoux','Redresse-toi, serre les fesses'],[{h:[76,94],s:[112,59],a:[96,94],F:[98,162]},M(S0,{a:DN})],{ob:[bh],pr:[['pot',126]]});
+W('p102 p111',['Debout, bras relâchés','Enroule le dos, une vertèbre après l\'autre'],[M(S0,{a:DN}),{h:[88,88],s:[122,124],hd:[122,146],cv:16,H:[116,162],F:[98,162]}],{t:7});
+W('p124',['Bâton sur le haut du dos',HG],[M(S0,{a:BK}),M(S2,{a:[160,-15]})],{ob:[['bat','s1',-6,-6]]});
+W('q41',['Barre sur le dos, pieds larges',HG],[M(S0,{a:BK}),M(S2,{a:[160,-15]})],{ob:[bb]});
+W('q26',['Mains derrière la tête','Penche-toi dos plat et tiens'],[M(S0,{a:[-40,-150]}),M(S2,{a:[25,-85]})],{t:7});
+W('q23',['Assis, élastique des pieds à la nuque','Penche le buste, dos plat'],[M(A0,{a:[60,-110]}),{h:[78,116],s:[119,88],a:[110,-50],F:[112,162]}],{el:[['s1','F1']],pr:[seat],back:1});
+W('q44',['Assis au sol, jambes écartées','Penche le buste, dos plat'],[{h:[60,158],s:[64,108],a:BK,F:[134,160],T:[140,148]},{h:[60,158],s:[100,128],a:[145,-30],F:[134,160],T:[140,148]}],{ob:[bb],pr:[tap]});
+W('p126',['Debout sur une jambe','Penche-toi, jambe arrière tendue, tiens'],[{h:[108,86],s:[110,36],a:DN,F:[108,162],F2:[92,158]},{h:[90,98],s:[138,86],a:[94,92],F:[108,162],F2:[16,106],T2:[10,116]}],{t:6});
+W('q25',['Hanches sur le coussin, buste en bas','Remonte jusqu\'à être aligné'],[{h:[92,92],s:[112,138],a:[10,-140],F:[42,144]},{h:[92,92],s:[127,56],a:[70,-70],F:[42,144]}],{pr:[['pad',84,112,110,100],['pot',96]]});
+W('q28',['Dos à la poulie, corde entre les jambes','Avance les hanches, serre les fesses'],[M(S2,{a:[150,145]}),M(S0,{a:[88,86]})],{ca:[['H1',[12,160]]],pr:[['poul',8,160]]});
+W('p123',['Mains sur le support, un genou plié','Tends une jambe, plie l\'autre'],[{h:[82,90],s:[118,122],H:[134,142],F:[92,162],F2:[92,150],T2:[104,166]},{h:[82,90],s:[118,122],H:[134,142],F:[92,150],T:[104,166],F2:[92,162]}],{pr:[['banc',116,60,146]]});
+W('p108',['Mains au montant, jambes droites','Recule les fesses, étire le dos'],[{h:[98,88],s:[110,40],H:[158,58],F:[96,162]},{h:[64,94],s:[112,82],H:[158,62],F:[90,162]}],{pr:[['pot',160]],t:7});
+/* machines, nordiques */
+W('p33',['Assis, boudin sur les chevilles','Tends les jambes, redescends lentement'],[M(A0,{a:[100,60],F:[116,154]}),M(A0,{a:[100,60],F:[153,108],T:[160,97]})],{ob:[['roul','F1',6,-8]],pr:[seat,['pad',58,64,60,112]],back:1});
+W('p38',['Assis, jambes tendues','Plie les genoux vers le bas'],[M(A0,{a:[100,60],F:[153,112],T:[160,101]}),M(A0,{a:[100,60],F:[104,152]})],{ob:[['roul','F1',-6,8]],pr:[seat,['pad',58,64,60,112]],back:1});
+W('p37',['À plat ventre, jambes tendues','Ramène les talons vers les fesses'],[{h:[92,116],s:[142,116],hd:[163,112],H:[146,150],F:[16,118],T:[8,126]},{h:[92,116],s:[142,116],hd:[163,112],H:[146,150],F:[60,78],T:[50,70]}],{ob:[['roul','F1',0,-9]],pr:[['banc',50,112]]});
+const N0={h:[60,124],s:[62,74],F:[24,160],T:[14,164]},N1={h:[94,145],s:[139,123],F:[24,160],T:[14,164]};
+W('p39',['À genoux, chevilles bloquées','Descends droit, freine au maximum'],[M(N0,{a:[70,-70]}),M(N1,{a:[90,-10]})],{pr:[tap],ob:[['roul','F1',0,-9]],t:5});
+W('q24',['À genoux, élastique qui te retient','Descends droit, freine au maximum'],[M(N0,{a:[70,-70]}),M(N1,{a:[90,-10]})],{pr:[tap],ob:[['roul','F1',0,-9]],el:[['s1',[70,-14]]],t:5});
+W('q20',['À genoux, hanches pliées','Avance le buste, puis ramène-toi'],[{h:[50,125],s:[97,108],a:[100,-40],F:[24,160],T:[14,164]},M(N1,{a:[90,-10]})],{pr:[tap],ob:[['roul','F1',0,-9]]});
+W('p40',['Corps à l\'horizontale, pieds bloqués','Remonte en pliant les genoux'],[{h:[96,108],s:[146,104],a:[80,-20],F:[24,116],T:[20,104]},{h:[64,84],s:[66,34],a:[70,-70],F:[24,116],T:[20,104]}],{pr:[['banc',44,40,128]]});
+W('p35',['À genoux, corps droit','Penche-toi en arrière, tout droit'],[{h:[118,124],s:[119,74],a:DN,F:[82,160],T:[72,164]},{h:[92,134],s:[58,97],a:[110,105],F:[82,160],T:[72,164]}],{pr:[tap]});
+/* fessiers */
+const HT0={h:[86,152],s:[56,112],hd:[42,97],H:[92,140],F:[134,162]},HT1={h:[106,118],s:[56,114],hd:[36,104],H:[104,106],F:[134,162]},BT=['banc',14,40,122],BP='Monte les hanches, serre les fesses';
+W('hipthrust',['Dos sur le banc, barre sur les hanches',BP],[HT0,HT1],{ob:[['bar','h1',4,-15]],pr:[BT]});
+W('q30',['Un pied plus loin que l\'autre',BP],[M(HT0,{F2:[150,162]}),M(HT1,{F2:[150,162]})],{ob:[['bar','h1',4,-15]],pr:[BT]});
+W('q35',['Hanches à mi-hauteur','Petite montée, serre les fesses'],[{...HT1,h:[98,136],H:[99,124]},HT1],{ob:[['bar','h1',4,-15]],pr:[BT]});
+W('q37',['Un pied au sol, élastique aux genoux',BP],[M(HT0,{F2:[150,136]}),M(HT1,{F2:[172,94]})],{el:[['K1','K2']],pr:[BT]});
+const B0={h:[98,157],s:[48,157],hd:[26,154],H:[100,163],F:[134,162]},B1={h:[96,128],s:[50,155],hd:[26,155],H:[100,163],F:[134,162]};
+W('p30',['Allongé, genoux pliés, inspire','Souffle et lève les fesses'],[B0,B1],{pr:[tap],t:6});
+W('p45',['Un pied au sol, l\'autre jambe levée',BP],[M(B0,{F2:[160,116]}),M(B1,{F2:[162,92]})],{pr:[tap]});
+W('q31',['Plantes de pieds jointes, charge posée',BP],[M(B0,{F:[128,160]}),M(B1,{F:[128,160]})],{pr:[tap],ob:[['hal','h1',2,-14]]});
+W('q47',['Ballon serré entre les genoux',BP],[B0,B1],{pr:[tap],ob:[['mb','K1',2,-4]]});
+W('q29',['Talons loin des fesses','Décolle un peu, pousse les talons, tiens'],[M(B0,{F:[160,162]}),M(B1,{h:[97,143],F:[160,162]})],{pr:[tap],t:6});
+W('q27',['Un talon sur le banc','Monte les hanches, tiens 2 s'],[M(B0,{F:[148,120],F2:[134,92]}),M(B1,{F:[148,120],F2:[146,66]})],{pr:[tap,['banc',142,48,130]]});
+W('p41',['Fesses décollées, talons qui glissent','Tends les jambes, puis ramène'],[M(B1,{F:[130,162]}),M(B1,{h:[98,140],F:[168,161]})],{pr:[tap]});
+W('q22',['Talons sur le ballon, fesses décollées','Une jambe levée, freine l\'extension'],[M(B1,{F:[132,122],F2:[132,122]}),M(B1,{h:[97,136],F:[168,122],F2:[158,86]})],{pr:[tap],ob:[['sw','F1',2,24]],t:5});
+W('q36',['Sur le côté, coude et genou au sol','Lève les hanches et la jambe du dessus'],[{flo:1,h:[102,158],s:[55,140],hd:[38,128],E:[56,161],H:[78,163],E2:[76,142],H2:[98,150],F:[158,150],T:[166,148],F2:[176,156],kb:-1,kb2:-1},{flo:1,h:[102,145],s:[55,131],hd:[36,125],E:[56,161],H:[78,163],E2:[74,130],H2:[96,132],F:[158,146],T:[166,144],F2:[172,116],kb:-1,kb2:-1}],{pr:[tap]});
+const CP0={flo:1,h:[104,157],s:[58,138],hd:[41,127],E:[58,161],H:[80,163],E2:[80,140],H2:[100,148],F:[172,122],F2:[170,154]},CP1={flo:1,h:[108,134],s:[59,130],hd:[39,127],E:[58,161],H:[80,163],E2:[82,124],H2:[104,122],F:[178,122],F2:[178,140]};
+W('p48',['Cheville du dessus sur le banc','Lève le corps, tiens droit'],[CP0,CP1],{pr:[tap,['banc',160,34,128]],t:6});
+W('q43',['Pied sur le banc, bassin bas','Remonte le bassin au-dessus de la ligne'],[CP0,CP1],{pr:[tap,['banc',160,34,128]]});
+W('q1',['Corps aligné, pied sur le banc','Ramène le genou libre vers la poitrine'],[CP1,M(CP1,{F2:[132,162]})],{pr:[tap,['banc',160,34,128]]});
+/* mollets */
+const C1={h:[98,80],s:[100,30],F:[98,156],T:[112,152]},C2={h:[104,66],s:[106,16],F:[103,142],T:[113,152]},ST=['banc',102,60,155],CL='Monte le plus haut possible, redescends';
+W('mollets p52',['Pointes sur une marche, talons bas',CL],[M(C1,{a:DN}),M(C2,{a:DN})],{ob:[hh],pr:[ST]});
+W('q57',['Monte sur deux pieds','Redescends lentement sur un seul'],[M(C2,{a:[40,20]}),M(C1,{a:[40,20],F2:[84,138]})],{pr:[ST],t:6});
+W('q54',['Pointes sur la marche, barre sur le dos','Arrête-toi à mi-hauteur et tiens'],[M(C1,{a:BK}),{h:[101,73],s:[103,23],a:BK,F:[100,149],T:[113,152]}],{ob:[bb],pr:[ST],t:7});
+W('q56',['Debout, pointes rentrées ou ouvertes',CL],[M(S0,{a:DN,T:[111,167]}),{h:[104,75],s:[106,25],a:DN,F:[103,151],T:[112,166]}]);
+W('p50 q51',['Assis, pointes sur la cale, talons bas',CL],[M(A0,{H:[108,104],F:[112,162],T:[125,156]}),{h:[78,116],s:[80,66],H:[108,96],F:[113,148],T:[124,156]}],{pr:[seat,['banc',116,30,159]],back:1,ob:[['roul','K1',0,-11]]});
+W('q55',['Assis, haltère sur un genou',CL],[M(A0,{H:[110,104],F:[112,162],T:[125,156],F2:[100,162]}),M(A0,{H:[110,94],F:[113,148],T:[124,156],F2:[100,162]})],{pr:[seat,['banc',116,30,159]],back:1,ob:[['hal','K1',0,-11]]});
+W('p51',['Buste penché, pointes sur la cale',CL],[{h:[98,80],s:[146,68],H:[158,108],F:[98,156],T:[112,152]},{h:[103,66],s:[151,56],H:[158,104],F:[103,142],T:[113,152]}],{pr:[['banc',102,40,155],['pot',160]]});
+W('q50',['Assis, talons au sol','Lève les pointes de pieds'],[M(A0,{a:[60,20],T:[125,167]}),M(A0,{a:[60,20],T:[121,150]})],{pr:[seat],back:1});
+W('q58',['Au fond du squat','Lève et descends les talons'],[M(S1,{a:GO,T:[111,167]}),{h:[72,114],s:[102,74],a:GO,F:[100,151],T:[111,166]}],{ob:[['kb','H1',0,0]]});
+W('p131',['Mains au mur, une jambe en arrière','Avance, talon arrière au sol, tiens'],[{h:[96,94],s:[114,48],H:[163,50],F:[116,162],F2:[56,162]},{h:[106,98],s:[126,52],H:[163,50],F:[116,162],F2:[56,162]}],{pr:[['mur',166]],t:6});
+W('q53',['Jambes presque tendues','Petits rebonds rapides sur les pointes'],[{h:[99,84],s:[101,34],a:[80,20],F:[99,158],T:[111,167]},{h:[99,66],s:[101,16],a:[80,20],F:[99,142],T:[107,154]}],{t:1.4});
+/* marches chargées */
+const wk=(a,u)=>[{h:[98,u?80:87],s:[100,u?30:37],a,F:[122,u?148:158],...(u?{T:[132,162]}:{}),F2:[74,152],T2:[82,164]},{h:[98,u?80:87],s:[100,u?30:37],a,F:[74,152],T:[82,164],F2:[122,u?148:158],...(u?{T2:[132,162]}:{})}];
+W('p74',['Haltères lourds, buste droit','Marche à petits pas'],wk(DN),{ob:[hh],t:2.4});
+W('q5',['Une charge d\'un seul côté','Marche sans te pencher'],wk(DN),{ob:[['kb','H1',0,4]],t:2.4});
+W('q52',['Haltères lourds, sur la pointe des pieds','Marche sans poser les talons'],wk(DN,1),{ob:[hh],t:2.4});
+W('q108',['Pince les disques entre les doigts','Marche sans les laisser glisser'],wk(DN),{ob:[['dis','H1',0,8]],t:2.4});
+/* abdominaux */
+W('p0',['Allongé, mains aux tempes','Enroule le haut du dos'],[M(G0,{a:[-50,-170]}),M(G0,{s:[58,138],hd:[44,122],cv:-6,a:[-25,-145]})],{pr:[tap]});
+W('p8',['Mains aux tempes, jambes levées','Coude vers le genou opposé, alterne'],[M(G0,{s:[56,140],hd:[41,125],cv:-5,a:[-25,-145],F:[124,114],T:[132,106],F2:[164,138]}),M(G0,{s:[58,138],hd:[44,122],cv:-5,a:[-20,-140],F:[164,138],F2:[124,114],T2:[132,106]})],{pr:[tap],t:2.6});
+W('q8',['Mains sous le bas du dos','Décolle juste la tête et les épaules'],[M(G0,{H:[90,161],F2:[172,161]}),M(G0,{s:[49,150],hd:[29,140],H:[90,161],F2:[172,161]})],{pr:[tap],t:6});
+W('p5',['Banc incliné vers le bas, pieds calés','Remonte le buste'],[{h:[112,106],s:[66,126],hd:[46,133],a:[-10,-140],F:[152,132]},{h:[112,106],s:[104,57],a:[70,-70],F:[152,132]}],{pr:[['pad',44,146,126,118],['pot',128]],back:1});
+W('p4',['Allongé, bras derrière la tête','Monte bras et jambes en même temps'],[{h:[100,158],s:[50,158],hd:[28,156],a:[-177,-179],F:[175,160]},{h:[100,158],s:[66,121],a:[-25,-28],F:[152,103]}],{pr:[tap]});
+W('p13',['Allongé, bas du dos collé au sol','Décolle bras et jambes, tiens'],[{h:[100,158],s:[50,158],hd:[28,156],a:[-177,-179],F:[175,160]},{h:[100,158],s:[52,145],hd:[33,136],a:[-160,-163],F:[172,136]}],{pr:[tap],t:6});
+W('p1',['Suspendu, corps droit','Monte les jambes sans élan'],[H0,M(H0,{F:[170,98],T:[176,86]})],{pr:[['fixe',104,10]]});
+W('q2',['Suspendu, jambes levées','Balance les jambes d\'un côté à l\'autre'],[{h:[100,110],s:[100,60],H:[124,12],H2:[76,12],F:[168,80],F2:[156,72]},{h:[100,110],s:[100,60],H:[124,12],H2:[76,12],F:[106,36],F2:[94,36]},{h:[100,110],s:[100,60],H:[124,12],H2:[76,12],F:[44,72],F2:[32,80]}],{v:'f',pr:[['trav',12]]});
+W('p3',['À genoux, mains sur la roue','Roule loin devant, dos plat, reviens'],[{h:[66,125],s:[106,108],hd:[125,101],H:[112,158],F:[26,160],T:[16,164]},{h:[92,139],s:[140,130],hd:[160,128],H:[184,155],F:[26,160],T:[16,164]}],{pr:[tap],ob:[['roue','H1',0,2]]});
+W('p71',['À genoux, mains sur une serviette','Glisse les bras loin devant, reviens'],[{h:[66,125],s:[106,110],hd:[125,103],H:[114,161],F:[26,160],T:[16,164]},{h:[84,133],s:[130,140],hd:[150,142],H:[178,162],F:[26,160],T:[16,164]}],{pr:[tap]});
+W('p2',['À genoux, corde près de la tête','Enroule le buste vers le sol'],[{h:[72,125],s:[84,77],a:[-10,-110],F:[34,160],T:[24,164]},{h:[72,125],s:[112,104],hd:[124,122],cv:10,a:[45,-70],F:[34,160],T:[24,164]}],{ca:[['H1',[150,-6]]],pr:[tap,['poul',154,-6]]});
+W('p6',['Tiens le banc, corps à la verticale','Descends d\'un bloc, sans te plier'],[{h:[68,72],s:[52,118],hd:[31,114],H:[14,116],F:[92,0],T:[96,-12]},{h:[98,99],s:[52,118],hd:[31,114],H:[14,116],F:[168,70],T:[180,66]}],{pr:[['banc',6,86]]});
+W('q6',['Banc incliné, cuisses levées','Enroule le bassin vers la poitrine'],[M(I0,{H:[52,50],F:[144,112]}),{h:[96,108],s:[70,85],hd:[56,71],cv:-7,H:[52,50],F:[122,62]}],{pr:[inc]});
+W('p7',['Assis, buste un peu en arrière','Tourne le ballon d\'un côté à l\'autre'],[{h:[100,151],s:[100,103],H:[144,137],H2:[134,141],fl:1,K:[118,129],K2:[86,129],F:[112,163],F2:[90,163]},{h:[100,151],s:[100,103],H:[66,141],H2:[56,137],fl:1,K:[114,129],K2:[82,129],F:[110,163],F2:[88,163]}],{v:'f',ob:[['mb','HM',0,0]],pr:[tap]});
+const CH=(o)=>[M(V0,{s:[104,36],H:[140,-2],H2:[132,-4],F:[122,162],F2:[78,162]}),{h:[98,94],s:[92,46],H:[70,96],H2:[60,92],F:[122,162],F2:[78,162]}];
+W('p9',['Mains hautes, câble sur le côté','Tire en diagonale vers la hanche'],CH(),{v:'f',ca:[['HM',[184,-10]]],pr:[['poul',188,-8]]});
+W('p27',['Ballon à la hanche','Monte-le en diagonale en soufflant'],CH().reverse(),{v:'f',ob:[['mb','HM',0,0]],t:6});
+W('q133',['Ballon à la hanche, de profil au mur','Tourne et lance contre le mur'],[{h:[98,94],s:[92,46],H:[70,96],H2:[60,92],F:[122,162],F2:[78,162]},M(V0,{s:[108,36],H:[158,54],H2:[134,52],F:[122,162],F2:[78,162]})],{v:'f',ob:[['mb','HM',6,0]],pr:[['mur',184]],t:2.4});
+W('q3',['Bout de la barre d\'un côté','Fais un arc de cercle jusqu\'à l\'autre'],[M(V0,{H:[146,74],H2:[134,78],F:[122,162],F2:[78,162]}),M(V0,{H:[106,-10],H2:[94,-10],F:[122,162],F2:[78,162]}),M(V0,{H:[66,78],H2:[54,74],F:[122,162],F2:[78,162]})],{v:'f',ob:[['dis','HM',0,0]]});
+W('p10',['Un haltère d\'un seul côté','Penche-toi sur le côté, redresse-toi'],[M(V0,{a:[86,88],a2:[150,10]}),M(V0,{s:[124,42],hd:[134,25],a:[88,90],a2:[190,60]})],{v:'f',ob:[hh]});
+const PA=[M(V0,{fs:1,E:[124,58],H:[106,62],E2:[76,58],H2:[94,62]}),M(V0,{fs:1,E:[111,54],H:[104,70],E2:[89,54],H2:[96,70],hr:9})];
+W('p11',['Mains à la poitrine, câble sur le côté','Tends les bras devant, ne tourne pas'],PA,{v:'f',ca:[['HM',[186,64]]],pr:[['poul',188,64]]});
+W('p26',['Mains à la poitrine, élastique sur le côté','Tends les bras devant, ne tourne pas'],PA,{v:'f',el:[['HM',[188,64]]],pr:[['pot',190]]});
+W('q9',['À genoux, corde de la poulie haute','Tends les bras devant, ventre serré'],[M(K0,{a:[50,-60]}),M(K0,{a:[0,-8]})],{ca:[['H1',[184,-6]]],pr:[tap,['poul',188,-6]]});
+W('p12',['Bras tendus, charge à côté de toi','Attrape-la et passe-la sous le buste'],[M(P0,{H2:[148,164],H:[130,160]}),M(P0,{H2:[148,164],H:[166,160]})],{ob:[['kb','H1',0,0]]});
+W('p14',['Mains sur les cuisses, souffle à fond','Rentre le ventre et tiens'],[{h:[88,92],s:[108,46],H:[104,96],F:[98,162]},{h:[88,92],s:[108,46],cv:-4,H:[104,96],F:[98,162]}],{t:6,ar:{l:[[136,76,112,76]]}});
+W('p15',['Allongé, souffle à fond','Rentre le ventre, ouvre les côtes'],[M(G0,{H:[98,146]}),M(G0,{cv:3,H:[98,150]})],{pr:[tap],t:6,ar:{l:[[80,116,80,140]]}});
+W('p17',['Ballon entre les genoux','Souffle et serre le ballon'],[M(G0,{H:[100,163]}),M(G0,{h:[98,156],H:[100,163]})],{pr:[tap],ob:[['mb','K1',2,-4]],t:5,ar:{l:[[164,110,144,120]]}});
+W('p23',['Jambes levées, mains sur les cuisses','Pousse mains et cuisses l\'une contre l\'autre'],[M(G0,{H:[100,132],F:[136,118],T:[140,106]}),M(G0,{H:[94,133],F:[131,117],T:[135,105]})],{pr:[tap],t:5});
+const SW=['balle',84,140,28],SB={h:[84,106],s:[86,56],H:[112,96],F:[120,162]};
+W('p16',['Assis sur le ballon, inspire','Souffle, remonte le bas du ventre'],[SB,M(SB,{s:[86,53],h:[84,105]})],{pr:[SW],back:1,t:6,ar:{l:[[130,120,130,92]]}});
+W('p24',['Assis sur le ballon, dos droit','Bascule le bassin, avant puis arrière'],[M(SB,{h:[90,107],cv:4}),M(SB,{h:[78,107],cv:-6})],{pr:[SW],back:1,t:5});
+W('p25',['Assis sur le ballon, dos droit','Lève un genou, puis l\'autre'],[M(SB,{F2:[120,162]}),M(SB,{F:[124,136]})],{pr:[SW],back:1,t:4});
+W('p18',['Allongé, genoux pliés','Glisse un talon loin, ramène-le'],[M(G0,{H:[98,163],F2:[134,162]}),M(G0,{H:[98,163],F:[172,161],F2:[134,162]})],{pr:[tap],t:5});
+W('p20',['Mains vers le plafond, pieds au sol','Allonge une jambe en soufflant'],[M(G0,{a:[-90,-90],F2:[134,162]}),M(G0,{a:[-90,-90],F:[172,160],F2:[134,162]})],{pr:[tap],t:5});
+W('p21',['À quatre pattes','Décolle les genoux de 2 cm, tiens'],[M(Q0,{F:[44,157],T:[50,167]}),M(Q0,{h:[74,119],F:[46,155],T:[52,167]})],{pr:[tap],t:6});
+W('q4',['À quatre pattes, genoux décollés','Avance, puis tire la charge d\'un bras'],[M(Q0,{h:[74,119],F:[46,155],T:[52,167],H2:[150,163],H:[118,162]}),M(Q0,{h:[80,119],F:[60,155],T:[66,167],F2:[42,155],T2:[48,167],H2:[150,163],a:[-170,95]})],{ob:[['kb','H1',0,2]]});
+W('p28',['Assis, mains sur un bâton vertical','Appuie vers le bas et grandis-toi'],[M(A0,{H:[112,92]}),M(A0,{s:[80,62],H:[112,94]})],{st:[[[112,72],[112,167]]],pr:[seat],back:1,t:6,ar:{l:[[46,54,46,22]]}});
+W('planche',['Avant-bras au sol, corps droit','Ventre et fesses serrés, tiens'],[M(PL,{h:[104,152]}),PL],{pr:[tap],t:6});
+W('q7',['Avant-bras au sol, pieds qui glissent','Recule tout le corps, puis reviens'],[PL,M(PL,{h:[90,147],s:[139,137],hd:[159,131],F:[16,157],T:[22,167]})],{pr:[tap]});
+W('q0',['Avant-bras sur le ballon, corps droit','Fais de petits cercles avec les bras'],[{flo:1,h:[98,128],s:[146,113],hd:[165,105],E:[146,117],H:[168,112],F:[26,152],T:[32,166]},{flo:1,h:[98,128],s:[148,111],hd:[167,103],E:[154,115],H:[176,112],F:[26,152],T:[32,166]}],{ob:[['sw','E1',8,26]],t:2.4});
+W('p29',['Mains au mur, corps incliné','Pousse le mur et monte un genou'],[{h:[80,87.5],s:[93,39],H:[143,50],F:[66,162],F2:[66,162]},{h:[82,87.5],s:[95,39],H:[143,50],F:[112,128],F2:[66,162]}],{pr:[['mur',147]]});
+/* poussées */
+W('pompes',['Bras tendus, corps droit','Descends la poitrine, repousse le sol'],[P0,P1]);
+W('q67',['Mains surélevées, corps droit','Descends plus bas que les mains, tiens 3 s'],[M(P0,{s:[147,99],h:[101,121],hd:[166,91],H:[148,150]}),M(P1,{H:[148,150]})],{pr:[['banc',136,24,155]],t:6});
+W('q66',['Bras écartés, corps droit','Descends vers une main, l\'autre tendue'],[M(P0,{H2:[148,164]}),M(P1,{H2:[186,160]})],{});
+W('q131',['Poitrine près du sol','Pousse fort, les mains décollent'],[P1,M(P0,{s:[146,98],h:[101,124],hd:[165,90],H:[152,146]})],{t:2});
+W('q136',['Mains sur les blocs','Tombe entre les blocs, repousse'],[M(P0,{s:[147,97],h:[101,120],hd:[166,89],H:[148,146]}),P1],{pr:[['banc',160,24,150]],t:2.4});
+W('p54',['Bras tendus sur les barres','Descends, coudes en arrière, remonte'],[{h:[97,90],s:[100,40],H:[104,90],F:[66,150],T:[56,156]},{h:[92,122],s:[112,76],H:[104,90],F:[58,162],T:[48,166]}],{pr:[['para',104,92]]});
+W('p87',['Mains sur le banc, derrière toi','Plie les coudes, repousse'],[{h:[86,112],s:[76,63],H:[66,113],F:[156,162]},{h:[92,142],s:[80,93],H:[66,113],F:[156,162]}],{pr:[['banc',26,44,118]]});
+W('p57',['En équilibre contre le mur','Descends la tête, repousse'],[{h:[96,64],s:[98,113],hd:[98,134],H:[98,164],F:[102,-10],T:[104,-15]},{h:[96,94],s:[98,143],hd:[102,158],H:[98,164],F:[102,20],T:[104,8]}],{pr:[['mur',112]]});
+W('q87',['Pieds sur la caisse, fesses hautes','Descends la tête entre les mains'],[{h:[92,62],s:[128,97],hd:[142,112],H:[138,147],F:[42,118],T:[46,126]},{h:[106,84],s:[140,121],hd:[153,137],H:[138,147],F:[42,118],T:[46,126]}],{pr:[['banc',14,40,128],['banc',126,26,152]]});
+const BU=[-90,-90],BD=[18,-95],PB='Descends à la poitrine, repousse';
+W('dc q60 q105',['Allongé, bras tendus',PB],[M(C0,{a:BU}),M(C0,{a:BD})],{ob:[bh],pr:[bench]});
+W('q63',['Allongé, bras tendus','Descends vers le cou, repousse'],[M(C0,{a:BU}),M(C0,{a:[0,-125]})],{ob:[bh],pr:[bench]});
+W('q62',['Allongé, jambes tendues sans appui',PB],[M(C0,{a:BU,F:[190,94]}),M(C0,{a:BD,F:[190,94]})],{ob:[bh],pr:[bench]});
+W('q64',['Haltères serrés l\'un contre l\'autre','Descends en les gardant serrés'],[M(C0,{a:BU}),M(C0,{a:BD})],{ob:[hh],pr:[bench]});
+W('inclinehalt',['Banc incliné, bras tendus',PB],[M(I0,{a:BU}),M(I0,{a:[45,-88]})],{ob:[hh],pr:[inc]});
+W('p53',['Tête en bas, bras tendus',PB],[{h:[112,104],s:[66,122],hd:[45,126],a:BU,F:[152,132]},{h:[112,104],s:[66,122],hd:[45,126],a:[0,-95],F:[152,132]}],{ob:[bh],pr:[['pad',40,140,124,116],['pot',90]]});
+const TB={...T0,s:[100,40]},FY=[M(TB,{fs:1,E:[138,44],H:[162,46],E2:[62,44],H2:[38,46]}),M(TB,{fs:1,E:[120,52],H:[107,58],E2:[80,52],H2:[93,58],hr:8.5})];
+W('p65',['Allongé, bras ouverts','Referme les bras au-dessus de toi'],FY,{v:'f',rot:1,ob:[hh,['hal','H2',0,0]]});
+W('q69',['Allongé, haltères aux hanches','Grand cercle jusqu\'au-dessus de la tête'],[M(TB,{a:[84,86]}),M(TB,{a:[0,-4]}),M(TB,{a:[-80,-84]})],{v:'f',rot:1,ob:[hh,['hal','H2',0,0]]});
+const CF=y=>[M(V0,{fs:1,E:[138,44],H:[160,y[0]],E2:[62,44],H2:[40,y[0]]}),M(V0,{fs:1,E:[126,(y[1]+44)/2],H:[106,y[1]],E2:[74,(y[1]+44)/2],H2:[94,y[1]],hr:7})];
+W('p63',['Bras ouverts, un câble de chaque côté','Ramène les mains devant toi'],CF([38,72]),{v:'f',ca:[['H1',[190,-6]],['H2',[10,-6]]],pr:[['poul',194,-6],['poul',6,-6]]});
+W('q68',['Mains basses, câbles au sol','Monte et croise les mains devant'],CF([84,42]),{v:'f',ca:[['H1',[190,160]],['H2',[10,160]]],pr:[['poul',194,160],['poul',6,160]]});
+W('p64',['Assis, bras ouverts','Rapproche les bras devant toi'],CF([46,60]).map((p,i)=>M(p,{h:[100,114],s:[100,64],E:[p.E[0],p.E[1]+28],H:[p.H[0],p.H[1]+28],E2:[p.E2[0],p.E2[1]+28],H2:[p.H2[0],p.H2[1]+28],fl:1,K:[116,124],K2:[84,124],F:[116,160],F2:[84,160]})),{v:'f',pr:[['banc',74,52,122]],back:1});
+W('q65',['À genoux, bout de la barre à l\'épaule','Pousse vers le haut et l\'avant'],[M(K0,{a:[70,-70],a2:DN}),M(K0,{a:[-42,-44],a2:DN})],{st:[['H1',[196,166]]],pr:[tap]});
+W('q137',['Petite flexion, barre à l\'épaule','Tends jambes et bras d\'un coup'],[M(S3,{a:[70,-70],a2:DN}),M(S0,{a:[-42,-44],a2:DN})],{st:[['H1',[196,166]]],t:2.4});
+W('q61',['Deux disques serrés entre les mains','Tends les bras en les écrasant'],[M(S0,{a:[60,-40]}),M(S0,{a:[2,0]})],{ob:[['dis','H1',4,0]]});
+W('q132',['Ballon contre la poitrine','Lance-le fort contre le mur'],[M(S3,{a:[60,-40]}),M(S0,{a:[-2,-4]})],{ob:[['mb','H1',8,0]],pr:[['mur',182]],t:2});
+W('q139',['Ballon à l\'épaule, pieds décalés','Tourne et lance d\'une main'],[{h:[84,92],s:[84,42],a:[60,-90],a2:[40,-20],F:[116,162],F2:[62,160]},{h:[100,90],s:[110,41],a:[-15,-18],a2:[110,60],F:[116,162],F2:[62,158]}],{ob:[['mb','H1',8,-2]],pr:[['mur',182]],t:2});
+/* épaules */
+const PU='Pousse au-dessus de la tête';
+W('militaire',['Barre devant les épaules',PU],[M(S0,{a:RK}),M(S0,{a:UP})],{ob:[bh]});
+W('p55',['Assis, haltères aux épaules',PU],[M(A0,{a:RK}),M(A0,{a:UP})],{ob:[hh],pr:[seat],back:1});
+W('p56',['Paumes vers toi, coudes devant','Tourne les mains en poussant vers le haut'],[M(A0,{a:[40,-100]}),M(A0,{a:UP})],{ob:[hh],pr:[seat],back:1});
+W('q83',['Assis au sol, jambes tendues',PU],[{h:[74,158],s:[76,108],a:RK,F:[148,161],T:[154,149]},{h:[74,158],s:[76,108],a:UP,F:[148,161],T:[154,149]}],{ob:[bh],pr:[tap]});
+W('q84',['Barre devant les épaules','Passe-la derrière la nuque, puis reviens'],[M(S0,{a:RK}),M(S0,{a:[-50,-120]}),M(S0,{a:[-10,-150]})],{ob:[bh]});
+W('p73',['Ventre sur le banc incliné','Lève les bras en Y'],[{h:[80,122],s:[116,87],a:[90,90],F:[26,156],T:[32,167]},{h:[80,122],s:[116,87],a:[-38,-40],F:[26,156],T:[32,167]}],{pr:[['pad',84,142,132,96],['pot',108]],ob:[hh]});
+W('q73',['Ventre sur le banc, bras pendants','Serre les omoplates sans plier les bras'],[{h:[80,122],s:[116,87],a:[90,90],F:[26,156],T:[32,167]},{h:[80,122],s:[112,81],a:[92,92],F:[26,156],T:[32,167]}],{pr:[['pad',84,142,132,96],['pot',108]],ob:[hh]});
+W('q78',['Ventre sur le banc, bras pendants','Tire les coudes vers le plafond, tiens'],[{h:[80,122],s:[116,87],a:[90,90],F:[26,156],T:[32,167]},{h:[80,122],s:[116,87],a:[-170,92],F:[26,156],T:[32,167]}],{pr:[['pad',84,142,132,96],['pot',108]],ob:[['kb','H1',0,0]]});
+W('q86',['Ventre sur le banc, bras pendants','Petits balanciers, bras tendus'],[{h:[80,122],s:[116,87],a:[90,90],F:[26,156],T:[32,167]},{h:[80,122],s:[116,87],a:[52,50],F:[26,156],T:[32,167]}],{pr:[['pad',84,142,132,96],['pot',108]],ob:[hh],t:2});
+W('q71',['À plat ventre sur un banc haut','Tire la barre vers le banc'],[{h:[72,88],s:[122,88],hd:[143,84],a:[90,90],F:[4,94],T:[-2,104]},{h:[72,88],s:[122,88],hd:[143,84],a:[-165,95],F:[4,94],T:[-2,104]}],{ob:[bh],pr:[['banc',50,76,100]]});
+W('p69',['Buste penché, bras pendants','Écarte les bras sur les côtés'],[{h:[100,88],s:[100,66],hd:[100,70],a:[92,90],F:[112,162],F2:[88,162]},{h:[100,88],s:[100,66],hd:[100,70],a:[-5,-2],F:[112,162],F2:[88,162]}],{v:'f',ob:[hh,['hal','H2',0,0]]});
+const LR=[M(V0,{a:[84,86]}),M(V0,{a:[4,2]})];
+W('p67',['Haltères le long du corps','Monte les bras sur les côtés'],LR,{v:'f',ob:[hh,['hal','H2',0,0]]});
+W('q80',['Disques le long du corps','Monte jusqu\'au-dessus de la tête'],[M(V0,{a:[84,86]}),M(V0,{a:[0,0]}),M(V0,{a:[-80,-98]})],{v:'f',ob:[['dis','H1',0,0],['dis','H2',0,0]]});
+W('p68',['Haltères devant les cuisses','Monte les bras devant toi'],[M(S0,{a:DN}),M(S0,{a:[0,-1]})],{ob:[hh]});
+W('q82',['Penché, accroché au poteau','Monte l\'autre bras sur le côté'],[{h:[106,88],s:[88,42],H:[146,60],a2:[96,92],F:[134,162],F2:[116,162]},{h:[106,88],s:[88,42],H:[146,60],a2:[176,180],F:[134,162],F2:[116,162]}],{v:'f',ca:[['H2',[150,160]]],pr:[['pot',150]]});
+W('q85',['Disque tenu à bout de bras','Tourne-le comme un volant'],[M(V0,{fs:1,E:[122,50],H:[116,56],E2:[78,50],H2:[84,56]}),M(V0,{fs:1,E:[120,40],H:[104,41],E2:[84,58],H2:[96,71]})],{v:'f',ob:[['disg','HM',0,0]],t:3});
+W('q88',['Sur le côté, bras vers le sol','Monte le bras tendu vers le plafond'],[M(C0,{a:[90,90],a2:[-10,-10]}),M(C0,{a:[0,0],a2:[-10,-10]}),M(C0,{a:[-90,-90],a2:[-10,-10]})],{ob:[hh],pr:[bench]});
+W('q89',['Câbles croisés, mains basses','Monte les bras en Y'],[M(V0,{a:[98,100]}),M(V0,{a:[-55,-57]})],{v:'f',ca:[['H1',[12,160]],['H2',[188,160]]],pr:[['poul',194,160],['poul',6,160]]});
+W('q81',['Barre devant les cuisses','Coudes hauts, tourne, puis pousse'],[M(V0,{a:[86,88]}),M(V0,{a:[0,90]}),M(V0,{a:[0,-90]}),M(V0,{a:[-78,-88]})],{v:'f',ob:[['barf','HM',0,0]],t:6});
+W('p72',['Charge en main, bras tendus','Hausse les épaules, redescends'],[M(S0,{a:DN}),M(S0,{s:[100,29],hd:[101,15],a:DN})],{ob:[hh]});
+W('q77 p101',['Dos au mur, coudes pliés','Glisse les bras vers le haut'],[M(V0,{a:[40,-85]}),M(V0,{a:[-62,-78]})],{v:'f',t:5});
+W('p76',['Élastique devant la poitrine','Écarte les bras, serre le dos'],ILL.m_ouvre.p,{v:'f',el:[['H1','H2']]});
+/* tirages */
+const FX=[['fixe',104,10]],PT='Tire la poitrine vers la barre';
+W('tractions p58 q99',['Suspendu, bras tendus',PT],[H0,H1],{pr:FX});
+W('q74',['Suspendu, bras tendus','Monte à mi-hauteur, bloque, finis'],[H0,{h:[98,90],s:[100,40],H:[104,10],F:[66,137],T:[56,142]},H1],{pr:FX,t:6});
+W('q135',['Suspendu, bras tendus','Tire d\'un coup, très vite'],[H0,H1],{pr:FX,t:2});
+W('p75',['Suspendu, épaules relâchées','Baisse les épaules sans plier les bras'],[M(H0,{hd:[101,43]}),M(H0,{h:[97,107.5],s:[99,58],hd:[100,33],F:[65,155],T:[55,160]})],{pr:FX});
+W('p91',['Attrape la barre','Reste suspendu et respire'],[H0,M(H0,{h:[102,111],F:[74,160],T:[64,165]})],{pr:FX,t:6});
+W('p59',['Assis, bras tendus en haut','Tire vers le haut de la poitrine'],[{h:[78,112],s:[80,62],a:[-65,-65],F:[116,162]},{h:[78,112],s:[74,63],a:[80,-60],F:[116,162]}],{ca:[['H1',[112,-12]]],pr:[seat],back:1});
+W('p70',['Bras tendus, mains hautes','Tire vers les cuisses, bras tendus'],[{h:[90,88],s:[108,41],a:[-28,-32],F:[98,162]},{h:[90,88],s:[108,41],a:[98,92],F:[98,162]}],{ca:[['H1',[184,-6]]],pr:[['poul',188,-6]]});
+W('q75',['Bras tendus, corde en main','Tire vers les cuisses et écarte la corde'],[{h:[90,88],s:[108,41],a:[-28,-32],F:[98,162]},{h:[90,88],s:[108,41],a:[104,98],F:[98,162]}],{ca:[['H1',[184,-6]]],pr:[['poul',188,-6]]});
+const RW=[M(S2,{a:[94,92]}),M(S2,{a:[-160,96]})],RT='Tire vers le ventre, coudes en arrière';
+W('rowing p61',['Buste penché, dos plat',RT],RW,{ob:[bh]});
+W('rowinghalt',['Une main en appui sur le banc','Tire l\'haltère vers la hanche'],RW.map(p=>M(p,{H2:[142,122]})),{ob:[hh],pr:[['banc',124,60]]});
+W('q70',['Buste penché, bout de la barre en main','Tire le coude haut en arrière'],RW.map(p=>M(p,{a2:[60,-20]})),{st:[['H1',[190,166]]],ob:[['dis','H1',6,0]]});
+W('q72',['Une main en appui, charge lourde','Tire vers la hanche avec énergie'],RW.map(p=>M(p,{H2:[142,122]})),{ob:[hh],pr:[['banc',124,60]],t:2.6});
+const SR=[{h:[62,126],s:[68,76],a:[14,8],F:[134,140],T:[140,128]},{h:[62,126],s:[62,76],a:[130,4],F:[134,140],T:[140,128]}];
+W('p60',['Assis, bras tendus, dos droit',RT],SR,{ca:[['H1',[188,94]]],pr:[['banc',38,46,136],['poul',190,94]],back:1});
+W('p77',['Assis, bras tendus, dos droit','Tire vers la poitrine, coudes ouverts'],[SR[0],M(SR[1],{a:[150,-4]})],{ca:[['H1',[188,80]]],pr:[['banc',38,46,136],['poul',190,80]],back:1});
+const IR=[{h:[111,142],s:[62,132],hd:[41,128],H:[68,82],F:[182,162],T:[186,150]},{h:[116,120],s:[69,102],hd:[49,95],H:[68,82],F:[182,162],T:[186,150]}];
+W('p62',['Sous la barre, corps droit',PT],IR,{ob:[['tube','H1',0,0]]});
+W('q79',['Pieds surélevés, corps droit',PT],IR.map((p,i)=>M(p,{h:[p.h[0],p.h[1]-6],F:[180,146],T:[184,134]})),{ob:[['tube','H1',0,0]],pr:[['banc',164,32,152]]});
+W('q134',['Sous la barre, corps droit','Tire très vite, lâche un instant'],IR,{ob:[],pr:[['fixe',68,82]],t:1.8});
+/* biceps */
+const CU='Plie les coudes, coudes fixes',C=(a,b,A=S0)=>[M(A,{a}),M(A,{a:b})];
+W('p78 q94',['Bras tendus, paumes vers l\'avant',CU],C([88,84],[84,-55]),{ob:[bh]});ILL.q94={...ILL.p78,c:['Un haltère tenu à plat, à deux mains',CU],ob:[hh]};
+W('p90',['Bras tendus, paumes vers toi',CU],C([88,84],[84,-55]),{ob:[bh]});
+W('p79',['Haltères le long du corps','Monte un bras, puis l\'autre'],[M(S0,{a:[88,84],a2:[84,-55]}),M(S0,{a:[84,-55],a2:[88,84]})],{ob:[hh,['hal','H2',0,0]]});
+W('q95',['Haltères le long du corps','Monte vers l\'épaule opposée'],[M(V0,{a:[86,88]}),M(V0,{a:[86,-140],a2:[94,92]})],{v:'f',ob:[hh,['hal','H2',0,0]]});
+W('q92',['Paumes en haut pour monter','Paumes en bas pour redescendre'],C([88,84],[84,-55]),{ob:[hh],t:5});
+W('q93',['Barre contre les cuisses','Coudes en arrière, barre collée au corps'],C([88,86],[132,-50]),{ob:[bh]});
+W('q91',['Dos à la poulie, bras en arrière','Plie le coude sans avancer le bras'],[M(S0,{a:[122,118],a2:[60,0]}),M(S0,{a:[118,-25],a2:[60,0]})],{ca:[['H1',[14,158]]],pr:[['poul',8,160]]});
+W('p80 q96',['Banc incliné, bras pendants',CU],[M(I0,{a:[92,88]}),M(I0,{a:[88,-60]})],{ob:[hh],pr:[inc]});
+const PC=[M(A0,{a:[42,40]}),M(A0,{a:[42,-72]})],PD=[seat,['pad',88,92,122,120],['pot',118]];
+W('p81',['Bras posés sur le pupitre',CU],PC,{ob:[bh],pr:PD,back:1});
+W('q97',['Un bras posé sur le pupitre',CU],PC.map(p=>M(p,{a2:[60,20]})),{ob:[hh],pr:PD,back:1});
+W('q90',['Poitrine contre le banc, bras pendants',CU],[{h:[72,104],s:[104,66],a:[90,88],F:[84,162]},{h:[72,104],s:[104,66],a:[88,-40],F:[84,162]}],{ob:[bh],pr:[['pad',84,120,112,84],['pot',98]]});
+W('p82',['Assis, coude contre la cuisse',CU],[{h:[78,116],s:[106,75],a:[82,80],a2:[110,30],F:[118,162]},{h:[78,116],s:[106,75],a:[82,-70],a2:[110,30],F:[118,162]}],{ob:[hh],pr:[seat],back:1});
+W('q98',['Anneaux en main, coudes pliés','Avance le corps, bras en arrière'],[{h:[88,91],s:[98,42],H:[88,58],F:[64,162]},{h:[104,102],s:[134,62],H:[88,58],F:[64,162]}],{el:[['H1',[88,-16]]]});
+W('p88',['Avant-bras sur les cuisses, paumes en haut','Monte et descends les poignets'],[M(A0,{a:[62,18]}),M(A0,{a:[62,-4]})],{ob:[hh],pr:[seat],back:1,t:3});
+W('p89',['Avant-bras sur les cuisses, paumes en bas','Lève et baisse les mains'],[M(A0,{a:[62,18]}),M(A0,{a:[62,-4]})],{ob:[hh],pr:[seat],back:1,t:3});
+W('p92 q109',['Bâton à bout de bras, poids en bas','Enroule la corde avec les poignets'],[M(S0,{a:[8,0]}),M(S0,{a:[8,0]})],{cd:[['H1',96,24]],t:6});
+/* triceps */
+W('p83',['Coudes au corps, corde en main','Tends les bras vers le bas'],C([88,-35],[88,84]),{ca:[['H1',[136,-12]]],pr:[['poul',140,-10]]});
+W('q107',['Coudes au corps, paumes en haut','Tends les bras vers le bas'],C([88,-35],[88,84]),{ca:[['H1',[136,-12]]],pr:[['poul',140,-10]]});
+const SK=C([-90,-90],[-95,-215],C0);
+W('p84',['Allongé, bras tendus','Plie les coudes, barre vers le front'],SK,{ob:[bh],pr:[bench]});
+W('q100',['Allongé, bras tendus','Barre vers le cou, coudes en avant'],C([-90,-90],[-35,-175],C0),{ob:[bh],pr:[bench]});
+W('q102',['Allongé, bras tendus','Barre au menton, puis poitrine, pousse'],[M(C0,{a:[-90,-90]}),M(C0,{a:[-80,-200]}),M(C0,{a:BD})],{ob:[bh],pr:[bench],t:6});
+W('q101',['Allongé, bras tendus','Coudes ouverts, haltères vers la poitrine'],[M(TB,{fs:1,E:[126,44],H:[110,50],E2:[74,44],H2:[90,50],hr:8.5}),M(TB,{fs:1,E:[138,46],H:[114,56],E2:[62,46],H2:[86,56]})],{v:'f',rot:1,ob:[hh,['hal','H2',0,0]]});
+W('q104',['Allongé, bras tendus','Haltères aux épaules, bras en arrière, pousse'],[M(C0,{a:[-90,-90]}),M(C0,{a:[-95,-225]}),M(C0,{a:[-135,-250]})],{ob:[hh],pr:[bench],t:6});
+W('p85',['Bras tendus au-dessus de la tête','Plie les coudes derrière la tête'],C([-88,-88],[-82,-225],A0),{ob:[hh],pr:[seat],back:1});
+W('q103',['Main derrière le cou, câble','Tends le bras en diagonale vers le haut'],[M(S0,{a:[-60,-200],a2:DN}),M(S0,{a:[-50,-52],a2:DN})],{ca:[['H1',[14,120]]],pr:[['poul',8,120]]});
+W('q106',['Dos à la poulie, corde derrière la nuque','Tends les bras vers l\'avant'],[{h:[82,92],s:[108,49],a:[-40,-185],F:[118,162],F2:[66,160]},{h:[82,92],s:[108,49],a:[-38,-40],F:[118,162],F2:[66,160]}],{ca:[['H1',[12,-4]]],pr:[['poul',8,-4]]});
+W('p86',['Buste penché, coude haut','Tends le bras vers l\'arrière'],[M(S2,{a:[178,90],a2:[60,20]}),M(S2,{a:[178,172],a2:[60,20]})],{ob:[hh]});
+W('p66',['Allongé, haltère au-dessus de toi','Descends-le derrière la tête'],C([-90,-90],[-160,-168],C0),{ob:[hh],pr:[bench]});
+/* haltérophilie */
+const OH=M(S1,{a:[-88,-88]}),CF1=M(S1,{a:FR}),EX1={h:[100,76],s:[100,26],a:DN,F:[100,152],T:[111,165]},O={t:4.5},HK={h:[74,98],s:[112,66],a:[96,94],F:[98,162]};
+W('arrache',['Dos plat, barre au sol','Grandis-toi d\'un coup','Passe dessous, bras tendus'],[FL,EX1,OH],{ob:[bh],...O});
+W('epaule',['Dos plat, barre au sol','Grandis-toi d\'un coup','Barre aux épaules, puis au-dessus'],[FL,EX1,CF1,M(S0,{a:UP})],{ob:[bh],t:6});
+W('q117',['Barre au niveau des genoux','Grandis-toi d\'un coup','Passe dessous, bras tendus'],[HK,EX1,OH],{ob:[bh],...O});
+W('q118',['Barre à mi-cuisse','Grandis-toi d\'un coup','Passe dessous, coudes hauts'],[HK,EX1,CF1],{ob:[bh],...O});
+W('q119',['Barre au-dessus de la tête','Descends, bras verrouillés'],[M(S0,{a:UP}),OH],{ob:[bh]});
+W('q110 q111',['Barre sur la nuque','Passe sous la barre, bras tendus'],[M(S0,{a:[-10,-150]}),OH],{ob:[bh],t:3});
+W('q112',['Barre aux hanches, jambes tendues','Passe vite dessous, coudes hauts'],[M(S0,{a:DN}),CF1],{ob:[bh],t:3});
+W('q113',['Barre devant les épaules','Un pied devant, bras tendus'],[M(S0,{a:RK}),{h:[92,104],s:[94,54],a:UP,F:[126,162],F2:[44,156],T2:[52,166]}],{ob:[bh],t:3});
+W('q120',['Barre aux hanches, jambes tendues','Passe vite dessous, bras tendus'],[M(S0,{a:DN}),OH],{ob:[bh],t:3});
+W('q121',['Dos plat, barre au sol','Tire haut, coudes au-dessus de la barre'],[FL,{h:[100,76],s:[100,26],a:[8,125],F:[100,152],T:[111,165]}],{ob:[bh],t:3});
+/* sauts */
+const J0=M(S3,{h:[78,112],s:[104,69],a:[140,120]}),J1={h:[98,64],s:[100,14],a:[-60,-65],F:[98,140],T:[106,152]},LD=M(S3,{h:[80,108],s:[104,64],a:[40,10]});
+W('cmj',['Fléchis, bras en arrière','Saute le plus haut possible'],[J0,J1],{t:2});
+W('q126',['Fléchis, bras en arrière','Saute, genoux vers la poitrine'],[J0,{h:[92,70],s:[102,21],a:[40,10],F:[112,98],T:[122,106]}],{t:2});
+W('q129',['Barre en main, demi-squat','Saute en gardant la barre'],[M(S3,{a:DN}),{h:[98,66],s:[100,16],a:DN,F:[98,142],T:[106,154]}],{ob:[['bar','H1',0,4]],t:2});
+const mv=(p,d)=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,/^(h|s|F|T|F2|T2|hd|H)$/.test(k)?[v[0]+d,v[1]]:v]));
+W('q123',['Fléchis, bras en arrière','Saute loin devant','Atterris souple, genoux fléchis'],[mv(J0,-50),{h:[90,76],s:[104,28],a:[-40,-45],F:[116,138]},mv(LD,46)],{t:3});
+W('q124',['Sur un pied, fléchis','Saute loin, retombe sur le même pied'],[mv(M(J0,{F2:[64,140]}),-46),mv(M(LD,{F2:[62,136]}),44)],{t:2.6});
+W('q125',['Sur un pied, l\'autre derrière','Saute sur l\'autre pied, tiens'],[{h:[62,106],s:[66,57],a:[70,30],a2:[120,60],F:[92,150],F2:[52,162]},{h:[100,92],s:[100,42],a:[60,40],a2:[120,140],F:[116,150],F2:[84,150]},{h:[138,106],s:[134,57],a:[60,120],a2:[110,150],F:[148,162],F2:[108,150]}],{v:'f',t:2.6});
+W('q128',['Fléchis devant la haie','Saute par-dessus','Atterris et enchaîne'],[mv(J0,-46),{h:[98,58],s:[108,9],a:[10,-10],F:[112,100],T:[122,108]},mv(LD,48)],{pr:[['haie',104]],t:3});
+W('q122',['Debout sur la caisse','Laisse-toi tomber, fléchis','Rebondis aussitôt vers le haut'],[{h:[36,60],s:[38,10],a:[60,40],F:[36,136]},mv(LD,16),mv(J1,24)],{pr:[['banc',10,48,142]],t:3});
+W('q130',['Assis sur le banc','Saute directement sur la caisse'],[{h:[44,114],s:[56,65],a:[120,100],F:[74,162]},{h:[122,92],s:[142,46],a:[10,-5],F:[142,130]}],{pr:[['banc',22,40,124],['banc',122,60,136]],t:2.4});
+W('q138',['Ballon entre les pieds','Grandis-toi et lance derrière toi'],[M(S2,{h:[70,106],s:[112,86],a:[98,96]}),{h:[100,76],s:[94,27],a:[-105,-112],F:[100,152],T:[111,165]}],{ob:[['mb','H1',0,-4]],t:2.4});
+/* mobilité */
+W('p93',['Dos creux, regarde devant','Dos rond, rentre le menton'],[M(Q0,{cv:9,hd:[144,102]}),M(Q0,{cv:-14,hd:[142,134]})],{pr:[tap],t:6});
+W('p22',['À quatre pattes','Tends un bras et la jambe opposée'],ILL.birddog.p,{pr:[tap],t:6});
+W('p19',['Sur le dos, jambes levées','Pose un talon, puis change'],ILL.m_talon.p,{pr:[tap],t:5});
+W('p100',ILL.thoracique.c,ILL.thoracique.p,{pr:[tap],ar:ILL.thoracique.ar});
+W('p94',['À quatre pattes, un bras vers le haut','Passe-le sous le buste, tiens'],[M(Q0,{H2:[127,164],a:[-88,-90]}),M(Q0,{s:[122,138],hd:[140,150],H2:[148,160],a:[150,170]})],{pr:[tap],t:6});
+W('p97',['À quatre pattes','Avance les mains, poitrine vers le sol'],[Q0,{h:[76,124],s:[119,150],hd:[138,157],H:[168,163],F:[42,161],T:[34,165]}],{pr:[tap],t:6});
+W('p98',['À quatre pattes','Assieds-toi sur les talons, bras loin devant'],[Q0,{h:[56,137],s:[102,151],hd:[122,157],H:[152,163],F:[42,161],T:[34,165]}],{pr:[tap],t:6});
+W('p112',['Fesses sur les talons, bras devant','Passe un bras dessous, tourne le buste'],[{h:[56,137],s:[102,149],hd:[122,155],H:[152,163],F:[42,161],T:[34,165]},{h:[56,137],s:[102,149],hd:[121,157],H2:[152,163],H:[70,163],F:[42,161],T:[34,165]}],{pr:[tap],t:6});
+W('p103',['À plat ventre, mains sous les épaules','Lève la poitrine, hanches au sol'],[{h:[92,160],s:[142,158],hd:[163,154],H:[138,165],F:[16,162],T:[6,166]},{h:[92,160],s:[132,130],hd:[146,114],cv:-8,H:[140,165],F:[16,162],T:[6,166]}],{pr:[tap],t:6});
+W('p96',['Rouleau sous le haut du dos','Laisse le dos s\'étendre par-dessus'],[{h:[104,158],s:[62,132],hd:[46,119],a:[-30,-140],F:[140,162]},{h:[104,158],s:[56,145],hd:[36,146],cv:4,a:[-60,-170],F:[140,162]}],{pr:[tap,['balle',68,158,9]],t:6});
+/* vu de dessus */
+const KR={fl:1,K:[132,104],K2:[128,96],F:[128,140],F2:[124,132]},KL={fl:1,K:[72,96],K2:[68,104],F:[76,132],F2:[72,140]},LY={h:[100,86],s:[100,40]};
+W('p95',['Sur le côté, bras tendus devant','Ouvre le bras du dessus, tourne le buste'],[M(LY,{...KR,a:[0,0],a2:[0,0]}),M(LY,{...KR,a:[0,0],a2:[-90,-90]}),M(LY,{...KR,a:[0,0],a2:[-178,-178]})],{v:'f',rot:1,t:6});
+W('p109',['Sur le côté, bras tendus devant','Grand cercle avec le bras, par la tête'],[M(LY,{...KR,a:[0,0],a2:[0,0]}),M(LY,{...KR,a:[0,0],a2:[-90,-90]}),M(LY,{...KR,a:[0,0],a2:[-178,-178]}),M(LY,{...KR,a:[0,0],a2:[-260,-260]})],{v:'f',rot:1,t:7});
+W('p99',['Sur le côté, un genou devant','Attrape l\'autre pied, tourne le buste'],[M(LY,{fl:1,K:[134,96],F:[130,132],K2:[92,122],F2:[88,158],a:[60,60],a2:[110,100]}),M(LY,{fl:1,K:[134,96],F:[130,132],K2:[86,122],F2:[66,98],a:[62,60],a2:[118,80]})],{v:'f',rot:1,t:7});
+W('p105',['Sur le dos, bras écartés','Laisse tomber les genoux d\'un côté'],[M(LY,{...KR,a:[0,0]}),M(LY,{fl:1,K:[108,108],K2:[92,108],F:[108,132],F2:[92,132],a:[0,0]}),M(LY,{...KL,a:[0,0]})],{v:'f',rot:1,t:6});
+W('p104',['À plat ventre, bras écartés','Amène un pied vers la main opposée'],[M(LY,{a:[0,0],F:[110,160],F2:[90,160]}),M(LY,{a:[0,0],fl:1,K:[108,124],K2:[104,120],F:[110,160],F2:[138,102]})],{v:'f',rot:1,t:6});
+W('p117',['Genoux écartés, sur les avant-bras','Recule doucement le bassin, tiens'],[M(LY,{h:[100,84],a:[-60,-110],fl:1,K:[140,92],K2:[60,92],F:[138,128],F2:[62,128]}),M(LY,{h:[100,98],s:[100,52],a:[-65,-100],fl:1,K:[144,96],K2:[56,96],F:[140,132],F2:[60,132]})],{v:'f',rot:1,t:6});
+W('q49',['Sur le dos, talons joints','Tends les jambes en V, ramène'],[M(LY,{a:[70,80],fl:1,K:[136,100],K2:[64,100],F:[106,122],F2:[94,122]}),M(LY,{a:[70,80],fl:1,K:[128,118],K2:[72,118],F:[148,150],F2:[52,150]})],{v:'f',rot:1});
+W('p113',['Assis, genoux d\'un côté','Bascule les genoux de l\'autre côté'],[{h:[100,140],s:[100,90],a:[50,80],fl:1,K:[140,146],K2:[84,152],F:[132,162],F2:[116,162]},{h:[100,140],s:[100,90],a:[50,80],fl:1,K:[116,152],K2:[60,146],F:[84,162],F2:[68,162]}],{v:'f',t:5});
+W('p106',['Assis, bâton sur les épaules','Tourne le buste, bassin fixe'],[{h:[100,114],s:[100,64],a:[0,-40],fl:1,K:[114,124],K2:[86,124],F:[114,160],F2:[86,160]},{h:[100,114],s:[100,64],w:7,hd:[107,45],a:[0,-60],fl:1,K:[114,124],K2:[86,124],F:[114,160],F2:[86,160]}],{v:'f',st:[['H1','H2']],pr:[['banc',72,56,122]],back:1,t:5});
+W('p107',['Bras tendu contre le mur','Avance et tourne le buste'],[M(V0,{a:[0,-2],a2:[95,92]}),M(V0,{w:8,hd:[92,16],s:[98,36],a:[-2,-2],a2:[95,92],F2:[70,162]})],{v:'f',pr:[['mur',168]],t:6});
+W('p110',['À genoux, coudes sur le banc','Descends la poitrine, plie les coudes'],[{flo:1,h:[62,124],s:[106,106],hd:[125,99],E:[128,119],H:[152,112],F:[26,160],T:[16,164]},{flo:1,h:[56,126],s:[100,130],hd:[120,136],E:[124,119],H:[116,96],F:[26,160],T:[16,164]}],{pr:[['banc',116,66,124]],t:6});
+W('p114',['Grande fente, mains au sol','Tourne et lève un bras vers le plafond'],[{h:[82,130],s:[122,112],H:[126,162],F:[134,162],F2:[12,152],T2:[18,165]},{h:[82,130],s:[122,111],H2:[126,162],a:[-92,-91],F:[134,162],F2:[12,152],T2:[18,165]}],{t:5});
+W('p115',['Pied arrière contre le support','Redresse le buste, serre la fesse'],[{h:[86,130],s:[118,92],H:[124,126],F:[128,162],F2:[62,126],T2:[60,114]},{h:[84,126],s:[84,76],H:[122,110],F:[128,162],F2:[60,126],T2:[58,114]}],{pr:[['mur',42]],t:6});
+W('hanche p121',['Un genou au sol','Avance le bassin, buste droit, tiens'],[{h:[84,126],s:[84,76],H:[118,110],F:[122,162],F2:[44,160],T2:[34,164]},{h:[102,134],s:[100,84],H:[134,120],F:[122,162],F2:[44,160],T2:[34,164]}],{pr:[tap],t:6});
+W('p116',['Jambe avant pliée, l\'autre derrière','Penche le buste vers l\'avant'],[{h:[88,146],s:[94,97],H:[110,144],F:[108,162],F2:[16,162],T2:[6,165]},{h:[88,146],s:[132,136],hd:[152,142],H:[168,163],F:[108,162],F2:[16,162],T2:[6,165]}],{pr:[tap],t:6});
+W('p120',['Debout, une main en appui','Grand cercle lent avec le genou'],[M(S0,{H:[138,66],F2:[98,162],a2:[88,86]}),M(S0,{H:[138,66],F:[126,128],F2:[98,162],a2:[88,86]}),M(S0,{H:[138,66],F:[58,140],F2:[98,162],a2:[88,86]})],{pr:[['pot',140]],t:6});
+W('p122',['À quatre pattes, une jambe sur le côté','Recule les fesses vers le talon'],[M(Q0,{F2:[96,164]}),M(Q0,{h:[58,130],s:[107,122],hd:[128,118],H:[136,164],F2:[96,164]})],{pr:[tap],t:6});
+W('p125',['Sangle sous un pied, jambe tendue','Tire la jambe vers toi, tiens'],[M(G0,{H:[92,132],F:[158,112],F2:[172,161]}),M(G0,{H:[84,120],F:[110,84],T:[100,76],F2:[172,161]})],{el:[['H1','F1']],pr:[tap],t:6});
+W('p127',['Assis, jambes tendues','Avance le ventre vers les cuisses'],[{h:[50,158],s:[54,108],H:[92,138],F:[124,161],T:[130,149]},{h:[50,158],s:[92,131],H:[124,152],F:[124,161],T:[130,149]}],{pr:[tap],t:6});
+const AK=[{h:[88,96],s:[94,46],F:[120,162],F2:[62,160],a:[40,0]},{h:[106,104],s:[114,55],F:[120,162],F2:[62,156],T2:[72,166],a:[40,0]}];
+W('cheville p128',['Pied devant le mur, talon au sol','Avance le genou vers le mur'],AK.map(p=>({...p,a:undefined,H:[154,68]})),{pr:[['mur',158]],t:4});
+W('p129',['Élastique sur la cheville, tiré en arrière','Avance le genou, talon au sol'],AK,{el:[['F1',[6,164]]],pr:[['pot',6]],t:4});
+W('p130',['Charge posée sur le genou','Avance le genou, talon au sol'],[{h:[84,126],s:[92,77],F:[122,162],F2:[44,160],T2:[34,164],H:[122,116]},{h:[98,130],s:[108,81],F:[122,162],F2:[44,160],T2:[34,164],H:[142,118]}],{ob:[['kb','K1',2,-14]],t:4});
+W('p132',['Assis, un pied décollé','Fais de grands cercles avec la cheville'],[M(A0,{H:[110,108],F:[132,146],T:[144,138],F2:[108,162]}),M(A0,{H:[110,108],F:[132,146],T:[142,156],F2:[108,162]})],{pr:[seat],back:1,t:3});
+}
 EX.pont.sec='Pousse dans les talons, ventre serré.';EX.birddog.sec='Dos plat, le bassin ne bouge pas.';EX.pont.nokg=EX.birddog.nokg=1;
 const DIFL=['','Facile','Modéré','Difficile','Très difficile'];
 const D_OLD={squat:3,rdl:3,pompes:2,goblet:2,fentes:2,bulgare:3,presse:2,stepup:2,hipthrust:2,pont:1,sdt:4,mollets:1,dc:3,inclinehalt:2,militaire:3,tractions:3,rowing:3,rowinghalt:2,tirage:2,facepull:1,planche:2,planchelat:2,deadbug:1,birddog:1,cmj:3,boxjump:3,slam:2,arrache:4,epaule:4,hanche:1,thoracique:1,cheville:1,fract200:3};
@@ -925,7 +1291,7 @@ function defRx(c,k,pre){const e=exOf(k,c),P=PRE[pre||'hyp'];
 const illCap=(c,n)=>`<div class="ilc">${n?`<b>${n}</b>`:''}<span>${esc(c)}</span></div>`;
 function illUI(k,e){const sec=e.sec?`<div class="ilsec">${ico('check',18)}<span>${esc(e.sec)}</span></div>`:'';
  if(SUITE[k])return `<div class="ilsuite">${SUITE[k].map((I,i)=>`<div class="ilrow"><div class="ilf">${drawIll(I)}</div><div class="grow">${illCap(I.c[0],i+1)}<div class="ildur">${esc(I.c[1])}</div></div></div>`).join('')}</div>${sec}`;
- const I=ILL[k];return `<div class="ilf main">${drawIll(I)}</div><div class="grid2">${[0,1].map(n=>`<div class="ilf">${drawIll(I,n)}${illCap(I.c[n],n+1)}</div>`).join('')}</div>${sec}`}
+ const I=ILL[k];return `<div class="ilf main">${drawIll(I)}</div><div class="grid2">${I.c.map((x,i)=>`<div class="ilf">${drawIll(I,i===I.c.length-1?I.p.length-1:i)}${illCap(x,i+1)}</div>`).join('')}</div>${sec}`}
 function exCard(k,open,rx,o){const c=o&&o.c,e=exOf(k,c,o&&o.x),coach=S.role==='coach';
  return `<details class="card exc" ${open?'open':''}><summary><span class="grow"><b class="exn">${esc(e.n)}</b>${rx?`<small style="white-space:pre-line">${esc(rx)}</small>`:''}</span></summary>
  <div class="exb">${ILL[k]||SUITE[k]?illUI(k,e):''}${o&&o.sets||''}
@@ -1194,6 +1560,7 @@ function detail(){
   <div><div class="h3">Derniers retours</div><div class="list">${last.map(row).join('')||'<div class="card kick">Aucune séance validée.</div>'}</div></div>
   <div><div class="h3">À venir</div><div class="list">${next.map(row).join('')||'<div class="card kick">Aucune séance prévue.</div>'}</div></div>
   <div class="row"><button class="btn sm ghost grow" data-act="goto" data-tab="agenda" data-c="${c.id}">${ico('cal')}Agenda</button><button class="btn sm ghost grow" data-act="goto" data-tab="nutri" data-c="${c.id}">${ico('fork')}Nutrition</button></div>
+  <button class="btn sm ghost" style="width:100%" data-act="mots" data-c="${c.id}">${ico('msg')}Personnaliser les messages de ${esc(c.pre)}</button>
   ${hooperCard(c)}${loadCard(c)}
   <div class="card"><h3>Objectif</h3><div class="txt">${esc(c.obj)}</div><div class="note" style="margin-top:4px">${esc([c.delai,c.cibleP?'poids visé '+fk(c.cibleP)+' kg':'',c.days.length+' séances par semaine',c.niv].filter(Boolean).join(' · '))}</div></div>
   <div class="card"><h3>Charges et allures</h3><div class="grid2">${infBubbles(c,4)||'<div class="note" style="grid-column:span 2">Charges max, VMA et matériel ne sont pas renseignés.</div>'}</div><button class="btn sm ghost" style="margin-top:10px" data-act="inf" data-c="${c.id}">${ico('cog')}Renseigner</button></div>
@@ -1249,6 +1616,7 @@ function settings(who){
 function vReglages(){
   return `<button class="btn ghost" style="width:100%" data-act="bkbrowse">${ico('user')}Banque d'exercices</button>
   <button class="btn ghost" style="width:100%" data-onb="tutoc">Revoir la visite guidée</button>
+  <div class="card"><h3>Messages automatiques</h3><div class="txt">Rappels, félicitations et encouragements envoyés selon le retour de séance. Tu peux réécrire chaque phrase, pour tous ou pour un seul athlète.</div><button class="btn" style="width:100%;margin-top:12px" data-act="mots">${ico('msg')}Personnaliser les messages</button></div>
   <div class="card"><h3>Messagerie</h3><div class="row between"><div class="grow"><div class="txt"><b>Tous les athlètes</b></div></div>${sw(S.allMsg,'tallmsg','aria-label="Messages des athlètes"')}</div>
    <div class="list" style="margin-top:12px;gap:18px">${actives().map(c=>`<div class="row between"><span class="txt">${esc(c.pre)} ${esc(c.nom)}</span>${sw(!S.muted[c.id],'mute','data-c="'+c.id+'" aria-label="Messages de '+esc(c.pre+' '+c.nom)+'"')}</div>`).join('')}</div></div>${settings('coach')}`;
 }
@@ -1277,7 +1645,7 @@ const COACH_TABS=[['clients','users','Athlètes'],['agenda','cal','Agenda'],['su
 const CLIENT_TABS=[['home','home','Accueil'],['agenda','cal','Agenda'],['nutri','fork','Nutrition'],['msg','msg','Messages'],['profil','user','Profil']];
 const TITLES={clients:'Athlètes',agenda:'Agenda',suivi:'Suivi',nutri:'Nutrition',reglages:'Réglages',msg:'Coach',profil:'Profil'};
 const SHEETS={add:()=>addSheet(),rec:()=>recSheet(),ses:()=>sesSheet(),val:()=>valSheet(),meal:()=>mealSheet(),thr:()=>threadsSheet(),pf:()=>pfSheet(),help:()=>helpSheet(),inf:()=>infSheet(),bank:()=>bankSheet(),exedit:()=>exEditSheet(),imp:()=>impSheet(),
- conf:()=>confSheet(),report:()=>reportSheet(),reps:()=>repsSheet(),notif:()=>notifSheet(),install:()=>installSheet(),nath:()=>nathSheet(),invite:()=>inviteSheet(),compl:()=>complSheet(),heb:()=>hebSheet(),tpl:()=>tplSheet(),rp:()=>rpSheet(),nut:()=>nutSheet()};
+ conf:()=>confSheet(),report:()=>reportSheet(),reps:()=>repsSheet(),notif:()=>notifSheet(),install:()=>installSheet(),nath:()=>nathSheet(),invite:()=>inviteSheet(),compl:()=>complSheet(),heb:()=>hebSheet(),tpl:()=>tplSheet(),rp:()=>rpSheet(),nut:()=>nutSheet(),mots:()=>motSheet(),env:()=>envSheet()};
 const isPending=()=>S.role==='client'&&!getC(ME);
 function renderTop(){
   const coach=S.role==='coach',logo='<span class="logo brand" aria-label="Pulsar"></span>',bd=n=>n?`<span class="badge" aria-hidden="true">${n>99?'99+':n}</span>`:'';
@@ -1292,7 +1660,7 @@ function render(){
   if(S.detail&&!getC(S.detail))S.detail=null;
   // la séance ou la fiche affichée a pu être supprimée depuis un autre appareil
   if(S.sheet&&(/^(ses|val)$/.test(S.sheet.type)?!sesOf(S.sheet):/^(inf|invite|nut|rec)$/.test(S.sheet.type)&&!getC(S.sheet.c))){S.sheet=null;toast('Cette séance vient d\'être modifiée ou retirée.')}
-  if(!S.sheet||S.sheet.type!=='ses')restStop();
+  motsSync();if(!S.sheet||S.sheet.type!=='ses')restStop();
   const det=coach&&S.detail,scr=S.role+(pend?'?':tab),key=scr+(S.sheet?S.sheet.type+(S.sheet.k||'')+(S.msgFrom||''):'')+(det?'d'+S.detail:''),same=S._lk===key,
    keep=S._scr===scr?sc.scrollTop:0,snap=!inAct&&same?formSnap():null,foc=focKey(),oldSh=document.querySelector('#layer .sheet'),oldTop=oldSh?oldSh.scrollTop:0,oldPg=document.querySelector('#layer .page .screen'),pgTop=oldPg&&S._pg===S.detail?oldPg.scrollTop:0;
   S._lk=key;S._scr=scr;S._pg=S.detail;
@@ -1341,17 +1709,6 @@ function makeClient(a,age,id,byCoach){
  CL.push(c);S.msgs[id]=[{f:'coach',t:'Bienvenue '+a.pre+' ! '+(byCoach?'Tu retrouveras ici tes séances et mes retours.':'J\'ai bien reçu ta fiche, je prépare ton programme.')+' Si tu as une question, écris-moi ici.\n— '+COACH,h:hnow(),ts:Date.now(),r:0}];S.nOn[id]=a.notif!=='Non merci';if(!byCoach){S.newF=c.id;window.__nid=id}
  if(a.bles)S.msgs[id].push({f:'client',t:'Blessure signalée à l\'inscription : '+a.bles,h:hnow(),ts:Date.now(),r:0});
  if(S.role==='coach')render();return c}
-/* ---------- messages automatiques (signés du prénom du coach) ---------- */
-const COACH='Jules';
-const FELIC=["Bravo {prénom}, {séance} est faite. Bonne récup.","{séance}, c'est fait. J'ai bien reçu ton retour.","Bien joué {prénom}. Rendez-vous à la prochaine séance.","Belle séance {prénom}, merci pour ton retour."];
-const FELIC_HARD=["Séance dure et tu l'as terminée, bravo {prénom}. Mange bien et couche-toi tôt.","C'était costaud, {prénom}. Prends le temps de récupérer avant la prochaine."];
-const NEUTRE=["C'est noté {prénom}, merci d'avoir été précis. Je regarde ton retour et j'ajuste la suite si besoin."];
-const REM_DAY=["{prénom}, {séance} est prévue aujourd'hui.","Rappel : {séance}, c'est aujourd'hui. Dis-moi si tu as un empêchement."];
-const REM_MISS=["{séance} n'a pas été validée. Tu l'as faite ? Sinon, dis-moi si on la décale.","Je n'ai pas ton retour sur {séance}. Tu veux qu'on la reporte ?"];
-const lastPk={};
-function pickMsg(list,key,v){let i,t=0;do{i=Math.floor(Math.random()*list.length)}while(list.length>1&&lastPk[key]===i&&++t<9);lastPk[key]=i;
- return list[i].replace(/\{prénom\}/g,v.pre||'').replace(/\{séance\}/g,'« '+(v.s||'ta séance')+' »').replace(/^./,x=>x.toUpperCase())+'\n— '+COACH}
-
 /* ---------- profil : fiches détail par mesure ---------- */
 const fr=(n,d)=>Number(n).toFixed(d==null?1:d).replace('.',',');
 const bmrOf=c=>Math.round(10*c.poids+6.25*c.taille-5*(c.age||30)+(c.sx==='A'?-78:c.sx==='F'?-161:5));
@@ -1479,7 +1836,7 @@ function helpSheet(){
 function open(sh){S.sheet=sh;render()}
 
 /* ---------- v1.1 : socle (pont de synchronisation, préférences, historique, focus) ---------- */
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.2.0';
 const HOOPER_ALERT=20; // indice de Hooper (4 à 28)
 const PAIN_WATCH=4;    // douleur sur 10 : à surveiller
 const PAIN_ALERT=6;    // douleur sur 10 : alerte
@@ -1510,7 +1867,7 @@ function saveTemplates(l){const p=window.PX&&PX.prefs;if(p){p.templates=l;savePr
 /* rendu demandé par une mise à jour distante : ne touche pas à ce que la personne est en train de saisir */
 function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#phone')){renderTop();return}render()}
 function bindPX(){const P=window.PX;if(!P||bindPX.ok)return;bindPX.ok=1;loadPrefs();
- if(P.onInbox)P.onInbox(softRender);if(P.onReports)P.onReports(softRender);if(P.onPrefs)P.onPrefs(()=>{loadPrefs();softRender()});softRender()}
+ if(P.onInbox)P.onInbox(softRender);if(P.onReports)P.onReports(softRender);if(P.onPrefs)P.onPrefs(()=>{loadPrefs();motsSync(1);softRender()});softRender()}
 loadExos();
 document.addEventListener('DOMContentLoaded',bindPX);window.addEventListener('load',bindPX);
 window.PX_onOpen=d=>{const c=d&&d.cid!=null&&getC(+d.cid),k=d&&d.kind;if($('auth'))return;S.sheet=null;S.detail=null;S.msgFrom=null;
@@ -1868,10 +2225,9 @@ const A={
    S.msgs[id].push({f:e.as,t:t.value.trim(),h:hnow(),ts:Date.now(),r:e.as==='client'?0:1});
    if(e.as==='coach')S.notifs.push({cid:id,kind:'msg',text:t.value.trim()});
    render();},
- remind(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;if(!S.nOn[c.id]){toast(c.pre+' a coupé ses notifications.');return}notify(c.id,'rappel',pickMsg(e.d===TODAY?REM_DAY:REM_MISS,'rem',{pre:c.pre,s:s.t}),refOf('r',e.d,s));
-   toast(`Rappel envoyé à ${c.pre}`);render()},
- remindall(){const l=toRemind();l.forEach(o=>notify(o.c.id,'rappel',pickMsg(o.d===TODAY?REM_DAY:REM_MISS,'rem',{pre:o.c.pre,s:o.s.t}),refOf('r',o.d,o.s)));toast(pl(l.length,'rappel')+' envoyé'+(l.length>1?'s':''));render()},
- bravo(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;if(!S.nOn[c.id]){toast(c.pre+' a coupé ses notifications.');return}notify(c.id,'bravo',pickMsg(FELIC,'fel',{pre:c.pre,s:s.t}),refOf('b',e.d,s));toast(`Bravo envoyé à ${c.pre}`);render()},
+ remind(e){envOpen(e,'rappel')},
+ remindall(){const l=toRemind();l.forEach(o=>notify(o.c.id,'rappel',signed(remMsg(o.c,o.d,o.s)),refOf('r',o.d,o.s)));toast(pl(l.length,'rappel')+' envoyé'+(l.length>1?'s':''));render()},
+ bravo(e){envOpen(e,'bravo')},
  validate(e){S.vd={};open({type:'val',...ref(e)})},
  vp(e){const V=S.vd,v=e.k==='painz'?e.v:+e.v;V[e.k]=v;document.querySelectorAll(`#layer [data-act=vp][data-k=${e.k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===e.v));if(e.k==='mal')$('vmal').hidden=v!==1;$('verr').textContent=''},
  setok(e){const s=sesOf(S.sheet),x=s&&s.ex&&s.ex[+e.x];if(!x)return;const j=+e.j,row=document.querySelector(`.setl[data-x="${e.x}"][data-j="${j}"]`),b=row.querySelector('button'),on=b.getAttribute('aria-checked')!=='true',F=x.fait=x.fait||[];
@@ -1883,7 +2239,7 @@ const A={
   Object.assign(s,{done:true,rpe:V.rpe,forme:V.forme,note:V.note,bilan:$('vbil').value.trim(),feel:V.forme>=9?'Au top':V.forme>=6?'Bien':V.forme>=4?'Moyen':'Difficile'});
   if(dur>0&&dur<=600&&dur!==s.dur)s.durp=dur;if(V.mal===1){s.pain=V.pain;if(V.painz)s.painz=V.painz}
   S.sheet=null;restStop();toast('Séance validée.',{label:'Annuler',ms:8000,fn:()=>undoVal(u)});
-  const bad=s.pain>=PAIN_WATCH||s.note<=4||s.forme<=3||/douleur|mal au|mal à|bless|arr[eê]t[ée]|abandon/i.test(s.bilan),hard=s.rpe>=8,txt=pickMsg(bad?NEUTRE:hard?FELIC_HARD:FELIC,bad?'neu':hard?'felh':'fel',{pre:c.pre,s:s.t});
+  const M=finMsg(c,sh.d,s),bad=/^(pain|low)$/.test(M.k),txt=signed(M.t);
   S.msgs[c.id].push({f:'coach',t:txt,h:hnow(),ts:u.ts,r:0,k:bad?'retour':'bravo'});if(S.nOn[c.id])undoVal.t=setTimeout(()=>push('Message de '+COACH,txt),1200);
   render()},
  nutedit(e){open({type:'nut',c:+e.c})},
@@ -1971,6 +2327,79 @@ Object.assign(A,{
   l.push({id:'t'+Date.now(),name:s.t,dur:s.dur,det:s.det,ty:s.ty,ex:(s.ex||[]).map(x=>{const m=maxOf(c,x.k),k=kgOf(x.kg);return{k:x.k,s:x.s,r:x.r,kg:x.kg,rec:x.rec,...(m&&k?{pct:+(k/m).toFixed(3)}:{})}})});saveTemplates(l);toast('Modèle enregistré : '+s.t)},
  tpldel(e){const t=templates().find(x=>x.id===e.id);if(!t)return;saveTemplates(templates().filter(x=>x!==t));render();toast('Modèle supprimé',{label:'Annuler',ms:8000,fn:()=>{saveTemplates(templates().concat([t]));softRender()}})}
 });
+/* ---------- messages automatiques (signés du prénom du coach) ----------
+   Une phrase par situation, tirée au sort sans répéter la dernière. Le coach peut réécrire chaque liste,
+   pour tous (préférences, recopiées dans c.mg) ou pour un seul athlète (c.mp). */
+const COACH='Jules';
+const MOTS={
+ rem:{n:'Rappel du jour',w:'Séance prévue aujourd\'hui et pas encore validée.',d:["{prénom}, {séance} est prévue aujourd'hui.","Rappel : {séance}, c'est aujourd'hui. Dis-moi si tu as un empêchement.","{séance} t'attend aujourd'hui, {prénom}. Si le temps manque, dix minutes valent mieux que rien."]},
+ miss:{n:'Séance manquée',w:'Séance passée, sans retour.',d:["{séance} n'a pas été validée. Tu l'as faite ? Sinon, dis-moi si on la décale.","Je n'ai pas ton retour sur {séance}. Tu veux qu'on la reporte ?","Pas de souci si tu n'as pas pu faire {séance}, {prénom}. Dis-moi quel jour t'arrange et on la replace."]},
+ top:{n:'Très bonne séance',w:'Forme et note à 7 ou plus.',d:["Très belle séance {prénom} : {forme} en forme, {note} pour la séance. Garde ce rythme.","Bravo {prénom}, {séance} est faite et les sensations étaient bonnes. On continue comme ça.","Bien joué {prénom}. Une séance notée {note}, ça fait plaisir à lire."]},
+ ok:{n:'Séance faite',w:'Retour ni très bon, ni mauvais.',d:["Bravo {prénom}, {séance} est faite. Bonne récup.","{séance}, c'est fait. J'ai bien reçu ton retour.","Bien joué {prénom}. Rendez-vous à la prochaine séance.","Une séance de plus, {prénom}. C'est ta régularité qui te fait progresser."]},
+ hard:{n:'Séance dure',w:'Difficulté à 8 ou plus.',d:["Séance dure et tu l'as terminée, bravo {prénom}. Mange bien et couche-toi tôt.","C'était costaud, {prénom}. Prends le temps de récupérer avant la prochaine.","Difficulté {difficulté} et tu as tenu jusqu'au bout. Bravo {prénom}, maintenant place à la récup."]},
+ low:{n:'Jour sans',w:'Forme à 3 ou moins, ou note à 4 ou moins.',d:["Merci pour ta franchise {prénom}. Les jours sans arrivent à tout le monde, et tu as quand même fait ta séance. Repose-toi, je regarde la suite.","C'est noté {prénom}. Dors bien, bois assez, et dis-moi demain comment tu te sens."]},
+ pain:{n:'Douleur signalée',w:'Douleur à 4 ou plus, ou citée dans le commentaire.',d:["Merci de me l'avoir dit {prénom}. Évite ce qui réveille la douleur. Je regarde ton retour et j'ajuste la suite.","J'ai bien noté ta douleur ({douleur}). Laisse cette zone au repos, et si ça persiste, vois un médecin ou un kiné. J'adapte tes prochaines séances."]},
+ prem:{n:'Première séance',w:'Toute première séance validée.',d:["Première séance faite, bravo {prénom} ! Merci pour ton retour, il m'aide à régler la suite."]},
+ cap:{n:'Cap franchi',w:'5e, 10e, 25e, 50e séance, puis toutes les 50.',d:["{nombre} séances validées, {prénom}. Bravo pour ta régularité, c'est elle qui paie.","Tu viens de valider ta {nombre}e séance, {prénom}. Beau travail."]},
+ back:{n:'Retour après une pause',w:'Plus de 10 jours depuis la dernière séance.',d:["Ça fait plaisir de te revoir à l'entraînement, {prénom}. Reprends en douceur, le rythme va revenir.","La reprise est faite, {prénom}. C'était l'étape la plus dure, on repart de là."]}};
+const MOTV={rem:['prénom','séance'],miss:['prénom','séance'],pain:['prénom','séance','douleur','difficulté','forme'],cap:['prénom','séance','nombre','forme','note']},motVars=k=>MOTV[k]||['prénom','séance','difficulté','forme','note','nombre'];
+const okL=l=>Array.isArray(l)?l.filter(x=>typeof x==='string'&&x.trim()):[];
+const mots=()=>{const p=window.PX&&PX.prefs;return(p?p.mots:LS.get('px_mots',null))||{}};
+/* phrases d'une situation : celles de l'athlète, sinon celles du coach, sinon celles d'origine */
+function motsOf(k,c){const a=okL(c&&c.mp&&c.mp[k]),b=okL((S.role==='coach'?mots():c&&c.mg||{})[k]);return a.length?a:b.length?b:MOTS[k].d}
+/* recopie des phrases générales dans les fiches : l'appareil de l'athlète et le rappel de 18 h les lisent là */
+function motsSync(all){if(S.role!=='coach')return;const m=mots(),n=Object.keys(m).length;CL.forEach(c=>{if(c.mg?all&&JSON.stringify(c.mg)!==JSON.stringify(m):n)c.mg=JSON.parse(JSON.stringify(m))})}
+const motBad=s=>s.pain>=PAIN_WATCH||/douleur|mal au|mal à|bless|arr[eê]t[ée]|abandon/i.test(s.bilan||'');
+function motSit(c,d,s){const dn=allSes(c).filter(o=>o.s.done&&o.s!==s&&o.d<=d),n=dn.length+1,l=dn.length&&dn[dn.length-1].d;
+ return motBad(s)?'pain':s.forme<=3||s.note<=4?'low':n===1?'prem':[5,10,25].includes(n)||n%50===0?'cap':l&&(Date.parse(d)-Date.parse(l))/864e5>10?'back':s.rpe>=8?'hard':s.forme>=7&&s.note>=7&&!s.pain?'top':'ok'}
+const motVal=(c,d,s)=>({'prénom':c.pre,'séance':'« '+(s.t||'ta séance')+' »','difficulté':s.rpe?s.rpe+'/10':'',forme:s.forme?s.forme+'/10':'',note:s.note?s.note+'/10':'',douleur:s.painz?String(s.painz).toLowerCase():'',nombre:String(allSes(c).filter(o=>o.s.done&&o.s!==s&&o.d<=d).length+1)});
+const MOTR=/\{\s*(pr[ée]nom|s[ée]ance|difficult[ée]|forme|note|douleur|nombre)\s*\}/gi,motKey=x=>({prenom:'prénom',seance:'séance',difficulte:'difficulté'})[x=x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]||x;
+const motFill=(t,v)=>t.replace(MOTR,(_,x)=>v[motKey(x)]||'').replace(/ \(\s*\)/g,'').replace(/ {2,}/g,' ').replace(/ ([,.])/g,'$1').trim().replace(/^./,x=>x.toUpperCase());
+const lastPk={};
+function motPick(k,c,d,s){const v=motVal(c,d,s),A=motsOf(k,c),ok=A.filter(t=>[...t.matchAll(MOTR)].every(m=>v[motKey(m[1])])),L=ok.length?ok:A;let i,t=0;
+ do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&lastPk[c.id+k]===L[i]&&++t<9);lastPk[c.id+k]=L[i];return motFill(L[i],v)}
+/* mot personnel ajouté après une séance, sauf en cas de douleur ou de jour sans */
+const motEnd=(c,k)=>/^(rem|miss|pain|low)$/.test(k)||!(c.mp&&typeof c.mp.mot==='string'&&c.mp.mot.trim())?'':' '+c.mp.mot.trim();
+const signed=t=>t+'\n— '+COACH;
+const remMsg=(c,d,s)=>motPick(d===TODAY?'rem':'miss',c,d,s);
+function finMsg(c,d,s){const k=motSit(c,d,s);return{k,t:motPick(k,c,d,s)+motEnd(c,k)}}
+function envOpen(e,kind){const c=getC(+e.c),s=sesOf(e);if(!s)return;if(!S.nOn[c.id]){toast(c.pre+' a coupé ses notifications.');return}
+ const f=S.sheet&&S.sheet.type==='ses'?S.sheet:null;open({type:'env',c:c.id,kind,ref:ref(e),from:f,t:kind==='rappel'?remMsg(c,e.d,s):finMsg(c,e.d,s).t})}
+/* envoi d'un rappel ou d'un bravo : le texte proposé se corrige avant de partir */
+function envSheet(){const o=S.sheet,c=getC(+o.c),s=sesOf(o.ref);if(!c||!s)return'';const r=o.kind==='rappel';
+ return sheet(`${shead(r?'Envoyer un rappel':'Envoyer un bravo',esc(c.pre+' · '+s.t))}<div><label class="f" for="envt">Message</label><textarea id="envt" rows="5" maxlength="400">${esc(o.t)}</textarea><div class="note" style="margin-top:6px">Signé ${COACH} automatiquement.</div></div>
+ <div class="list">${wide('ghost','envalt','copy','Proposer une autre phrase')}${wide(r?'rose':'green','envok',r?'bell':'check','Envoyer à '+esc(c.pre))}</div>`)}
+/* réglage des phrases */
+const SAMPLE={t:'Bas du corps',rpe:7,forme:8,note:8,painz:'Genou'};
+const motCur=(k,c)=>k==='mot'?(c.mp&&c.mp.mot||''):okL((c?c.mp||{}:mots())[k]).join('\n');
+function motPrev(){const o=S.sheet,c=o.c&&getC(+o.c),l=(o.t||'').split('\n').map(x=>x.trim()).filter(Boolean),b=c||actives()[0]||{pre:'Léa',ses:{}},v={...motVal(b,TODAY,SAMPLE),nombre:'10'};
+ return(l.length?l:o.k==='mot'?[]:motsOf(o.k,c)).map(t=>`<div class="bub sys">${esc(motFill(t,v))}</div>`).join('')||'<div class="note">Aucun mot ajouté pour le moment.</div>'}
+function motSheet(){const o=S.sheet,c=o.c&&getC(+o.c);
+ if(!o.k){const L=actives(),row=(k,n,w)=>{const own=!!motCur(k,c);return`<button class="item" data-act="motk" data-k="${k}"><div class="grow"><b>${n}</b><small>${w}</small>${own?`<small style="color:var(--green)">${c?'Texte propre à '+esc(c.pre):'Réécrit par toi'}</small>`:''}</div>${ico('chev',18)}</button>`},grp=(t,ks)=>`<div><div class="h3">${t}</div><div class="list">${ks.map(k=>row(k,MOTS[k].n,MOTS[k].w)).join('')}</div></div>`;
+  return sheet(`${shead('Messages automatiques',c?'Pour '+esc(c.pre)+' seulement':'Pour tous les athlètes')}<div class="chips"><button class="chip ${c?'':'on'}" data-act="motc" data-v="">Tous</button>${L.map(x=>`<button class="chip ${c===x?'on':''}" data-act="motc" data-v="${x.id}">${esc(x.pre)}</button>`).join('')}</div>
+  ${c?`<div><div class="h3">Attention personnelle</div><div class="list">${row('mot','Mot ajouté en fin de séance','Suit chaque message de félicitations, par exemple un objectif ou une échéance.')}</div></div>`:''}
+  ${grp('Rappels',['rem','miss'])}${grp('Fin de séance, selon le retour',['top','ok','hard','low','pain'])}${grp('Moments à marquer',['prem','cap','back'])}`)}
+ const m=o.k==='mot'?{n:'Mot ajouté en fin de séance',w:'Ajouté après les félicitations. Jamais après une douleur ou un jour sans.'}:MOTS[o.k];
+ return sheet(`${shead(m.n,c?'Pour '+esc(c.pre)+' seulement':'Pour tous les athlètes')}<div class="txt">${m.w}</div>
+ <div><label class="f" for="mott">${o.k==='mot'?'Ton mot':'Tes phrases, une par ligne'}</label><textarea id="mott" rows="${o.k==='mot'?3:8}" maxlength="2000" placeholder="${o.k==='mot'?'Ex. : Ton 10 km approche, tu es sur la bonne voie.':esc(motsOf(o.k,c)[0])}">${esc(o.t)}</textarea></div>
+ <div><div class="note" style="margin-bottom:8px">Touche un mot pour l'insérer, il sera remplacé tout seul :</div><div class="chips" style="flex-wrap:wrap">${motVars(o.k).map(v=>`<button class="chip" data-act="motv" data-v="${v}">${v}</button>`).join('')}</div></div>
+ <div><div class="h3">Aperçu</div><div class="list" id="motp" style="gap:8px">${motPrev()}</div></div>
+ <div class="list">${wide('green','motsave','check','Enregistrer')}${motCur(o.k,c)?wide('ghost','motreset','trash',o.k==='mot'?'Retirer ce mot':c?'Reprendre les phrases communes':'Reprendre les phrases d\'origine'):''}${wide('ghost','motback','back','Retour à la liste')}</div>`)}
+Object.assign(A,{
+ mots(e){open({type:'mots',c:e.c||''})},motc(e){S.sheet.c=e.v;render()},
+ motk(e){const c=S.sheet.c&&getC(+S.sheet.c),k=e.k;Object.assign(S.sheet,{k,t:motCur(k,c)||(k==='mot'?'':motsOf(k,c).join('\n'))});render()},
+ motback(){delete S.sheet.k;render()},
+ motv(e){const t=$('mott'),x='{'+e.v+'}',a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+x+t.value.slice(b);S.sheet.t=t.value;t.focus();t.setSelectionRange(a+x.length,a+x.length);$('motp').innerHTML=motPrev()},
+ motsave(){const o=S.sheet,l=$('mott').value.split('\n').map(x=>x.trim().slice(0,300)).filter(Boolean);motSet(l,'Message enregistré.')},
+ motreset(){motSet([],'Modification retirée.')},
+ envalt(){const o=S.sheet,c=getC(+o.c),s=sesOf(o.ref);if(!c||!s)return;o.t=o.kind==='rappel'?remMsg(c,o.ref.d,s):finMsg(c,o.ref.d,s).t;render()},
+ envok(){const o=S.sheet,c=getC(+o.c),s=sesOf(o.ref),t=$('envt').value.trim(),r=o.kind==='rappel';if(!c||!s)return;if(!t){toast('Écris un message avant d\'envoyer.');return}
+  notify(c.id,o.kind,signed(t),refOf(r?'r':'b',o.ref.d,s));S.sheet=o.from||null;toast(`${r?'Rappel':'Bravo'} envoyé à ${c.pre}`);render()}
+});
+function motSet(l,msg){const o=S.sheet,c=o.c&&getC(+o.c),k=o.k;
+ if(c){const m={...(c.mp||{})};if(k==='mot'){if(l.length)m.mot=l.join(' ');else delete m.mot}else if(l.length&&l.join('\n')!==motsOf(k,{...c,mp:{}}).join('\n'))m[k]=l;else delete m[k];if(Object.keys(m).length)c.mp=m;else delete c.mp}
+ else{const m={...mots()};if(l.length&&l.join('\n')!==MOTS[k].d.join('\n'))m[k]=l;else delete m[k];const p=window.PX&&PX.prefs;if(p){p.mots=m;savePrefs()}else LS.set('px_mots',m);motsSync(1)}
+ delete o.k;toast(msg);render()}
 /* annulation d'une validation : la séance et le bravo automatique reviennent à leur état d'avant */
 function undoVal(u){const c=getC(u.c),s=c&&sesOf({...u.sh,t:u.s.t});if(!s)return;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,u.s);
  const m=S.msgs[u.c],i=m.findIndex(x=>x.ts===u.ts&&x.f==='coach');if(i>-1)m.splice(i,1);clearTimeout(undoVal.t);$('push').classList.remove('on');toast('Validation annulée.');render()}
@@ -1980,6 +2409,8 @@ $('phone').addEventListener('click',ev=>{
   if(t.classList.contains('scrim')&&ev.target!==t)return;
   const a=A[t.dataset.act];if(!a)return;inAct=true;try{a({...t.dataset,v:t.dataset.v})}finally{inAct=false}});
 $('phone').addEventListener('input',ev=>{
+ if(S.sheet&&ev.target.id==='mott'){S.sheet.t=ev.target.value;$('motp').innerHTML=motPrev();return}
+ if(S.sheet&&ev.target.id==='envt'){S.sheet.t=ev.target.value;return}
  if(ev.target.id==='mname'&&S.ml){const pos=ev.target.selectionStart,L=S.ml,r=parseMeal(ev.target.value);const old=L.items;L.txt=ev.target.value;L.cat=$('mcat').value;L.items=r.items.map(x=>{const o=old.find(y=>y.fi===x.fi);return(!x.ex&&o)?Object.assign(x,{g:o.g}):x});const last=nzm(ev.target.value).split(SPL).pop().trim();L.miss=r.miss.filter(m=>m!==last);L.man=null;mlRefresh();return}
  if(['mk','mp','mg','ml'].includes(ev.target.id)&&S.ml){S.ml.man={k:+$('mk').value||0,p:+$('mp').value||0,g:+$('mg').value||0,l:+$('ml').value||0};const bt=document.querySelector('[data-act=mlauto]');if(bt)bt.style.display='';return}
  if(ev.target.id==='bkq'&&S.bk){S.bk.q=ev.target.value;S.bk.n=30;const t=document.createElement('div');t.innerHTML=bankSheet();const n=t.querySelector('#bk-dyn');if(n&&$('bk-dyn'))$('bk-dyn').innerHTML=n.innerHTML;return}});
