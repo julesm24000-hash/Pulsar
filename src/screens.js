@@ -5,15 +5,15 @@ import { el } from './ctx.js';
 import { frError } from './errors.js';
 
 const css = document.createElement('style');
-css.textContent = `#auth{position:absolute;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 26px;background:radial-gradient(420px 300px at 85% -5%,rgba(155,109,255,.38),transparent 70%),radial-gradient(380px 320px at -10% 35%,rgba(76,141,255,.30),transparent 70%),#0a0b1f;overflow:auto}
+css.textContent = `#auth{position:absolute;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 26px;background:#0b0818 var(--neb) center bottom/cover no-repeat;overflow:auto}
 #auth svg.lg0{width:92px;height:92px;flex:none}
-#auth h2{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.04em;margin:0}
+#auth h2{font-family:var(--display);font-weight:900;font-size:52px;line-height:1;margin:0}
 #auth p{color:var(--mute);font-family:var(--txt);font-size:14px;text-align:center;max-width:300px}
 #auth form{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
 #auth label{display:flex;flex-direction:column;gap:6px;color:var(--ink);font:600 14px var(--txt)}
 #auth label small{color:var(--mute);font:500 12.5px var(--txt)}
-#auth input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px var(--txt)}
-#auth .go{padding:14px;border-radius:14px;background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;font-style:italic;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+#auth input{width:100%;padding:14px 16px;border-radius:14px;border:0;background:#241d42;color:var(--ink);font:500 16px var(--txt)}
+#auth .go{min-height:50px;padding:12px 14px;border-radius:16px;background:var(--vio);box-shadow:var(--viosh);color:#fff;font:650 16px var(--txt)}
 #auth .solo{width:100%;max-width:320px}
 #auth .alt{color:var(--mute);font-family:var(--txt);font-size:14px;text-decoration:underline;padding:6px;min-height:44px}
 #auth .err{color:var(--rose);font-family:var(--txt);font-size:14px;min-height:18px;text-align:center}
