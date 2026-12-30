@@ -364,6 +364,9 @@ details.card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .ilsec{display:flex;gap:8px;align-items:center;font:600 14px/1.3 var(--txt);color:var(--green)}.ilsec svg{flex:none}
 .ilsuite{display:flex;flex-direction:column;gap:8px}.ilrow{display:flex;gap:12px;align-items:center}.ilrow .ilf{flex:none;width:118px}.ildur{font:700 18px var(--txt);margin:4px 0 0 29px}
 .cons>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:500 14px var(--txt);color:#a9c4ff;text-decoration:underline;text-underline-offset:3px;list-style:none}.cons>summary::-webkit-details-marker{display:none}
+.itw{display:flex;flex-direction:column}.itw>.item{border-bottom-left-radius:0;border-bottom-right-radius:0;width:100%}
+.ita{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:rgba(255,255,255,.03)}.ita button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px var(--txt)}.ita button+button{border-left:1px solid var(--line)}.ita svg{width:18px;height:18px;color:#b69aff}.ita .del,.ita .del svg{color:var(--rose)}
+.mvb{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-family:var(--txt)}.mvb small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.mving .cd:not(.out){box-shadow:inset 0 0 0 1px var(--violet)}
 .rpl{display:flex;flex-direction:column;gap:6px}.rpl button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(190,200,255,.16)}.rpl button.on{border-color:var(--violet);background:rgba(155,109,255,.2)}
 .rpl i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;font:700 14px var(--txt)}.rpl .on i{background:var(--violet);border-color:var(--violet)}.rpl small{display:block;color:var(--mute);font:500 13px var(--txt)}
 .dys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dys button{min-height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(190,200,255,.16);font:600 14px var(--txt)}.dys .on{background:var(--violet);border-color:var(--violet)}
@@ -549,14 +552,16 @@ function calendar(ids){
     const cnt=[['plan','prévue'],['done','faite'],['missed','non faite']].map(([k,l])=>{const n=dots.filter(x=>x===k).length;return n?n+' séance'+(n>1?'s':'')+' '+l+(n>1?'s':''):''}).filter(Boolean).join(', ');
     cells+=`<button class="cd ${ds===TODAY?'today':''} ${ds===S.day?'sel':''}" data-act="day" data-v="${ds}" aria-pressed="${ds===S.day}" aria-label="${longDate(ds)}${ds===TODAY?', aujourd\'hui':''} : ${cnt||'aucune séance'}">${d}<span class="dd">${dots.slice(0,4).map(s=>MARK[s]).join('')}</span></button>`;}
   const _k=y*12+m,prevOk=_k>BASEK, nextOk=_k<BASEK+NM-1+8;
-  return `<div class="card"><div class="row between" style="margin-bottom:10px"><button class="ibtn" data-act="calnav" data-v="-1" ${prevOk?'':'disabled style="opacity:.3"'} aria-label="Mois précédent">${ico('back')}</button><div class="h3" style="margin:0;font-size:14px;color:var(--ink)">${MOIS[m]} ${y}</div><button class="ibtn" data-act="calnav" data-v="1" ${nextOk?'':'disabled style="opacity:.3"'} aria-label="Mois suivant">${ico('chev')}</button></div><div class="cal">${cells}</div>
+  const mv=S.role==='coach'&&S.mv;
+  return `<div class="card ${mv?'mving':''}">${mv?`<div class="mvb" role="status"><div class="grow"><b>Touche le nouveau jour</b><small>${esc(mv.t)}, prévue ${longDate(mv.d)}</small></div><button class="btn sm ghost" data-act="mvoff">Annuler</button></div>`:''}<div class="row between" style="margin-bottom:10px"><button class="ibtn" data-act="calnav" data-v="-1" ${prevOk?'':'disabled style="opacity:.3"'} aria-label="Mois précédent">${ico('back')}</button><div class="h3" style="margin:0;font-size:14px;color:var(--ink)">${MOIS[m]} ${y}</div><button class="ibtn" data-act="calnav" data-v="1" ${nextOk?'':'disabled style="opacity:.3"'} aria-label="Mois suivant">${ico('chev')}</button></div><div class="cal">${cells}</div>
   <div class="legend" style="flex-wrap:wrap"><span>${MARK.plan}Prévue</span><span>${MARK.done}Faite</span><span>${MARK.missed}Non faite</span></div></div>`;
 }
 function dayList(ids,showName,add){
   const rows=[];
   ids.map(getC).forEach(c=>(c.ses[S.day]||[]).forEach((s,i)=>{if(!hidS(s))rows.push({c,s,i})}));
   return `<div class="row between"><div class="h3" style="margin:4px 0 0">${cap(longDate(S.day))}</div>${add?`<button class="btn sm" data-act="addses">${ico('plus')}Séance</button>`:''}</div>`+(rows.length?`<div class="list">${rows.map(({c,s,i})=>{const st=status(c,S.day,s);
-   return `<button class="item" data-act="ses" ${sesArg(c,S.day,i)}><div class="grow">${showName?`<small style="margin:0 0 2px">${esc(c.pre)} ${esc(c.nom)}</small>`:''}<b>${esc(s.t)}</b><small>${durOf(s)} min${s.done?' · '+sesInf(s):''}${s.hid?' · brouillon, invisible pour l\'athlète':''}</small></div><span class="pill ${st==='done'?'ok':st==='missed'?'no':'pl'}">${st==='done'?'Faite':st==='missed'?'Non faite':'Prévue'}</span></button>`}).join('')}</div>`:`<div class="card kick">Jour de repos, aucune séance prévue.</div>`);
+   const row=`<button class="item" data-act="ses" ${sesArg(c,S.day,i)}><div class="grow">${showName?`<small style="margin:0 0 2px">${esc(c.pre)} ${esc(c.nom)}</small>`:''}<b>${esc(s.t)}</b><small>${durOf(s)} min${s.done?' · '+sesInf(s):''}${s.hid?' · brouillon, invisible pour l\'athlète':''}</small></div><span class="pill ${st==='done'?'ok':st==='missed'?'no':'pl'}">${st==='done'?'Faite':st==='missed'?'Non faite':'Prévue'}</span></button>`;
+   return add&&!s.done?`<div class="itw">${row}<div class="ita"><button data-act="mvgo" ${sesArg(c,S.day,i)} aria-label="Déplacer ${esc(s.t)}">${ico('cal')}Déplacer</button><button class="del" data-act="sesdel" ${sesArg(c,S.day,i)} aria-label="Supprimer ${esc(s.t)}">${ico('trash')}Supprimer</button></div></div>`:row}).join('')}</div>`:`<div class="card kick">Jour de repos, aucune séance prévue.</div>`);
 }
 /* ---------- nutrition ---------- */
 /* Une seule formule pour la cible et pour la dépense.
@@ -1033,7 +1038,7 @@ function sesSheet(){
   ${run?`<button class="btn green" data-act="validate" ${arg}>${ico('check')}Valider ma séance</button>`:''}
   ${mine?'':`${!s.done&&d<=TODAY&&!s.hid?`<button class="btn rose" data-act="remind" ${arg} ${sentTo(c,'r',d,s)?'disabled':''}>${ico('bell')}${sentTo(c,'r',d,s)?'Rappel envoyé':'Envoyer un rappel'}</button>`:''}${s.done?`<button class="btn green" data-act="bravo" ${arg} ${sentTo(c,'b',d,s)?'disabled':''}>${ico('check')}${sentTo(c,'b',d,s)?'Bravo envoyé':'Envoyer un bravo'}</button>`:''}
   ${s.done?'':`<div class="card row between"><div class="txt">Visible par ${esc(c.pre)}</div>${sw(!s.hid,'sesvis',arg+' aria-label="Séance visible par l\'athlète"')}</div>`}
-  <div class="acts">${s.done?'':`<button data-act="sesedit" ${arg}>${ico('cog')}Modifier</button>`}<button data-act="sesdup" ${arg}>${ico('copy')}Dupliquer</button><button data-act="tplsave" ${arg}>${ico('mark')}Modèle</button>${s.done?'':`<button data-act="sesdel" class="del" ${arg}>${ico('trash')}Supprimer</button>`}</div>${wide('ghost','rpopen','cal','Répéter cette séance',arg)}${s.rep&&!s.done?`<button class="lnk" data-act="repdel" ${arg}>Supprimer celle-ci et les suivantes</button>`:''}`}`);
+  <div class="acts">${s.done?'':`<button data-act="sesedit" ${arg}>${ico('cog')}Modifier</button>`}<button data-act="sesdup" ${arg}>${ico('copy')}Dupliquer</button><button data-act="tplsave" ${arg}>${ico('mark')}Modèle</button>${s.done?'':`<button data-act="sesdel" class="del" ${arg}>${ico('trash')}Supprimer</button>`}</div><div class="grid2">${s.done?'':wide('ghost','mvgo','cal','Déplacer',arg)}${wide('ghost','rpopen','copy','Répéter',arg)}</div>${s.rep&&!s.done?`<button class="lnk" data-act="repdel" ${arg}>Supprimer celle-ci et les suivantes</button>`:''}`}`);
 }
 const BORG=['Rien du tout','Très faible','Faible','Modéré','Assez fort','Fort','Fort+','Très fort','Très fort+','Presque maximal','Maximal'];
 const FORME=['','Très mauvaise','Mauvaise','Faible','Moyenne -','Moyenne','Correcte','Bonne','Très bonne','Excellente','Au top'];
@@ -1772,13 +1777,19 @@ const A={
  role(e){$('toast').innerHTML='';S.role=e.v;S.detail=null;S.sheet=null;render();
    if(S.role==='coach'&&S.newF){toast('Nouvelle fiche créée : '+getC(S.newF).pre+' '+getC(S.newF).nom);S.newF=null;}
    if(S.role==='client'&&S.nOn[ME]){const n=S.notifs.filter(x=>x.cid===ME).pop();if(n){setTimeout(()=>push(n.kind==='rappel'?'Rappel de ton coach':'Bravo de ton coach',n.text),500);S.notifs=S.notifs.filter(x=>x.cid!==ME)}}},
- tab(e){S.nd=null;if(S.role==='coach'){S.tab=e.v;S.detail=null}else{S.ctab=e.v;if(e.v==='msg')S.msgs[ME].forEach(m=>m.r=1)}S.sheet=null;render()},
+ tab(e){S.nd=null;S.mv=null;if(S.role==='coach'){S.tab=e.v;S.detail=null}else{S.ctab=e.v;if(e.v==='msg')S.msgs[ME].forEach(m=>m.r=1)}S.sheet=null;render()},
  goc(e){S.sheet=null;S.ctab=e.tab;S.msgs[ME].forEach(m=>m.r=1);render()},
  pushgo(){$('push').classList.remove('on');if(S.role==='coach'){A.notifs();return}if(isPending())return;S.detail=null;S.sheet=null;S.ctab='msg';S.msgs[ME].forEach(m=>m.r=1);render()},
  open(e){S.detail=+e.c;render()}, back(){S.detail=null;render()},
  goto(e){S.sel=+e.c;S.nutSel=+e.c;S.tab=e.tab;S.detail=null;render()},
  chart(e){S.chart=e.v;render()},
- day(e){S.day=e.v;render()},
+ day(e){if(S.mv&&S.role==='coach')return A.mvto(e.v);S.day=e.v;render()},
+ /* déplacer : on choisit la séance, puis on touche le nouveau jour dans le calendrier */
+ mvgo(e){const s=sesOf(e);if(!s||s.done)return;if(!s.id)s.id=newId();S.mv={c:+e.c,d:e.d,id:s.id,t:s.t};S.sheet=null;S.detail=null;S.tab='agenda';S.day=e.d;S.cal={y:+e.d.slice(0,4),m:+e.d.slice(5,7)-1};render();$('screen').scrollTop=0},
+ mvoff(){S.mv=null;render()},
+ mvto(d){const M=S.mv,c=getC(M.c);S.mv=null;const go=(k,a,b)=>{const l=k&&k.ses[a]||[],s=l.find(x=>x.id===M.id);if(!s||s.done)return false;l.splice(l.indexOf(s),1);if(!l.length)delete k.ses[a];(k.ses[b]=k.ses[b]||[]).push(s);return true};
+  if(d===M.d){render();return}if(!go(c,M.d,d)){toast('Cette séance vient d\'être validée ou retirée.');render();return}S.day=d;render();
+  toast('Séance déplacée au '+longDate(d),{label:'Annuler',ms:8000,fn:()=>{if(go(getC(M.c),d,M.d)){S.day=M.d;S.cal={y:+M.d.slice(0,4),m:+M.d.slice(5,7)-1}}render()}})},
  calnav(e){let{y,m}=S.cal;m+=+e.v;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render()},
  selc(e){S.sel=+e.v;render()}, nsel(e){S.nutSel=+e.v;S.nd=null;render()}, ndsel(e){S.nd=e.v>=nutDay()?null:e.v;render()},
  addses(){const c=getC(S.sel)||actives()[0];if(!c){toast('Ajoute d\'abord un athlète.');return}S.dr={c:c.id,d:S.day,dur:'',t:'',det:'',vis:'1',ex:[]};open({type:'add'})},
