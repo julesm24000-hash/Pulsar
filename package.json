@@ -1,6 +1,6 @@
 {
   "name": "pulsar",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "Pulsar : suivi d'entraînement coach et athlètes (PWA)",
   "type": "module",
