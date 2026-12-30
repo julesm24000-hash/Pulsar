@@ -1,0 +1,46 @@
+
+### Coach : clients
+mercredi 30 décembre | Clients | ATHLÈTES | 3 | AUJOURD'HUI | 3 séances | À RELANCER | 2 | NOUVEL ATHLÈTE | LT | Léa Test | Course à pied · Intermédiaire | 13 / 14 séances en décembre · 62 kg | À FAIRE | TE | Tom Essai | Musculation · Intermédiaire | 12 / 14 séances en décembre · 62 kg | À FAIRE | MD | Max Démo | Badminton · Intermédiaire | 14 / 14 séances en décembre · 78 kg | FAIT
+
+### Coach : agenda
+mercredi 30 décembre | Agenda | TOUS | LÉA | TOM | MAX | DÉCEMBRE 2026 | L | M | M | J | V | S | D | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | Prévue | Faite | Non faite | MERCREDI 30 DÉCEMBRE | SÉANCE | Léa Test | Bas du corps | 60 min | PRÉVUE | Tom Essai | VMA courte | 60 min | PRÉVUE | Max Démo | Full body | 60 min · RPE 5 · Bien | FAITE
+
+### Coach : suivi
+mercredi 30 décembre | Suivi | À SURVEILLER | 1 | Léa Test | Fatigue élevée : Hooper 23 / 28 | Douleur 7 / 10 : Genou droit | PAS FAIT | 2 | LT | Léa Test | Bas du corps · aujourd'hui | ENVOYER UN RAPPEL | TE | Tom Essai | VMA courte · aujourd'hui | ENVOYER UN RAPPEL | RELANCER TOUT LE MONDE | SÉANCE FAITE AUJOURD'HUI | 1 | MD | Max Démo | Full body · RPE 5 · 8/10 | ENVOYER UN BRAVO | Les rappels et les bravos arrivent dans la messagerie de l'athlète, et sur son téléphone s'il a activé les notifications.
+
+### Coach : nutri
+mercredi 30 décembre | Nutrition | LÉA | TOM | MAX | Lecture seule : Léa saisit ses repas et son eau, tu suis tout en direct. | HISTORIQUE | AUJOURD'HUI | 0 KCAL | HIER | 0 KCAL | LUN. 28 DÉC. | 0 KCAL | DIM. 27 DÉC. | 0 KCAL | SAM. 26 DÉC. | 0 KCAL | VEN. 25 DÉC. | 0 KCAL | JEU. 24 DÉC. | 0 KCAL | MER. 23 DÉC. | 0 KCAL | MAR. 22 DÉC. | 0 KCAL | LUN. 21 DÉC. | 0 KCAL | DIM. 20 DÉC. | 0 KCAL | SAM. 19 DÉC. | 0 KCAL | VEN. 18 DÉC. | 0 KCAL | JEU. 17 DÉC. | 0 KCAL | Le journal et l'eau repartent à zéro chaque jour. Les jours passés restent consultables ici. | PROGRAMME ALIMENTAIRE DU JOUR | PERDRE DU POIDS | 0 | sur 2121 kcal | Protéines | 0 / 105 g | Glucides | 0 / 265 g | Lipides | 0 / 66 g | Fibres | 0 / 30 g | Objectifs calculés d'après le poids, l'objectif et la programmation de Léa. | HYDRATATION | 0,00 | litres sur 2,77 à boire aujour
+
+### Coach : reglages
+mercredi 30 décembre | Réglages | BANQUE D'EXERCICES | VOIR LE TUTORIEL COACH | MESSAGERIE | Messages des athlètes | Coupe tout d'un coup si besoin. | Léa Test | Tom Essai | Max Démo | NOTIFICATIONS | Être prévenu des séances et des messages | NOTIFICATIONS SUR CE TÉLÉPHONE | À activer | Reçois les séances validées et les messages de tes athlètes, même app fermée. | ACTIVER | MONTRE CONNECTÉE | BIENTÔT | Synchronise tes séances et ta fréquence cardiaque. | RÉGLER PLUS TARD | AFFICHAGE | Texte plus grand | Réduire les animations | APPLICATION | INSTALLER L'APPLICATION | SIGNALEMENTS | EXPORTER TOUTES LES DONNÉES | SIGNALER UN PROBLÈME | COMPTE | Connecté avec coach@exemple.fr | DÉCONNEXION | Pulsar 2.0.0
+
+### Coach : fiche
+FICHE | LT | Léa | Test · 24 ans | POIDS | 62 kg | TAILLE | 172 cm | IMC | 21,0 | DISCIPLINE | Course à pied | NIVEAU | Intermédiaire | PROGRAMME | 3 mois | SÉANCES / SEM. | 3 | OBJECTIF | Perdre du poids | FORME DE LA SEMAINE | Aujourd'hui | 23 / 28 | FATIGUE ÉLEVÉE | Indice de Hooper, de 4 (frais) à 28 (épuisé). Sommeil 2/7 · stress 6/7 · fatigue 6/7 · courbatures 5/7. | Douleur : 7 / 10 · à surveiller | Genou droit | CHARGE D'ENTRAÎNEMENT | 0,96 | rapport 7 j / 28 j | ZONE CIBLE | La charge de la semaine suit l'habitude des 4 dernières semaines. | 7 DERNIERS JOURS | 1 320 UA | MOYENNE / SEMAINE | 1 380 UA | MONOTONIE | 0,8 | CONTRAINTE | 1 115 | Repères indicatifs, calculés avec la difficulté ressentie × la durée. Ils ne remplacent pas ton jugement ni un avis médical. | DONNÉES DE PROGRAMMATION | À renseigner : charges max, VMA… | PLUS
+
+### Coach : ajouter une séance
+Nouvelle séance | DEPUIS UN MODÈLE | ATHLÈTE | Léa Test | Tom Essai | Max Démo | DATE | DURÉE (MIN) | NOM DE LA SÉANCE | EXERCICES DE LA SÉANCE | Aucun exercice pour l'instant : choisis-les dans la banque. | CHOISIR DANS LA BANQUE D'EXERCICES | VISIBILITÉ | Visible par le client | Brouillon (masquée au client) | AJOUTER AU CALENDRIER
+
+### Coach : séance déjà planifiée
+vendredi 1 janvier · Léa Test | Course à pied · séance 1 | PRÉVUE | 60 MIN | COURSE À PIED | VISIBLE PAR LÉA | Léa voit cette séance dans son agenda. | Pas encore effectuée. Son ressenti apparaîtra ici une fois la séance validée. | ENREGISTRER COMME MODÈLE
+
+### Athlète : home
+Bonjour | Léa | MA SÉANCE DU JOUR | Bas du corps | 60 min · 2 exercices | OUVRIR MA SÉANCE DU JOUR | C'EST FAIT, JE VALIDE | DÉCEMBRE | 13/14 | HEURES | 13,0 | POIDS ET MASSE MUSCULAIRE | 63.8 | 62.9 | 62.0 | 26.0 | 26.0 | 26.0 | Jun | Jul | Aoû | Sep | Oct | Nov | Déc | Poids (kg) | Masse musculaire (kg) | ACTIVITÉ | SÉANCES | HEURES | 0 | Jun | 0 | Jul | 0 | Aoû | 0 | Sep | 0 | Oct | 0 | Nov | 13 | Déc | Faites | Prévues | Déc : mois en cours | DERNIER RÉCAP | DÉCEMBRE 2026 · MEILLEUR MOIS | 13 | séances faites sur 14 | HEURES | 13,0 h | RPE MOY. | 7,1 | POIDS | -0,3 kg | MASSE MUSCULAIRE | 0 kg | ASSIDUITÉ | 93 % | VOIR LE DÉTAIL | ›
+
+### Athlète : agenda
+Agenda | DÉCEMBRE 2026 | L | M | M | J | V | S | D | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | Prévue | Faite | Non faite | MERCREDI 30 DÉCEMBRE | Bas du corps | 60 min | PRÉVUE
+
+### Athlète : nutri
+Nutrition | HISTORIQUE | AUJOURD'HUI | 0 KCAL | HIER | 0 KCAL | LUN. 28 DÉC. | 0 KCAL | DIM. 27 DÉC. | 0 KCAL | SAM. 26 DÉC. | 0 KCAL | VEN. 25 DÉC. | 0 KCAL | JEU. 24 DÉC. | 0 KCAL | MER. 23 DÉC. | 0 KCAL | MAR. 22 DÉC. | 0 KCAL | LUN. 21 DÉC. | 0 KCAL | DIM. 20 DÉC. | 0 KCAL | SAM. 19 DÉC. | 0 KCAL | VEN. 18 DÉC. | 0 KCAL | JEU. 17 DÉC. | 0 KCAL | Le journal et l'eau repartent à zéro chaque jour. Les jours passés restent consultables ici. | PROGRAMME ALIMENTAIRE DU JOUR | PERDRE DU POIDS | 0 | sur 2121 kcal | Protéines | 0 / 105 g | Glucides | 0 / 265 g | Lipides | 0 / 66 g | Fibres | 0 / 30 g | Objectifs calculés d'après le poids, l'objectif et la programmation de Léa. | HYDRATATION | 0,00 | litres sur 2,77 à boire aujourd'hui | + 250 ML | + 500 ML | ANNULER LE DERNIER | CE QUI A ÉTÉ MANGÉ | SAISIR | Rien de saisi pour le moment. | BAN
+
+### Athlète : msg
+CO | Ton coach | Félicitations, conseils et réglages de séance | Bienvenue Léa ! J'ai bien reçu ta fiche. Je prépare ton premier programme et je te l'envoie très vite. Si tu as une question, écris-moi ici. | — Jules | 10:50
+
+### Athlète : profil
+LT | Léa | Test · 24 ans | POIDS | 62 kg | TAILLE | 172 cm | IMC | 21,0 | MASSE MUSCULAIRE | 26,0 kg | DISCIPLINE | Course à pied | NIVEAU | Intermédiaire | PROGRAMME | 3 mois | OBJECTIF | Perdre du poids | Touche une case pour voir le détail et ajouter une mesure. | QUESTIONNAIRE DE LA SEMAINE | Rempli aujourd'hui. | MODIFIER | REVOIR LE TUTORIEL | MES RÉCAPS MENSUELS | DÉCEMBRE 2026 · MEILLEUR MOIS | 13 | séances faites sur 14 | HEURES | 13,0 h | RPE MOY. | 7,1 | POIDS | -0,3 kg | MASSE MUSCULAIRE | 0 kg | ASSIDUITÉ | 93 % | VOIR LE DÉTAIL | › | NOTIFICATIONS | Recevoir les rappels et les bravos | Si tu les coupes, ton coach ne peut plus t'envoyer de rappel ni de bravo. | NOTIFICATIONS SUR CE TÉLÉPHONE | À activer | Reçois les messages et les rappels de ton coach, même app fermée. | ACTIVER | MONTRE CONNECTÉE | BIENTÔT | Synchronise tes
+
+### Athlète : valider
+Ma séance | Bas du corps · mercredi 30 décembre | DIFFICULTÉ DE LA SÉANCE | Échelle de Borg : 0 = rien du tout, 10 = effort maximal. | 6 | Fort+ | 0 | 10 | MA FORME DU JOUR PAR RAPPORT À LA SÉANCE | 1 = bien en dessous de ce qu'il fallait, 10 = au top pour cette séance. | 7 | Bonne | 1 | 10 | NOTE SUR 10 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | AJOUTER MA FATIGUE ET UN COMMENTAIRE ▾ | VALIDER LA SÉANCE
+
+### Athlète : questionnaire
+Ma semaine | Quatre réponses de 1 à 7 : ton coach s'en sert pour doser ta charge d'entraînement. | SOMMEIL | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 1 : très mauvais | 7 : excellent | STRESS | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 1 : très bas | 7 : très élevé | FATIGUE | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 1 : aucune | 7 : extrême | COURBATURES | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 1 : aucune | 7 : très fortes | DOULEUR | 0 = aucune douleur, 10 = douleur maximale. | 7 | Forte | 0 | 10 | UN COMMENTAIRE (FACULTATIF) | ENVOYER À MON COACH
+

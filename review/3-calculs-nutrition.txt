@@ -1,0 +1,54 @@
+function nutri(c,ro0){
+  nutRoll(c);const nd=nutDay(),sel=(S.nd&&S.nd<nd)?S.nd:nd,past=sel!==nd,H=past?(c.nut.hist[sel]||{log:[],drunk:0,goal:c.nut.water.goal}):null,log=past?H.log:c.nut.log,w=past?{drunk:H.drunk,goal:H.goal}:c.nut.water,ro=ro0||past,t=totL(log),T=c.nut.t;
+  const days=[nd];for(let k=1;k<=13;k++)days.push(dayAdd(nd,-k));
+  const hist=`<div class="card"><h3>Historique</h3><div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${days.map(d=>{const L=d===nd?c.nut.log:(c.nut.hist[d]||{log:[]}).log;return `<button class="chip ${d===sel?'on':''}" style="flex:none;text-align:center;line-height:1.25" data-act="ndsel" data-v="${d}">${dlab(d)}<br><small style="opacity:.8">${totL(L).kcal} kcal</small></button>`}).join('')}</div>
+   ${past?`<div class="hl" style="margin-top:10px">Tu consultes le ${longDate(sel)} en lecture seule. <button class="btn sm ghost" data-act="ndsel" data-v="${nd}" style="margin-top:8px">Revenir à aujourd'hui</button></div>`:`<p class="note" style="margin:8px 0 0">Le journal et l'eau repartent à zéro chaque jour. Les jours passés restent consultables ici.</p>`}</div>`;
+  const mac=(n,v,g,col)=>`<div><div class="row between" style="font-size:12.5px;margin-bottom:4px"><span class="mut">${n}</span><span style="font-family:var(--txt);font-weight:600">${v} / ${g} g</span></div><div class="bar ${col||''}"><i style="width:${Math.min(v/g*100,100)}%"></i></div></div>`;
+  return hist+`<div class="card"><h3>${past?'Programme · '+dlab(sel).toLowerCase():'Programme alimentaire du jour'} <span class="pill pl">${esc(c.obj)}</span></h3>
+   <div class="row" style="align-items:flex-end;gap:10px"><div class="big">${t.kcal}</div><div class="kick" style="padding-bottom:3px">sur ${T.kcal} kcal</div></div>
+   <div class="bar" style="margin:10px 0 14px;height:9px"><i style="width:${Math.min(t.kcal/T.kcal*100,100)}%"></i></div>
+   <div class="list" style="gap:10px">${mac('Protéines',t.p,T.p)}${mac('Glucides',t.g,T.g)}${mac('Lipides',t.l,T.l,'g')}${mac('Fibres',t.f,T.f,'g')}</div>
+   <p class="note" style="margin-top:10px">Objectifs calculés d'après le poids, l'objectif et la programmation de ${esc(c.pre)}.</p></div>
+  <div class="card"><h3>Hydratation</h3><div class="row" style="gap:18px">${bottle(w)}<div class="grow"><div class="big">${(w.drunk/1000).toFixed(2).replace('.',',')}</div><div class="kick">litres sur ${(w.goal/1000).toFixed(2).replace('.',',')} à boire ${past?'ce jour-là':"aujourd'hui"}</div>
+   ${ro?'':`<div class="water-btns" style="margin-top:12px"><div class="row"><button class="btn sm" data-act="water" data-v="250">+ 250 ml</button><button class="btn sm ghost" data-act="water" data-v="500">+ 500 ml</button></div><button class="btn sm ghost" data-act="water" data-v="-250" style="align-self:flex-start">Annuler le dernier</button></div>`}</div></div></div>
+  <div class="card"><h3>Ce qui a été mangé ${ro?'':`<button class="btn sm" data-act="mealform">${ico('plus')}Saisir</button>`}</h3>
+   ${log.length?`<div class="list" style="gap:8px">${log.map(e=>`<div class="row between" style="gap:10px"><div class="grow"><span class="pill">${e.cat}</span><div class="txt" style="margin-top:3px">${esc(e.name)}</div></div><div style="text-align:right;font-family:var(--txt);font-size:13px"><b>${e.kcal}</b> kcal<br><span class="mut">P ${e.p} · G ${e.g} · L ${e.l}</span></div></div>`).join('')}</div>`:`<div class="kick">${past?'Rien de saisi ce jour-là.':'Rien de saisi pour le moment.'}</div>`}</div>
+  ${past?'':`<div class="card"><h3>Banque de repas</h3><div class="chips" style="margin-bottom:10px">${['Tous',...CATS].map(k=>`<button class="chip ${S.mealCat===k?'on':''}" data-act="mcat" data-v="${k}">${k}</button>`).join('')}</div>
+   <div class="list" style="gap:8px">${BANK.map((b,i)=>({b,i})).filter(o=>S.mealCat==='Tous'||o.b.cat===S.mealCat).map(({b,i})=>`<div class="row" style="gap:10px"><div class="grow"><span class="pill">${b.cat}</span><div class="txt" style="margin-top:3px">${b.name}</div><div class="note">${b.kcal} kcal · P ${b.p} · G ${b.g} · L ${b.l}</div></div>${ro?'':`<button class="ibtn" style="flex:none" data-act="addbank" data-v="${i}" aria-label="Ajouter ${esc(b.name)}">${ico('plus')}</button>`}</div>`).join('')}</div></div>`}`;
+}
+/* objectifs caloriques et courbes de départ, d'après le poids et la taille */
+function setBody(c,mu){c.w0=c.poids;c.m0=mu;c.w=Array(NM).fill(c.poids);c.mu=Array(NM).fill(mu);c.kcal=Math.round(bmrOf(c)*1.5);
+ c.nut.t={kcal:c.kcal,p:Math.round(c.poids*1.7),g:Math.round(c.kcal*.5/4),l:Math.round(c.kcal*.28/9),f:Math.round(c.kcal/1000*14)};c.nut.water.goal=Math.round(c.poids*35+600)}
+/* byCoach : fiche préparée avant la première connexion, sans séances automatiques ; mesures provisoires (prov) jusqu'à ce que l'athlète les saisisse */
+function makeClient(a,age,id,byCoach){
+ if(byCoach)a={poids:70,taille:172,...a};
+ const sx=a.sexe==='Une femme'?'F':a.sexe==='Un homme'?'H':'A',dm=parseInt(a.duree)||45,fq=+a.freq||2;
+ const jr=(a.jours&&a.jours.length?a.jours:['Mar','Jeu','Sam']).map(j=>['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].indexOf(j)+1).slice(0,Math.max(fq,1)+3);
+ const mu=+a.mu||+(a.poids*.42).toFixed(1),c={id,pre:a.pre,nom:a.nom,age,sx,poids:+a.poids,taille:+a.taille,obj:(a.obj||[]).join(' + ')||'À définir',disc:a.disc||'Remise en forme',duree:'3 mois',niv:a.niv||'Débutant',days:jr,types:[[(a.disc||'Séance')+' · séance',dm]],w0:+a.poids,m0:mu,mt:0,kcal:0,nouveau:true,cibleP:+a.cible||null,...(byCoach?{prov:true,uid:'',age:0}:{}),delai:a.delai||'',bles:a.bles||''};
+ c.wk=BASEK+NM-1;c.ses={};
+ if(!byCoach){const t0=(Date.UTC(_T.getFullYear(),_T.getMonth(),_T.getDate())+864e5);let k=0;for(let t=t0;t<=t0+56*864e5;t+=864e5){const dt=new Date(t),wd=dt.getUTCDay()||7;if(!jr.includes(wd))continue;(c.ses[iso(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate())]=[]).push({t:c.types[0][0]+' '+(++k),dur:dm,done:false})}}
+ c.nut={t:{},water:{goal:0,drunk:0},log:[],day:nutDay(),hist:{}};setBody(c,mu);
+ CL.push(c);S.msgs[id]=[{f:'coach',t:'Bienvenue '+a.pre+' ! '+(byCoach?'Voici ton espace Pulsar : tu y retrouveras tes séances et mes retours.':'J\'ai bien reçu ta fiche. Je prépare ton premier programme et je te l\'envoie très vite.')+' Si tu as une question, écris-moi ici.\n— '+COACH,h:hnow(),ts:Date.now(),r:0}];S.nOn[id]=a.notif!=='Non merci';if(!byCoach){S.newF=c.id;window.__nid=id}
+ if(a.bles)S.msgs[id].push({f:'client',t:'Blessure signalée à l\'inscription : '+a.bles,h:hnow(),ts:Date.now(),r:0});
+ if(S.role==='coach')render();return c}
+const bmrOf=c=>Math.round(10*c.poids+6.25*c.taille-5*c.age+(c.sx==='A'?-78:(c.sx?c.sx==='F':!!SEXF[c.id])?-161:5));
+const imcOf=c=>c.poids/Math.pow(c.taille/100,2);
+function dayEnergy(c){const out=[],b=bmrOf(c);nutRoll(c);
+ for(let k=6;k>=0;k--){const t=new Date(Date.UTC(_T.getFullYear(),_T.getMonth(),_T.getDate())-k*864e5),d=iso(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());
+  const sess=(c.ses[d]||[]).filter(s=>s.done).reduce((a,s)=>a+s.dur*8,0);
+  const log=d===c.nut.day?c.nut.log:((c.nut.hist[d]||{}).log||[]);
+  out.push({lab:JC[(t.getUTCDay()+6)%7],i:Math.round(log.reduce((a,e)=>a+e.kcal,0)),o:Math.round(b*1.4+sess)})}
+ return out}
+ if(k==='poids'){
+  const w0=c.w[0],cib=c.cibleP||CIB[c.id]||c.poids,perdre=cib<w0,done=perdre?w0-c.poids:c.poids-w0,tot=Math.abs(w0-cib)||1,pct=Math.max(0,Math.min(100,done/tot*100)),mois=Math.abs(c.w[NM-1]-c.w[0])/(NM-1);
+  const D=dayEnergy(c),bal=Math.round(D.reduce((a,d)=>a+d.i-d.o,0)/7),kgw=bal*7/7700,b=bmrOf(c);
+  return sheet(`${hd('Poids')}
+  <div class="card"><h3>Ton objectif</h3><div class="txt"><b>${esc(c.obj)}</b></div><div class="row between" style="margin-top:8px"><span class="note">Départ ${fr(w0)} kg</span><span class="note">Cible ${fr(cib)} kg</span></div><div class="bar" style="height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,var(--blue),var(--violet))"></i></div>
+  <div class="txt">Poids actuel <b>${fr(c.poids)} kg</b>${Math.abs(w0-cib)<.05?'. Aucun poids cible défini.':` : ${perdre?'tu as perdu':'tu as pris'} <b>${fr(done)} kg</b> sur ${fr(tot)} visés (${Math.round(pct)} %), soit environ ${fr(mois)} kg par mois.`}</div></div>
+  ${addH('Combien pèses-tu maintenant ?','kg',c.poids,0.1,'poids')}
+  <div class="card"><h3>Courbe de poids</h3>${nPts(c,'poids',c.w)>1?miniLine(c.w,NL,'#9b6dff',cib,'cible','Courbe de poids'):noCurve(c,'poids')}</div>
+  <details class="card"><summary style="cursor:pointer;list-style:none"><h3 style="margin:0">Bilan énergétique, 7 jours ▾</h3></summary>${energyChart(c)}
+  <div class="txt" style="margin-top:8px">Ton <b>métabolisme de base</b> est d'environ <b>${b} kcal</b> par jour (énergie dépensée au repos). Avec l'activité, ta dépense moyenne est de ${Math.round(D.reduce((a,d)=>a+d.o,0)/7)} kcal.</div>
+  <div class="hl" style="margin-top:8px">Sur la semaine, tu es à <b>${bal>0?'+':''}${bal} kcal par jour</b> : ${Math.abs(bal)<120?'équilibre, ton poids devrait se stabiliser':bal<0?'déficit, soit environ '+fr(-kgw*1,2)+' kg de moins par semaine':'excédent, soit environ '+fr(kgw,2)+' kg de plus par semaine'}.</div>
+  <div class="note" style="margin-top:6px">Estimation d'après ton journal alimentaire et tes séances.</div></details>
+  ${histH(c,'poids',c.w,'kg')}`)}
