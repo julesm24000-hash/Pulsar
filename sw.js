@@ -1,6 +1,6 @@
 /* Service worker Pulsar : l'app s'ouvre même sans réseau, les mises à jour passent en priorité,
    et les notifications s'affichent même quand l'app est fermée. */
-const BUILD = '452173b158'; // rempli par « npm run build »
+const BUILD = 'c74df1b953'; // rempli par « npm run build »
 const V = 'pulsar-v2-' + BUILD;
 const SHELL = ['./', 'index.html', 'sync.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
