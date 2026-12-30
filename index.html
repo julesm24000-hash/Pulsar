@@ -379,7 +379,16 @@ details.card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .item small.cit{color:var(--ink);opacity:.85;font-family:var(--txt)}
 .acts{display:flex;gap:6px}.acts button{flex:1;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px;font:500 12.5px var(--txt);background:rgba(255,255,255,.06)}.acts svg{width:19px;height:19px}.acts .del{color:var(--rose)}
 .lnk{align-self:flex-start;min-height:44px;font:500 14px var(--txt);color:#a9c4ff;text-decoration:underline;text-underline-offset:3px}
-.opts.g5{display:grid;grid-template-columns:repeat(5,1fr)}.opts.g2{display:grid;grid-template-columns:1fr 1fr}
+
+.sld .h3{margin:0}.sld b{font:600 20px var(--txt)}.sld b small{font-size:14px;font-weight:500;color:var(--mute)}
+.sld input{display:block;-webkit-appearance:none;appearance:none;height:44px;background:none;touch-action:pan-y;cursor:pointer}
+.sld input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--violet) var(--p),rgba(255,255,255,.14) var(--p))}
+.sld input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--violet) var(--p),rgba(255,255,255,.14) var(--p))}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--violet);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sld input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--violet)}
+.sld.un input::-webkit-slider-thumb{background:#4a4d80;border-color:#8086b8}.sld.un input::-moz-range-thumb{background:#4a4d80;border-color:#8086b8}
+.sld .note{margin-top:-6px}
+.opts.g2{display:grid;grid-template-columns:1fr 1fr}
 .opts.wr{flex-wrap:wrap}.opts.wr button{flex:1 1 auto;padding:0 8px;font-weight:600;font-size:13.5px}
 [hidden]{display:none!important}
 .sets{display:flex;flex-direction:column;gap:6px}
@@ -895,16 +904,19 @@ const SC={vrpe:BORG,vfat:BORG,vform:FORME,vpain:['Aucune','Très légère','Lég
 function scale(id,label,help,val,min,opt){return `<div class="card" style="padding:12px 14px"><label class="f" for="${id}" style="margin-bottom:2px">${label}</label><div class="note" style="margin-bottom:6px">${help}</div><div class="row between"><span style="font-family:var(--display);font-size:30px;line-height:1" id="${id}n">${opt?'–':val}</span><b id="${id}v" style="font-family:var(--txt);font-size:14px">${opt?'Non renseignée':SC[id][val]}</b></div><input id="${id}" type="range" min="${min}" max="10" value="${val}" data-sc="1" aria-valuetext="${opt?'Non renseignée':val+' sur 10, '+SC[id][val]}"><div class="row between note"><span>${min}</span><span>10</span></div></div>`}
 /* choix de 1 à n sans valeur présélectionnée */
 const pick=(k,label,l,v,cls)=>`<div role="radiogroup" aria-labelledby="pk_${k}"><div class="h3" id="pk_${k}" style="margin-bottom:6px">${label}</div><div class="opts ${cls||''}">${l.map(x=>`<button role="radio" aria-checked="${v===x[0]}" data-act="vp" data-k="${k}" data-v="${esc(x[0])}" ${x[2]?`aria-label="${esc(x[2])}"`:''}>${x[1]}</button>`).join('')}</div>`;
-const to10=T=>Array.from({length:10},(_,i)=>[i+1,i+1,(i+1)+(T?', '+T[i+1]:'')]);
+/* curseur de 1 à 10 : vide tant que l'athlète n'y a pas touché, pour ne pas enregistrer une réponse par défaut */
+const slT=(k,v)=>v?v+'<small>'+(({rpe:BORG,forme:FORME})[k]?' · '+({rpe:BORG,forme:FORME})[k][v]:'/10')+'</small>':'<small>Glisse pour répondre</small>';
+const slide=(k,label,lo,hi)=>{const v=S.vd[k];return `<div class="sld ${v?'':'un'}"><div class="row between"><label class="h3" for="s_${k}">${label}</label><b id="s_${k}T">${slT(k,v)}</b></div><input id="s_${k}" type="range" min="1" max="10" step="1" value="${v||5}" data-sl="${k}" style="--p:${v?(v-1)/9*100:0}%" aria-valuetext="${v?v+' sur 10':'Non renseigné'}"><div class="row between note"><span>${lo}</span><span>${hi}</span></div></div>`};
+function slSet(t){const k=t.dataset.sl,v=+t.value;S.vd[k]=v;t.closest('.sld').classList.remove('un');t.style.setProperty('--p',(v-1)/9*100+'%');$('s_'+k+'T').innerHTML=slT(k,v);t.setAttribute('aria-valuetext',v+' sur 10');$('verr').textContent=''}
 const ZONES=['Genou','Cheville ou pied','Hanche','Cuisse','Mollet','Dos','Épaule','Coude ou poignet','Autre'];
 function valSheet(){
   const s=sesOf(S.sheet),V=S.vd;
   return sheet(`${shead('Ma séance',esc(s.t)+' · '+longDate(S.sheet.d))}
-  ${pick('rpe','Difficulté',to10(BORG),V.rpe,'g5')}<div class="note" id="vrpeT">${V.rpe?BORG[V.rpe]:'1 : très facile · 10 : effort maximal'}</div></div>
-  ${pick('forme','Ma forme du jour',[[2,'Mauvaise'],[4,'Moyenne'],[6,'Correcte'],[8,'Bonne'],[10,'Au top']],V.forme,'wr')}</div>
-  ${pick('note','Ma note pour cette séance',to10(),V.note,'g5')}</div>
+  ${slide('rpe','Difficulté','Très facile','Effort maximal')}
+  ${slide('forme','Ma forme du jour','Très mauvaise','Au top')}
+  ${slide('note','Ma note de la séance','1','10')}
   ${pick('mal','Une douleur pendant la séance ?',[[0,'Non'],[1,'Oui']],V.mal,'g2')}</div>
-  <div id="vmal" class="card" ${V.mal===1?'':'hidden'}>${pick('painz','Où ?',ZONES.map(z=>[z,z]),V.painz,'wr')}</div><div style="height:12px"></div>${pick('pain','Intensité',to10(),V.pain,'g5')}<div class="note">1 : à peine sentie · 10 : insupportable</div></div></div>
+  <div id="vmal" class="card" ${V.mal===1?'':'hidden'}>${pick('painz','Où ?',ZONES.map(z=>[z,z]),V.painz,'wr')}</div><div style="height:12px"></div>${slide('pain','Intensité','À peine sentie','Insupportable')}</div>
   <div class="grid2"><div><label class="f" for="vdur">Durée réelle (min)</label><input id="vdur" type="number" inputmode="numeric" min="1" max="600" value="${s.dur}"></div></div>
   <div><label class="f" for="vbil">Commentaire (facultatif)</label><textarea id="vbil" rows="3" placeholder="Sensations, ce qui a coincé, charges à revoir…"></textarea></div>
   <div id="verr" role="alert" class="note" style="color:var(--rose)"></div>
@@ -1665,7 +1677,7 @@ const A={
  remindall(){const l=toRemind();l.forEach(o=>notify(o.c.id,'rappel',pickMsg(o.d===TODAY?REM_DAY:REM_MISS,'rem',{pre:o.c.pre,s:o.s.t}),refOf('r',o.d,o.s)));toast(pl(l.length,'rappel')+' envoyé'+(l.length>1?'s':''));render()},
  bravo(e){const c=getC(+e.c),s=sesOf(e);if(!s)return;if(!S.nOn[c.id]){toast(c.pre+' a coupé ses notifications.');return}notify(c.id,'bravo',pickMsg(FELIC,'fel',{pre:c.pre,s:s.t}),refOf('b',e.d,s));toast(`Bravo envoyé à ${c.pre}`);render()},
  validate(e){S.vd={};open({type:'val',...ref(e)})},
- vp(e){const V=S.vd,v=e.k==='painz'?e.v:+e.v;V[e.k]=v;document.querySelectorAll(`#layer [data-act=vp][data-k=${e.k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===e.v));if(e.k==='rpe')$('vrpeT').textContent=BORG[v];if(e.k==='mal')$('vmal').hidden=v!==1;$('verr').textContent=''},
+ vp(e){const V=S.vd,v=e.k==='painz'?e.v:+e.v;V[e.k]=v;document.querySelectorAll(`#layer [data-act=vp][data-k=${e.k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===e.v));if(e.k==='mal')$('vmal').hidden=v!==1;$('verr').textContent=''},
  setok(e){const s=sesOf(S.sheet),x=s&&s.ex&&s.ex[+e.x];if(!x)return;const j=+e.j,row=document.querySelector(`.setl[data-x="${e.x}"][data-j="${j}"]`),b=row.querySelector('button'),on=b.getAttribute('aria-checked')!=='true',F=x.fait=x.fait||[];
   while(F.length<=j)F.push(null);F[j]={r:row.querySelector('[data-set=r]').value.trim(),kg:row.querySelector('[data-set=kg]').value.trim(),...(on?{ok:1}:{})};b.setAttribute('aria-checked',on);row.classList.toggle('on',on);
   if(on&&+x.rec>0&&s.ex.some(y=>(y.fait||[]).filter(f=>f&&f.ok).length<setN(y)))restGo(+x.rec);else if(!on)restStop()},
@@ -1782,7 +1794,9 @@ if(t0.id==='impc'&&S.imp){S.imp.cid=+t0.value;render();return}
 if(t0.id==='impf'&&t0.files&&t0.files[0]){const f=t0.files[0],I=S.imp=S.imp||{};I.name=f.name;I.err='';I.list=null;try{let rows;if(/\.csv$|\.txt$/i.test(f.name))rows=readCsv(await f.text());else rows=await readXlsx(await f.arrayBuffer());const r=parseProg(rows);I.list=r.list;I.skipped=r.skipped}catch(e){I.err=e.message||String(e)}render();return}
 if(ev.target.dataset&&ev.target.dataset.ml!=null&&S.ml){mlKeep();S.ml.man=null;mlRefresh();return}
 if(ev.target.id==='aclient'&&S.dr){const D=dcollect(),c=getC(D.c);D.ex=D.ex.map(x=>Object.assign(x,defRx(c,x.k)));inAct=true;render();inAct=false}});
-$('phone').addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.sc)scLabel(t);
+/* toucher le curseur là où il est déjà compte aussi comme une réponse */
+['click','pointerup'].forEach(n=>$('phone').addEventListener(n,ev=>{const t=ev.target;if(t.dataset&&t.dataset.sl)slSet(t)}));
+$('phone').addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.sc)scLabel(t);if(t.dataset&&t.dataset.sl)slSet(t);
  if(t.id==='clq'){S.cq=t.value;$('clist').innerHTML=clientList()}});
 /* ---------- glisser à gauche ou à droite pour changer de page ---------- */
 (function(){
