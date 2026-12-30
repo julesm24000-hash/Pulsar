@@ -1,11 +1,12 @@
 {
   "name": "pulsar",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Pulsar : suivi d'entraînement coach et athlètes (PWA)",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/sync.js --bundle --minify --format=iife --target=es2020 --outfile=sync.js && node src/stamp-sw.mjs"
+    "build": "esbuild src/sync.js --bundle --minify --format=iife --target=es2020 --outfile=sync.js && node src/stamp-sw.mjs",
+    "test": "node --test tests/data.test.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1"
