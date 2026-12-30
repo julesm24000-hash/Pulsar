@@ -169,6 +169,7 @@ input[type=range]{padding:0;accent-color:var(--violet);height:30px;background:no
 .sw{position:relative;width:48px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);flex:none;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--green)}
+.msw .sw:not(.on){background:#e5344f}
 .sw.on::after{left:23px}
 .note{font-family:var(--txt);font-size:12.5px;color:var(--mute);line-height:1.4}
 .hl{padding:10px 12px;border-radius:14px;background:rgba(155,109,255,.15);border:1px solid rgba(155,109,255,.4);font-family:var(--txt);font-size:13.5px}
@@ -1617,8 +1618,8 @@ function vReglages(){
   return `<button class="btn ghost" style="width:100%" data-act="bkbrowse">${ico('user')}Banque d'exercices</button>
   <button class="btn ghost" style="width:100%" data-onb="tutoc">Revoir la visite guidée</button>
   <div class="card"><h3>Messages automatiques</h3><div class="txt">Rappels, félicitations et encouragements envoyés selon le retour de séance. Tu peux réécrire chaque phrase, pour tous ou pour un seul athlète.</div><button class="btn" style="width:100%;margin-top:12px" data-act="mots">${ico('msg')}Personnaliser les messages</button></div>
-  <div class="card"><h3>Messagerie</h3><div class="row between"><div class="grow"><div class="txt"><b>Tous les athlètes</b></div></div>${sw(S.allMsg,'tallmsg','aria-label="Messages des athlètes"')}</div>
-   <div class="list" style="margin-top:12px;gap:18px">${actives().map(c=>`<div class="row between"><span class="txt">${esc(c.pre)} ${esc(c.nom)}</span>${sw(!S.muted[c.id],'mute','data-c="'+c.id+'" aria-label="Messages de '+esc(c.pre+' '+c.nom)+'"')}</div>`).join('')}</div></div>${settings('coach')}`;
+  <div class="card msw"><h3>Messagerie</h3><div class="row between"><div class="grow"><div class="txt"><b>Tous les athlètes</b></div></div>${sw(msgAll(),'tallmsg','aria-label="Messages des athlètes"')}</div>
+   <div class="list" style="margin-top:12px;gap:18px">${actives().map(c=>`<div class="row between"><span class="txt">${esc(c.pre)} ${esc(c.nom)}</span>${sw(S.allMsg&&!S.muted[c.id],'mute','data-c="'+c.id+'" aria-label="Messages de '+esc(c.pre+' '+c.nom)+'"')}</div>`).join('')}</div></div>${settings('coach')}`;
 }
 function vHome(){
   const c=getC(ME),all=allSes(c),nx=all.find(o=>o.d>=TODAY&&!o.s.done),dn=all.filter(o=>o.d===TODAY&&o.s.done),td=nx&&nx.d===TODAY,ms=msi(c,NM-1),D=o=>sesArg(c,o.d,o.i);
@@ -1860,6 +1861,8 @@ const tsOf=x=>!x?0:typeof x==='number'?x:x.toMillis?x.toMillis():x.seconds?x.sec
 function ago(x){const t=tsOf(x);if(!t)return '';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'à l\'instant';if(m<60)return 'il y a '+m+' min';if(m<1440)return 'il y a '+Math.round(m/60)+' h';const j=Math.round(m/1440);return j<7?'il y a '+j+' j':new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
 function loadPrefs(){const p=window.PX&&PX.prefs;if(!p)return;S.coachNotif=p.coachNotif!==false;S.allMsg=p.allMsg!==false;S.muted=p.muted||{};loadExos()}
 /* recopié dans la fiche : l'athlète n'a pas accès aux réglages du coach */
+/* l'interrupteur général est allumé si chaque athlète l'est */
+const msgAll=()=>S.allMsg&&!actives().some(c=>S.muted[c.id]);
 function markCut(){actives().forEach(c=>{const v=!S.allMsg||!!S.muted[c.id];if(v)c.coupe=true;else delete c.coupe})}
 function savePrefs(){const p=window.PX&&PX.prefs;if(!p)return;p.coachNotif=S.coachNotif;p.allMsg=S.allMsg;p.muted=S.muted;pxCall('savePrefs').catch(()=>toast('Réglage non enregistré : vérifie ta connexion.'))}
 const templates=()=>{const p=window.PX&&PX.prefs;return p?(p.templates||(p.templates=[])):LS.get('px_tpl',[])};
@@ -2218,8 +2221,9 @@ const A={
  thr(e){S.msgFrom=+e.c;S.msgs[+e.c].forEach(m=>{if(m.f==='client')m.r=1});render()},
  thr2(e){S.msgFrom=+e.c;S.msgs[+e.c].forEach(m=>{if(m.f==='client')m.r=1});open({type:'thr'})},
  msgback(){S.msgFrom=null;render()},
- mute(e){const id=+e.c;if(S.muted[id])delete S.muted[id];else S.muted[id]=true;markCut();savePrefs();render()},
- tallmsg(){S.allMsg=!S.allMsg;toast(S.allMsg?'Messagerie réactivée pour les athlètes.':'Messagerie coupée pour tous les athlètes.');markCut();savePrefs();render()},
+ mute(e){const id=+e.c,on=S.allMsg&&!S.muted[id];if(!S.allMsg){actives().forEach(c=>S.muted[c.id]=true);S.allMsg=true}
+  if(on)S.muted[id]=true;else delete S.muted[id];markCut();savePrefs();render()},
+ tallmsg(){const on=!msgAll();S.allMsg=on;S.muted={};if(!on)actives().forEach(c=>S.muted[c.id]=true);toast(on?'Messagerie réactivée pour tous les athlètes.':'Messagerie coupée pour tous les athlètes.');markCut();savePrefs();render()},
  tnotif(){if(S.role==='coach'){S.coachNotif=!S.coachNotif;savePrefs()}else S.nOn[ME]=!S.nOn[ME];render()},
  send(e){const t=$('msgIn');if(!t||!t.value.trim())return;const id=+e.c;
    S.msgs[id].push({f:e.as,t:t.value.trim(),h:hnow(),ts:Date.now(),r:e.as==='client'?0:1});
