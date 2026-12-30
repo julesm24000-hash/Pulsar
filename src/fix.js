@@ -24,7 +24,7 @@ function session(s) {
   num(s, 'dur', 45);
   if (typeof s.done !== 'boolean') s.done = !!s.done;
   for (const k of ['rpe', 'fat', 'forme', 'note', 'pain', 'durp']) optNum(s, k);
-  for (const k of ['id', 'feel', 'bilan', 'det', 'ty', 'painz']) optStr(s, k);
+  for (const k of ['id', 'feel', 'bilan', 'det', 'ty', 'painz', 'rep']) optStr(s, k);
   if (!('ex' in s)) return;
   for (const x of list(s, 'ex')) {
     str(x, 'k', '');
